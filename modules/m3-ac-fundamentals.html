@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 3: AC Fundamentals - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}
+        .nav-module{color:var(--green);font-weight:500}
+
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}
+        .lesson-panel.active{display:block}
+
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+
+        .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+        @media(max-width:800px){.sim-row{grid-template-columns:1fr}}
+
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 10px rgba(59,130,246,0.4)}
+
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1.5rem;text-align:center;margin:1.5rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;letter-spacing:0.05em}
+
+        .info-card{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:120px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700}
+        .gauge-unit{font-size:0.8rem;color:var(--text3);margin-top:0.25rem}
+        .gauge-name{font-size:0.85rem;color:var(--text2);margin-top:0.25rem}
+
+        .explain{color:var(--text2);font-size:0.95rem;margin:1rem 0;line-height:1.7}
+        .explain strong{color:var(--text)}
+
+        .toggle-row{display:flex;gap:0.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s}
+        .toggle-btn:hover{background:var(--bg4);color:var(--text)}
+        .toggle-btn.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:var(--blue);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(59,130,246,0.22);border-color:rgba(59,130,246,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(59,130,246,0.08);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="../index.html" class="nav-logo"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> CircuitViz</a>
+    <span class="nav-sep">›</span>
+    <a href="../index.html">Modules</a>
+    <span class="nav-sep">›</span>
+    <span class="nav-module">Module 3: AC Fundamentals</span>
+</nav>
+
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8c1.5-6 3-6 4.5 0s3 6 4.5 0 3-6 4.5 0"/></svg> Module 3: AC Fundamentals</h1>
+    <p>Explore alternating current through interactive oscilloscopes, wave mixing, phasor diagrams, and resonance sweeps. Drag sliders to feel how AC signals behave.</p>
+</div>
+
+<div class="lesson-tabs">
+    <div class="lesson-tab active" onclick="showLesson(0)">1. Wave Builder</div>
+    <div class="lesson-tab" onclick="showLesson(1)">2. Wave Mixer</div>
+    <div class="lesson-tab" onclick="showLesson(2)">3. RMS Visualizer</div>
+    <div class="lesson-tab" onclick="showLesson(3)">4. Capacitors in AC</div>
+    <div class="lesson-tab" onclick="showLesson(4)">5. Inductors in AC</div>
+    <div class="lesson-tab" onclick="showLesson(5)">6. Phasor Playground</div>
+    <div class="lesson-tab" onclick="showLesson(6)">7. Resonance Explorer</div>
+    <div class="lesson-tab" onclick="showLesson(7)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+
+<div class="lesson-content">
+
+<!-- ==================== LESSON 1: WAVE BUILDER ==================== -->
+<div class="lesson-panel active" id="lesson0">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8c1.5-6 3-6 4.5 0s3 6 4.5 0 3-6 4.5 0"/></svg> Sine Wave Anatomy</h2>
+        <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Drag sliders to shape the wave</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Amplitude (Vp)</span><span class="val" id="amp-val">5.0 V</span></div>
+                <input type="range" id="amp-slider" min="0.5" max="10" step="0.1" value="5">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Frequency</span><span class="val" id="freq-val">60 Hz</span></div>
+                <input type="range" id="freq-slider" min="1" max="200" step="1" value="60">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Phase</span><span class="val" id="phase-val">0°</span></div>
+                <input type="range" id="phase-slider" min="0" max="360" step="1" value="0">
+            </div>
+            <div class="formula-box">
+                <div class="formula" id="wave-formula" style="font-size:1.2rem">v(t) = 5.0 sin(2π·60t + 0°)</div>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="vp-gauge">5.0</div><div class="gauge-unit">V</div><div class="gauge-name">Peak</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="vpp-gauge">10.0</div><div class="gauge-unit">V</div><div class="gauge-name">Peak-to-Peak</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="vrms-gauge">3.54</div><div class="gauge-unit">V</div><div class="gauge-name">RMS</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="period-gauge">16.7</div><div class="gauge-unit">ms</div><div class="gauge-name">Period</div></div>
+            </div>
+            <div class="info-card">
+                <strong>Key Relationships:</strong> A sine wave is defined by its amplitude (peak voltage), frequency (cycles/second), and phase (time offset). The RMS value is Vp/√2 ≈ 0.707 × Vp. This is the equivalent DC voltage that delivers the same power.
+            </div>
+        </div>
+        <div>
+            <canvas id="wave-canvas" width="560" height="400"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 2: WAVE MIXER ==================== -->
+<div class="lesson-panel" id="lesson1">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 5c1-3 2-3 3 0s2 3 3 0"/><path d="M1 11c2-4 4-4 6 0s4 4 6 0"/></svg> Wave Superposition Mixer</h2>
+        <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Combine two waves and see interference</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <p class="explain"><strong>Wave A</strong> (Red)</p>
+            <div class="slider-group">
+                <div class="slider-label"><span>Amplitude A</span><span class="val" id="mixA-amp-val">3.0 V</span></div>
+                <input type="range" id="mixA-amp" min="0" max="10" step="0.1" value="3">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Frequency A</span><span class="val" id="mixA-freq-val">60 Hz</span></div>
+                <input type="range" id="mixA-freq" min="1" max="200" step="1" value="60">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Phase A</span><span class="val" id="mixA-phase-val">0°</span></div>
+                <input type="range" id="mixA-phase" min="0" max="360" step="1" value="0">
+            </div>
+            <hr style="border-color:var(--border);margin:1.5rem 0">
+            <p class="explain"><strong>Wave B</strong> (Blue)</p>
+            <div class="slider-group">
+                <div class="slider-label"><span>Amplitude B</span><span class="val" id="mixB-amp-val">3.0 V</span></div>
+                <input type="range" id="mixB-amp" min="0" max="10" step="0.1" value="3">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Frequency B</span><span class="val" id="mixB-freq-val">60 Hz</span></div>
+                <input type="range" id="mixB-freq" min="1" max="200" step="1" value="60">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Phase B</span><span class="val" id="mixB-phase-val">180°</span></div>
+                <input type="range" id="mixB-phase" min="0" max="360" step="1" value="180">
+            </div>
+            <div class="info-card">
+                <strong>Superposition Principle:</strong> When two waves overlap, their amplitudes add at every point. Same phase = constructive (louder/stronger). Opposite phase = destructive (cancellation). Try matching frequencies with 180° phase difference!
+            </div>
+        </div>
+        <div>
+            <canvas id="mix-canvas" width="560" height="500"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 3: RMS VISUALIZER ==================== -->
+<div class="lesson-panel" id="lesson2">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 12h14"/><path d="M1 4c2-3 3-3 4.5 0s2.5 3 4.5 0S12.5 1 14 4"/><path d="M1 8h14" stroke-dasharray="2 2"/></svg> RMS Value Visualizer</h2>
+        <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Compare AC and DC power delivery</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>AC Peak Voltage</span><span class="val" id="rms-vp-val">10.0 V</span></div>
+                <input type="range" id="rms-vp" min="1" max="15" step="0.1" value="10">
+            </div>
+            <div class="formula-box">
+                <div class="formula" style="font-size:1.3rem">V<sub>RMS</sub> = V<sub>p</sub> / √2 = <span id="rms-result" style="color:var(--green)">7.07 V</span></div>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="rms-ac-peak">10.0</div><div class="gauge-unit">V</div><div class="gauge-name">AC Peak</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="rms-dc-equiv">7.07</div><div class="gauge-unit">V</div><div class="gauge-name">DC Equivalent</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="rms-power">5.00</div><div class="gauge-unit">W</div><div class="gauge-name">Power (1Ω load)</div></div>
+            </div>
+            <div class="info-card">
+                <strong>Why RMS?</strong> AC voltage swings positive and negative, so its average is zero - useless for measuring power. RMS (Root Mean Square) gives us the equivalent DC voltage that would deliver the same heating power to a resistive load. A 120V AC wall outlet has a peak of ~170V!
+            </div>
+        </div>
+        <div>
+            <canvas id="rms-canvas" width="560" height="400"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 4: CAPACITORS IN AC ==================== -->
+<div class="lesson-panel" id="lesson3">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><line x1="4" y1="3" x2="4" y2="13"/><line x1="8" y1="3" x2="8" y2="13"/><line x1="0" y1="8" x2="4" y2="8"/><line x1="8" y1="8" x2="12" y2="8"/></svg> Capacitors in AC Circuits</h2>
+        <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Watch charge/discharge with phase shift</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Capacitance</span><span class="val" id="cap-c-val">10 µF</span></div>
+                <input type="range" id="cap-c" min="1" max="100" step="1" value="10">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Frequency</span><span class="val" id="cap-freq-val">60 Hz</span></div>
+                <input type="range" id="cap-freq" min="1" max="500" step="1" value="60">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Voltage (Vp)</span><span class="val" id="cap-vp-val">5.0 V</span></div>
+                <input type="range" id="cap-vp" min="1" max="10" step="0.1" value="5">
+            </div>
+            <div class="formula-box">
+                <div class="formula" style="font-size:1.2rem">X<sub>C</sub> = 1/(2πfC) = <span id="cap-xc" style="color:var(--cyan)">265 Ω</span></div>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="cap-reactance">265</div><div class="gauge-unit">Ω</div><div class="gauge-name">Reactance</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="cap-current">18.9</div><div class="gauge-unit">mA</div><div class="gauge-name">Current (peak)</div></div>
+            </div>
+            <div class="info-card">
+                <strong>Current leads voltage by 90°</strong> in a capacitor. As frequency increases, capacitive reactance (Xc) decreases - the capacitor lets more AC through. At DC (f=0), Xc → ∞ (open circuit). Think of it as: current must flow first to build up charge (voltage) on the plates.
+            </div>
+        </div>
+        <div>
+            <canvas id="cap-canvas" width="560" height="400"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 5: INDUCTORS IN AC ==================== -->
+<div class="lesson-panel" id="lesson4">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8h1c0-3 2-3 2 0s2 3 2 0 2-3 2 0 2 3 2 0h1"/></svg> Inductors in AC Circuits</h2>
+        <button class="theory-btn" onclick="openTheory(4)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">See magnetic fields grow with current</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Inductance</span><span class="val" id="ind-l-val">10 mH</span></div>
+                <input type="range" id="ind-l" min="1" max="100" step="1" value="10">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Frequency</span><span class="val" id="ind-freq-val">60 Hz</span></div>
+                <input type="range" id="ind-freq" min="1" max="500" step="1" value="60">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Voltage (Vp)</span><span class="val" id="ind-vp-val">5.0 V</span></div>
+                <input type="range" id="ind-vp" min="1" max="10" step="0.1" value="5">
+            </div>
+            <div class="formula-box">
+                <div class="formula" style="font-size:1.2rem">X<sub>L</sub> = 2πfL = <span id="ind-xl" style="color:var(--purple)">3.77 Ω</span></div>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--purple)" id="ind-reactance">3.77</div><div class="gauge-unit">Ω</div><div class="gauge-name">Reactance</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="ind-current">1.33</div><div class="gauge-unit">A</div><div class="gauge-name">Current (peak)</div></div>
+            </div>
+            <div class="info-card">
+                <strong>Voltage leads current by 90°</strong> in an inductor (opposite of a capacitor!). As frequency increases, inductive reactance (XL) increases - the inductor resists fast changes more. At DC (f=0), XL = 0 (short circuit). Remember: <strong>ELI the ICE man</strong> - voltage (E) leads current (I) in an inductor (L), current (I) leads voltage (E) in a capacitor (C).
+            </div>
+        </div>
+        <div>
+            <canvas id="ind-canvas" width="560" height="400"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 6: PHASOR PLAYGROUND ==================== -->
+<div class="lesson-panel" id="lesson5">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="8" cy="8" r="6"/><path d="M8 8l4-3"/><path d="M8 8l2 4"/></svg> Impedance & Phasor Playground</h2>
+        <button class="theory-btn" onclick="openTheory(5)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Watch rotating phasors form the impedance triangle</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Resistance (R)</span><span class="val" id="ph-r-val">100 Ω</span></div>
+                <input type="range" id="ph-r" min="1" max="500" step="1" value="100">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Capacitance (C)</span><span class="val" id="ph-c-val">10 µF</span></div>
+                <input type="range" id="ph-c" min="1" max="100" step="1" value="10">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Inductance (L)</span><span class="val" id="ph-l-val">50 mH</span></div>
+                <input type="range" id="ph-l" min="1" max="200" step="1" value="50">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Frequency</span><span class="val" id="ph-freq-val">60 Hz</span></div>
+                <input type="range" id="ph-freq" min="1" max="500" step="1" value="60">
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--blue)" id="ph-z">277</div><div class="gauge-unit">Ω</div><div class="gauge-name">|Z| Impedance</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="ph-angle">-68.8</div><div class="gauge-unit">°</div><div class="gauge-name">Phase Angle</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="ph-pf">0.36</div><div class="gauge-unit"></div><div class="gauge-name">Power Factor</div></div>
+            </div>
+            <div class="info-card">
+                <strong>Impedance Z = R + j(XL − XC)</strong>. The phasor diagram shows how resistive and reactive components combine. When XL = XC, the circuit is at resonance - impedance is minimum (just R) and current is maximum. The phase angle tells you if the circuit is inductive (+) or capacitive (−).
+            </div>
+        </div>
+        <div>
+            <canvas id="phasor-canvas" width="560" height="500"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 7: RESONANCE EXPLORER ==================== -->
+<div class="lesson-panel" id="lesson6">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8c1-6 2-6 3 0"/><path d="M5 8c1-6 2-6 3 0"/><circle cx="12" cy="8" r="3"/><path d="M12 5v6"/></svg> Resonance Explorer</h2>
+        <button class="theory-btn" onclick="openTheory(6)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Sweep frequency to find the resonant peak</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Resistance (R)</span><span class="val" id="res-r-val">10 Ω</span></div>
+                <input type="range" id="res-r" min="1" max="200" step="1" value="10">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Capacitance (C)</span><span class="val" id="res-c-val">10 µF</span></div>
+                <input type="range" id="res-c" min="1" max="100" step="1" value="10">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Inductance (L)</span><span class="val" id="res-l-val">100 mH</span></div>
+                <input type="range" id="res-l" min="1" max="500" step="1" value="100">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Sweep Frequency</span><span class="val" id="res-freq-val">159 Hz</span></div>
+                <input type="range" id="res-freq" min="1" max="1000" step="1" value="159">
+            </div>
+            <div class="formula-box">
+                <div class="formula" style="font-size:1.2rem">f₀ = 1/(2π√LC) = <span id="res-f0" style="color:var(--green)">159 Hz</span></div>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="res-f0-gauge">159</div><div class="gauge-unit">Hz</div><div class="gauge-name">Resonant Freq</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--purple)" id="res-q">10.0</div><div class="gauge-unit"></div><div class="gauge-name">Q Factor</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="res-bw">15.9</div><div class="gauge-unit">Hz</div><div class="gauge-name">Bandwidth</div></div>
+            </div>
+            <div class="info-card">
+                <strong>At resonance (f₀), XL = XC</strong> and they cancel each other. The impedance drops to just R, allowing maximum current. The <strong>Q factor</strong> (quality factor) measures sharpness of the peak: Q = f₀/BW = (1/R)√(L/C). Higher Q means a sharper, more selective resonance - crucial for radio tuning and filters.
+            </div>
+        </div>
+        <div>
+            <canvas id="res-canvas" width="560" height="500"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+</div><!-- end lesson-content -->
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m2-dc-circuits.html">← Module 2: DC Circuits</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m4-semiconductors.html">Next: Module 4 - Semiconductors →</a>
+</div>
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+// ===== TAB NAVIGATION =====
+function showLesson(n){
+    document.querySelectorAll('.lesson-panel').forEach((p,i)=>{p.classList.toggle('active',i===n)});
+    document.querySelectorAll('.lesson-tab').forEach((t,i)=>{t.classList.toggle('active',i===n)});
+    // Trigger resize so hidden canvases get proper dimensions when shown
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+}
+
+// ===== UTILITY =====
+const $=id=>document.getElementById(id);
+const PI=Math.PI, TWO_PI=2*PI;
+
+// ===== LESSON 1: WAVE BUILDER =====
+(function(){
+    const canvas=$('wave-canvas'), ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize(); window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2, H=canvas.height/2;
+        const amp=parseFloat($('amp-slider').value);
+        const freq=parseFloat($('freq-slider').value);
+        const phase=parseFloat($('phase-slider').value)*PI/180;
+
+        $('amp-val').textContent=amp.toFixed(1)+' V';
+        $('freq-val').textContent=freq+' Hz';
+        $('phase-val').textContent=$('phase-slider').value+'°';
+        $('wave-formula').innerHTML=`v(t) = ${amp.toFixed(1)} sin(2π·${freq}t + ${$('phase-slider').value}°)`;
+        $('vp-gauge').textContent=amp.toFixed(1);
+        $('vpp-gauge').textContent=(amp*2).toFixed(1);
+        $('vrms-gauge').textContent=(amp/Math.sqrt(2)).toFixed(2);
+        $('period-gauge').textContent=(1000/freq).toFixed(1);
+
+        ctx.clearRect(0,0,W,H);
+        const pad=40, gW=W-pad*2, gH=H-pad*2;
+        const cy=H/2;
+
+        // Grid
+        ctx.strokeStyle='rgba(148,163,184,0.1)';
+        ctx.lineWidth=1;
+        for(let i=0;i<=10;i++){let y=pad+gH*i/10;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke()}
+        for(let i=0;i<=8;i++){let x=pad+gW*i/8;ctx.beginPath();ctx.moveTo(x,pad);ctx.lineTo(x,H-pad);ctx.stroke()}
+
+        // Axes
+        ctx.strokeStyle='rgba(148,163,184,0.3)';
+        ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(pad,cy);ctx.lineTo(W-pad,cy);ctx.stroke();
+
+        // Labels
+        ctx.fillStyle=_tc().text3;ctx.font='11px JetBrains Mono';ctx.textAlign='right';
+        ctx.fillText('+'+amp.toFixed(1)+'V',pad-5,pad+10);
+        ctx.textAlign='right';
+        ctx.fillText('-'+amp.toFixed(1)+'V',pad-5,H-pad);
+        ctx.textAlign='right';
+        ctx.fillText('0',pad-5,cy+4);
+        ctx.textAlign='center';
+        ctx.fillText('Time →',W/2,H-8);
+
+        // Wave
+        ctx.beginPath();
+        ctx.strokeStyle=_tc().blue;ctx.lineWidth=2.5;
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*4/freq; // show ~4 periods
+            const v=amp*Math.sin(TWO_PI*freq*(t+time*0.001)+phase);
+            const x=pad+i;
+            const y=cy-v*(gH/2)/amp*0.9;
+            i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+
+        // Moving cursor
+        const cursorT=((time*0.05*freq/60)%4)/freq*4;
+        const cursorX=pad+(cursorT/4*freq)*gW;
+        const cursorV=amp*Math.sin(TWO_PI*freq*(cursorT/4/freq*4/freq+time*0.001)+phase);
+        if(cursorX>=pad && cursorX<=W-pad){
+            const cursorY=cy-cursorV*(gH/2)/amp*0.9;
+            ctx.beginPath();ctx.arc(cursorX,cursorY,5,0,TWO_PI);ctx.fillStyle=_tc().amber;ctx.fill();
+            ctx.strokeStyle='rgba(245,158,11,0.3)';ctx.lineWidth=1;
+            ctx.beginPath();ctx.moveTo(cursorX,pad);ctx.lineTo(cursorX,H-pad);ctx.stroke();
+        }
+
+        // Period arrow
+        const periodPx=gW/(4);
+        if(periodPx>40){
+            const arrY=H-pad-15;
+            ctx.strokeStyle=_tc().cyan;ctx.fillStyle=_tc().cyan;ctx.lineWidth=1.5;
+            ctx.beginPath();ctx.moveTo(pad,arrY);ctx.lineTo(pad+periodPx,arrY);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(pad+periodPx-6,arrY-4);ctx.lineTo(pad+periodPx,arrY);ctx.lineTo(pad+periodPx-6,arrY+4);ctx.fill();
+            ctx.font='10px JetBrains Mono';ctx.textAlign='center';
+            ctx.textAlign='center';
+            ctx.fillText('T='+(1000/freq).toFixed(1)+'ms',pad+periodPx/2,arrY-6);
+        }
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ===== LESSON 2: WAVE MIXER =====
+(function(){
+    const canvas=$('mix-canvas'), ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize(); window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2, H=canvas.height/2;
+        const aA=parseFloat($('mixA-amp').value), fA=parseFloat($('mixA-freq').value), pA=parseFloat($('mixA-phase').value)*PI/180;
+        const aB=parseFloat($('mixB-amp').value), fB=parseFloat($('mixB-freq').value), pB=parseFloat($('mixB-phase').value)*PI/180;
+
+        $('mixA-amp-val').textContent=aA.toFixed(1)+' V';
+        $('mixA-freq-val').textContent=fA+' Hz';
+        $('mixA-phase-val').textContent=$('mixA-phase').value+'°';
+        $('mixB-amp-val').textContent=aB.toFixed(1)+' V';
+        $('mixB-freq-val').textContent=fB+' Hz';
+        $('mixB-phase-val').textContent=$('mixB-phase').value+'°';
+
+        ctx.clearRect(0,0,W,H);
+        const pad=40;
+        const secH=(H-pad*2)/3;
+        const maxA=Math.max(aA,aB,aA+aB,1);
+
+        function drawScope(yOff,height,label,drawFn){
+            const cy=yOff+height/2;
+            ctx.strokeStyle='rgba(148,163,184,0.1)';ctx.lineWidth=1;
+            ctx.beginPath();ctx.moveTo(pad,cy);ctx.lineTo(W-pad,cy);ctx.stroke();
+            ctx.strokeStyle='rgba(148,163,184,0.05)';
+            ctx.beginPath();ctx.moveTo(pad,yOff);ctx.lineTo(W-pad,yOff);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(pad,yOff+height);ctx.lineTo(W-pad,yOff+height);ctx.stroke();
+            ctx.fillStyle=_tc().text3;ctx.font='11px Inter';ctx.textAlign='left';
+            ctx.textAlign='left';
+            ctx.fillText(label,pad+5,yOff+14);
+            drawFn(cy,height);
+        }
+
+        const gW=W-pad*2;
+        const t0=time*0.001;
+
+        drawScope(pad,secH,'Wave A (Red)',function(cy,h){
+            ctx.beginPath();ctx.strokeStyle=_tc().red;ctx.lineWidth=2;
+            for(let i=0;i<=gW;i++){
+                const t=i/gW*0.05+t0;
+                const v=aA*Math.sin(TWO_PI*fA*t+pA);
+                const y=cy-v*(h*0.4)/(maxA||1);
+                i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+            }
+            ctx.stroke();
+        });
+
+        drawScope(pad+secH,secH,'Wave B (Blue)',function(cy,h){
+            ctx.beginPath();ctx.strokeStyle=_tc().blue;ctx.lineWidth=2;
+            for(let i=0;i<=gW;i++){
+                const t=i/gW*0.05+t0;
+                const v=aB*Math.sin(TWO_PI*fB*t+pB);
+                const y=cy-v*(h*0.4)/(maxA||1);
+                i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+            }
+            ctx.stroke();
+        });
+
+        drawScope(pad+secH*2,secH,'A + B (Green)',function(cy,h){
+            ctx.beginPath();ctx.strokeStyle=_tc().green;ctx.lineWidth=2.5;
+            for(let i=0;i<=gW;i++){
+                const t=i/gW*0.05+t0;
+                const v=aA*Math.sin(TWO_PI*fA*t+pA)+aB*Math.sin(TWO_PI*fB*t+pB);
+                const y=cy-v*(h*0.4)/(maxA||1);
+                i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+            }
+            ctx.stroke();
+        });
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ===== LESSON 3: RMS VISUALIZER =====
+(function(){
+    const canvas=$('rms-canvas'), ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize(); window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2, H=canvas.height/2;
+        const vp=parseFloat($('rms-vp').value);
+        const vrms=vp/Math.sqrt(2);
+
+        $('rms-vp-val').textContent=vp.toFixed(1)+' V';
+        $('rms-result').textContent=vrms.toFixed(2)+' V';
+        $('rms-ac-peak').textContent=vp.toFixed(1);
+        $('rms-dc-equiv').textContent=vrms.toFixed(2);
+        $('rms-power').textContent=(vrms*vrms).toFixed(2);
+
+        ctx.clearRect(0,0,W,H);
+        const pad=50, gW=W-pad*2, gH=H-pad*2;
+        const cy=H/2;
+
+        // Grid
+        ctx.strokeStyle='rgba(148,163,184,0.08)';ctx.lineWidth=1;
+        for(let i=0;i<=8;i++){let y=pad+gH*i/8;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke()}
+
+        // Zero line
+        ctx.strokeStyle='rgba(148,163,184,0.2)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(pad,cy);ctx.lineTo(W-pad,cy);ctx.stroke();
+
+        // Y labels
+        ctx.fillStyle=_tc().text3;ctx.font='11px JetBrains Mono';ctx.textAlign='right';
+        ctx.fillText('+'+vp.toFixed(0)+'V',pad-5,pad+10);
+        ctx.fillText('-'+vp.toFixed(0)+'V',pad-5,H-pad);
+        ctx.fillText('0V',pad-5,cy+4);
+
+        const t0=time*0.0008;
+
+        // AC sine wave
+        ctx.beginPath();ctx.strokeStyle=_tc().red;ctx.lineWidth=2.5;
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*4*PI+t0*TWO_PI*2;
+            const v=vp*Math.sin(t);
+            const y=cy-v*(gH*0.45)/vp;
+            i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+        }
+        ctx.stroke();
+
+        // RMS DC line
+        const rmsY=cy-vrms*(gH*0.45)/vp;
+        ctx.setLineDash([6,4]);ctx.strokeStyle=_tc().green;ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.moveTo(pad,rmsY);ctx.lineTo(W-pad,rmsY);ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Labels
+        ctx.fillStyle=_tc().red;ctx.font='bold 12px Inter';ctx.textAlign='left';
+        ctx.fillText('AC (sine)',W-pad+5,cy-vp*(gH*0.45)/vp);
+        ctx.fillStyle=_tc().green;
+        ctx.fillText('DC (RMS) = '+vrms.toFixed(2)+'V',W-pad-150,rmsY-10);
+
+        // Shaded area showing power equivalence (squared wave area)
+        ctx.fillStyle='rgba(239,68,68,0.08)';
+        ctx.beginPath();ctx.moveTo(pad,cy);
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*4*PI+t0*TWO_PI*2;
+            const v=vp*Math.sin(t);
+            const y=cy-v*(gH*0.45)/vp;
+            ctx.lineTo(pad+i,y);
+        }
+        ctx.lineTo(W-pad,cy);ctx.closePath();ctx.fill();
+
+        // Light bulb comparison
+        const bulbY=H-35;
+        const acGlow=Math.abs(Math.sin(t0*TWO_PI*2));
+        const dcGlow=0.707;
+
+        // AC bulb
+        ctx.beginPath();ctx.arc(W*0.3,bulbY,12,0,TWO_PI);
+        const acG=ctx.createRadialGradient(W*0.3,bulbY,0,W*0.3,bulbY,12+acGlow*10);
+        acG.addColorStop(0,`rgba(255,200,50,${0.3+acGlow*0.7})`);
+        acG.addColorStop(1,'rgba(255,200,50,0)');
+        ctx.fillStyle=acG;ctx.fill();
+        ctx.beginPath();ctx.arc(W*0.3,bulbY,8,0,TWO_PI);ctx.fillStyle=`rgba(255,220,100,${0.3+acGlow*0.7})`;ctx.fill();
+        ctx.fillStyle=_tc().text2;ctx.font='10px Inter';ctx.textAlign='center';
+        ctx.fillText('AC Bulb',W*0.3,bulbY+22);
+
+        // DC bulb (steady glow)
+        ctx.beginPath();ctx.arc(W*0.7,bulbY,12,0,TWO_PI);
+        const dcG=ctx.createRadialGradient(W*0.7,bulbY,0,W*0.7,bulbY,12+dcGlow*10);
+        dcG.addColorStop(0,`rgba(50,255,150,${0.3+dcGlow*0.7})`);
+        dcG.addColorStop(1,'rgba(50,255,150,0)');
+        ctx.fillStyle=dcG;ctx.fill();
+        ctx.beginPath();ctx.arc(W*0.7,bulbY,8,0,TWO_PI);ctx.fillStyle=`rgba(100,255,180,${0.3+dcGlow*0.7})`;ctx.fill();
+        ctx.fillStyle=_tc().text2;ctx.font='10px Inter';ctx.textAlign='center';
+        ctx.fillText('DC (RMS) Bulb',W*0.7,bulbY+22);
+        ctx.textAlign='center';
+        ctx.fillText('Same average power!',W*0.5,bulbY+38);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ===== LESSON 4: CAPACITORS IN AC =====
+(function(){
+    const canvas=$('cap-canvas'), ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize(); window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2, H=canvas.height/2;
+        const C=parseFloat($('cap-c').value)*1e-6;
+        const f=parseFloat($('cap-freq').value);
+        const vp=parseFloat($('cap-vp').value);
+        const Xc=1/(TWO_PI*f*C);
+        const Ip=vp/Xc;
+
+        $('cap-c-val').textContent=$('cap-c').value+' µF';
+        $('cap-freq-val').textContent=f+' Hz';
+        $('cap-vp-val').textContent=vp.toFixed(1)+' V';
+        $('cap-xc').textContent=Xc.toFixed(0)+' Ω';
+        $('cap-reactance').textContent=Xc<1000?Xc.toFixed(0):(Xc/1000).toFixed(1)+'k';
+        $('cap-current').textContent=Ip<1?(Ip*1000).toFixed(1):Ip.toFixed(2);
+
+        ctx.clearRect(0,0,W,H);
+        const pad=50;
+        const scopeH=(H-pad*2)*0.5;
+        const capDrawH=(H-pad*2)*0.5;
+
+        // === Dual-trace scope ===
+        const gW=W-pad*2;
+        const scopeY=pad;
+        const scopeCy=scopeY+scopeH/2;
+        const t0=time*0.001;
+
+        // Grid
+        ctx.strokeStyle='rgba(148,163,184,0.08)';ctx.lineWidth=1;
+        for(let i=0;i<=4;i++){let y=scopeY+scopeH*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke()}
+        ctx.strokeStyle='rgba(148,163,184,0.2)';ctx.beginPath();ctx.moveTo(pad,scopeCy);ctx.lineTo(W-pad,scopeCy);ctx.stroke();
+
+        // Voltage trace (blue)
+        ctx.beginPath();ctx.strokeStyle=_tc().blue;ctx.lineWidth=2.5;
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*3/f+t0;
+            const v=vp*Math.sin(TWO_PI*f*t);
+            const y=scopeCy-v*(scopeH*0.4)/vp;
+            i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+        }
+        ctx.stroke();
+
+        // Current trace (amber) - leads voltage by 90°
+        ctx.beginPath();ctx.strokeStyle=_tc().amber;ctx.lineWidth=2.5;
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*3/f+t0;
+            const iVal=Ip*Math.sin(TWO_PI*f*t+PI/2);
+            const y=scopeCy-iVal*(scopeH*0.4)/Math.max(Ip,0.001);
+            i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle=_tc().blue;ctx.font='bold 11px Inter';ctx.textAlign='left';ctx.fillText('Voltage',pad+5,scopeY+14);
+        ctx.fillStyle=_tc().amber;ctx.textAlign='left';ctx.fillText('Current (leads 90°)',pad+70,scopeY+14);
+
+        // === Capacitor visualization ===
+        const capY=scopeY+scopeH+20;
+        const capCx=W/2, capCy=capY+capDrawH/2-10;
+        const plateW=60, plateH=60, gap=20;
+
+        // Plates
+        ctx.fillStyle=_tc().text3;
+        ctx.fillRect(capCx-gap/2-4,capCy-plateH/2,4,plateH);
+        ctx.fillRect(capCx+gap/2,capCy-plateH/2,4,plateH);
+
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(pad+30,capCy);ctx.lineTo(capCx-gap/2-4,capCy);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(capCx+gap/2+4,capCy);ctx.lineTo(W-pad-30,capCy);ctx.stroke();
+
+        // Animated charge dots on plates
+        const charge=Math.sin(TWO_PI*f*t0);
+        const numDots=Math.round(Math.abs(charge)*8);
+        ctx.fillStyle=charge>0?_tc().red:_tc().blue;
+        for(let i=0;i<numDots;i++){
+            const dy=(i/(numDots||1)-0.5)*plateH*0.8;
+            ctx.beginPath();ctx.arc(capCx-gap/2-8,capCy+dy,3,0,TWO_PI);ctx.fill();
+        }
+        ctx.fillStyle=charge>0?_tc().blue:_tc().red;
+        for(let i=0;i<numDots;i++){
+            const dy=(i/(numDots||1)-0.5)*plateH*0.8;
+            ctx.beginPath();ctx.arc(capCx+gap/2+8,capCy+dy,3,0,TWO_PI);ctx.fill();
+        }
+
+        // Current arrows (animated flow)
+        const currentDir=Math.cos(TWO_PI*f*t0); // derivative of sin = cos, shows current direction
+        const arrowAlpha=Math.abs(currentDir);
+        ctx.fillStyle=`rgba(245,158,11,${arrowAlpha})`;
+        if(currentDir>0){
+            // left to right flow
+            for(let i=0;i<3;i++){
+                const ax=pad+40+i*40+((time*2)%40);
+                if(ax<capCx-gap/2-10){
+                    ctx.beginPath();ctx.moveTo(ax,capCy-4);ctx.lineTo(ax+8,capCy);ctx.lineTo(ax,capCy+4);ctx.fill();
+                }
+                const bx=capCx+gap/2+15+i*40+((time*2)%40);
+                if(bx<W-pad-30){
+                    ctx.beginPath();ctx.moveTo(bx,capCy-4);ctx.lineTo(bx+8,capCy);ctx.lineTo(bx,capCy+4);ctx.fill();
+                }
+            }
+        } else {
+            for(let i=0;i<3;i++){
+                const ax=W-pad-40-i*40-((time*2)%40);
+                if(ax>capCx+gap/2+10){
+                    ctx.beginPath();ctx.moveTo(ax,capCy-4);ctx.lineTo(ax-8,capCy);ctx.lineTo(ax,capCy+4);ctx.fill();
+                }
+                const bx=capCx-gap/2-15-i*40-((time*2)%40);
+                if(bx>pad+30){
+                    ctx.beginPath();ctx.moveTo(bx,capCy-4);ctx.lineTo(bx-8,capCy);ctx.lineTo(bx,capCy+4);ctx.fill();
+                }
+            }
+        }
+
+        // Phase indicator
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.textAlign='center';
+        ctx.fillText('I leads V by 90° - "ICE"',W/2,H-15);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ===== LESSON 5: INDUCTORS IN AC =====
+(function(){
+    const canvas=$('ind-canvas'), ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize(); window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2, H=canvas.height/2;
+        const L=parseFloat($('ind-l').value)*1e-3;
+        const f=parseFloat($('ind-freq').value);
+        const vp=parseFloat($('ind-vp').value);
+        const Xl=TWO_PI*f*L;
+        const Ip=Xl>0?vp/Xl:999;
+
+        $('ind-l-val').textContent=$('ind-l').value+' mH';
+        $('ind-freq-val').textContent=f+' Hz';
+        $('ind-vp-val').textContent=vp.toFixed(1)+' V';
+        $('ind-xl').textContent=Xl.toFixed(2)+' Ω';
+        $('ind-reactance').textContent=Xl<1000?Xl.toFixed(1):(Xl/1000).toFixed(2)+'k';
+        $('ind-current').textContent=Ip<1?(Ip*1000).toFixed(0)+'m':Ip.toFixed(2);
+
+        ctx.clearRect(0,0,W,H);
+        const pad=50;
+        const scopeH=(H-pad*2)*0.45;
+        const coilH=(H-pad*2)*0.5;
+
+        const gW=W-pad*2;
+        const scopeY=pad;
+        const scopeCy=scopeY+scopeH/2;
+        const t0=time*0.001;
+
+        // Grid
+        ctx.strokeStyle='rgba(148,163,184,0.08)';ctx.lineWidth=1;
+        for(let i=0;i<=4;i++){let y=scopeY+scopeH*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke()}
+        ctx.strokeStyle='rgba(148,163,184,0.2)';ctx.beginPath();ctx.moveTo(pad,scopeCy);ctx.lineTo(W-pad,scopeCy);ctx.stroke();
+
+        // Voltage (blue)
+        ctx.beginPath();ctx.strokeStyle=_tc().blue;ctx.lineWidth=2.5;
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*3/f+t0;
+            const v=vp*Math.sin(TWO_PI*f*t);
+            const y=scopeCy-v*(scopeH*0.4)/vp;
+            i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+        }
+        ctx.stroke();
+
+        // Current (amber) - lags voltage by 90°
+        ctx.beginPath();ctx.strokeStyle=_tc().amber;ctx.lineWidth=2.5;
+        const Imax=Math.min(Ip,100);
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*3/f+t0;
+            const iVal=Imax*Math.sin(TWO_PI*f*t-PI/2);
+            const y=scopeCy-iVal*(scopeH*0.4)/Imax;
+            i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle=_tc().blue;ctx.font='bold 11px Inter';ctx.textAlign='left';ctx.fillText('Voltage',pad+5,scopeY+14);
+        ctx.fillStyle=_tc().amber;ctx.textAlign='left';ctx.fillText('Current (lags 90°)',pad+70,scopeY+14);
+
+        // === Inductor coil visualization ===
+        const coilY=scopeY+scopeH+30;
+        const coilCy=coilY+coilH/2-15;
+        const coilCx=W/2;
+        const coilW=120, numLoops=6;
+
+        // Wire to coil
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(pad+30,coilCy);ctx.lineTo(coilCx-coilW/2,coilCy);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(coilCx+coilW/2,coilCy);ctx.lineTo(W-pad-30,coilCy);ctx.stroke();
+
+        // Coil loops
+        ctx.strokeStyle=_tc().purple;ctx.lineWidth=3;
+        for(let i=0;i<numLoops;i++){
+            const lx=coilCx-coilW/2+coilW*i/numLoops+coilW/(numLoops*2);
+            ctx.beginPath();
+            ctx.arc(lx,coilCy,coilW/(numLoops*2),PI,0);
+            ctx.stroke();
+        }
+
+        // Magnetic field lines (animated)
+        const current=Math.sin(TWO_PI*f*t0-PI/2);
+        const fieldStrength=Math.abs(current);
+        ctx.strokeStyle=`rgba(139,92,246,${fieldStrength*0.5})`;ctx.lineWidth=1;
+        for(let r=1;r<=3;r++){
+            const radius=25+r*15;
+            ctx.setLineDash([4,4]);
+            ctx.beginPath();
+            ctx.ellipse(coilCx,coilCy,coilW/2+r*10,radius,0,0,TWO_PI);
+            ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Field direction arrows
+        if(fieldStrength>0.1){
+            const dir=current>0?1:-1;
+            ctx.fillStyle=`rgba(139,92,246,${fieldStrength*0.7})`;
+            for(let i=0;i<4;i++){
+                const angle=i*PI/2+(time*0.02)*dir;
+                const rx=coilW/2+25, ry=50;
+                const ax=coilCx+rx*Math.cos(angle);
+                const ay=coilCy+ry*Math.sin(angle);
+                ctx.beginPath();ctx.arc(ax,ay,3,0,TWO_PI);ctx.fill();
+            }
+        }
+
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText('V leads I by 90° - "ELI"',W/2,H-15);
+        ctx.textAlign='center';
+        ctx.fillText(`B-field: ${(fieldStrength*100).toFixed(0)}%`,coilCx,coilCy+70);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ===== LESSON 6: PHASOR PLAYGROUND =====
+(function(){
+    const canvas=$('phasor-canvas'), ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize(); window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2, H=canvas.height/2;
+        const R=parseFloat($('ph-r').value);
+        const C=parseFloat($('ph-c').value)*1e-6;
+        const L=parseFloat($('ph-l').value)*1e-3;
+        const f=parseFloat($('ph-freq').value);
+
+        const Xl=TWO_PI*f*L;
+        const Xc=1/(TWO_PI*f*C);
+        const Xnet=Xl-Xc;
+        const Z=Math.sqrt(R*R+Xnet*Xnet);
+        const angle=Math.atan2(Xnet,R)*180/PI;
+        const pf=Math.cos(angle*PI/180);
+
+        $('ph-r-val').textContent=R+' Ω';
+        $('ph-c-val').textContent=$('ph-c').value+' µF';
+        $('ph-l-val').textContent=$('ph-l').value+' mH';
+        $('ph-freq-val').textContent=f+' Hz';
+        $('ph-z').textContent=Z<1000?Z.toFixed(0):(Z/1000).toFixed(2)+'k';
+        $('ph-angle').textContent=angle.toFixed(1);
+        $('ph-pf').textContent=Math.abs(pf).toFixed(2);
+
+        ctx.clearRect(0,0,W,H);
+
+        // === Phasor diagram (top half) ===
+        const pCx=W/2, pCy=H*0.35;
+        const maxLen=120;
+        const scale=maxLen/Math.max(Z,1);
+
+        // Background circle
+        ctx.strokeStyle='rgba(148,163,184,0.1)';ctx.lineWidth=1;
+        for(let r=30;r<=maxLen;r+=30){
+            ctx.beginPath();ctx.arc(pCx,pCy,r,0,TWO_PI);ctx.stroke();
+        }
+        // Axes
+        ctx.strokeStyle='rgba(148,163,184,0.2)';
+        ctx.beginPath();ctx.moveTo(pCx-maxLen-10,pCy);ctx.lineTo(pCx+maxLen+10,pCy);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(pCx,pCy-maxLen-10);ctx.lineTo(pCx,pCy+maxLen+10);ctx.stroke();
+
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='center';
+        ctx.fillText('Real (R)',pCx+maxLen+5,pCy-8);
+        ctx.textAlign='center';
+        ctx.fillText('Imag (jX)',pCx+15,pCy-maxLen-5);
+
+        // Rotating phasor angle
+        const rotAngle=time*0.03;
+
+        // R component (horizontal)
+        const rLen=R*scale;
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(pCx,pCy);ctx.lineTo(pCx+rLen,pCy);ctx.stroke();
+        ctx.fillStyle=_tc().green;ctx.font='bold 11px Inter';ctx.textAlign='center';
+        ctx.fillText('R='+R+'Ω',pCx+rLen/2,pCy+18);
+
+        // XL component (upward from R end)
+        if(Xl>0.1){
+            const xlLen=Xl*scale;
+            ctx.strokeStyle=_tc().purple;ctx.lineWidth=2.5;
+            ctx.beginPath();ctx.moveTo(pCx+rLen,pCy);ctx.lineTo(pCx+rLen,pCy-xlLen);ctx.stroke();
+            if(xlLen>15){ctx.fillStyle=_tc().purple;ctx.textAlign='left';ctx.fillText('XL='+Xl.toFixed(0),pCx+rLen+5,pCy-xlLen/2)}
+        }
+
+        // XC component (downward from R end)
+        if(Xc>0.1){
+            const xcLen=Math.min(Xc*scale,maxLen*1.5);
+            ctx.strokeStyle=_tc().cyan;ctx.lineWidth=2.5;
+            ctx.beginPath();ctx.moveTo(pCx+rLen,pCy);ctx.lineTo(pCx+rLen,pCy+xcLen);ctx.stroke();
+            if(xcLen>15){ctx.fillStyle=_tc().cyan;ctx.textAlign='left';ctx.fillText('Xc='+Xc.toFixed(0),pCx+rLen+5,pCy+xcLen/2)}
+        }
+
+        // Z vector (resultant)
+        const zAngleRad=Math.atan2(Xnet,R);
+        const zLen=Z*scale;
+        const zEndX=pCx+zLen*Math.cos(zAngleRad);
+        const zEndY=pCy-zLen*Math.sin(zAngleRad); // canvas Y is inverted
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(pCx,pCy);ctx.lineTo(zEndX,zEndY);ctx.stroke();
+        // Arrowhead
+        const aAngle=Math.atan2(pCy-zEndY,zEndX-pCx);
+        ctx.fillStyle=_tc().amber;ctx.beginPath();
+        ctx.moveTo(zEndX,zEndY);
+        ctx.lineTo(zEndX-10*Math.cos(aAngle-0.3),zEndY+10*Math.sin(aAngle-0.3));
+        ctx.lineTo(zEndX-10*Math.cos(aAngle+0.3),zEndY+10*Math.sin(aAngle+0.3));
+        ctx.closePath();ctx.fill();
+        ctx.fillStyle=_tc().amber;ctx.font='bold 12px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('|Z|='+Z.toFixed(0)+'Ω',(pCx+zEndX)/2-15,(pCy+zEndY)/2-10);
+
+        // Phase angle arc
+        ctx.strokeStyle='rgba(245,158,11,0.5)';ctx.lineWidth=1.5;
+        ctx.beginPath();
+        const arcR=30;
+        if(Xnet>=0) ctx.arc(pCx,pCy,arcR,0,-zAngleRad,true);
+        else ctx.arc(pCx,pCy,arcR,0,-zAngleRad,false);
+        ctx.stroke();
+        ctx.fillStyle=_tc().amber;ctx.font='10px JetBrains Mono';ctx.textAlign='left';
+        ctx.fillText(angle.toFixed(1)+'°',pCx+arcR+15,pCy+(Xnet>0?-10:15));
+
+        // === Impedance triangle label ===
+        const nature=Xnet>1?'Inductive':Xnet<-1?'Capacitive':'Resistive';
+        ctx.fillStyle=Xnet>1?_tc().purple:Xnet<-1?_tc().cyan:_tc().green;
+        ctx.font='bold 13px Inter';ctx.textAlign='center';
+        ctx.fillText('Circuit is '+nature,W/2,H*0.65);
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText(`XL=${Xl.toFixed(1)}Ω   XC=${Xc.toFixed(1)}Ω   X_net=${Xnet.toFixed(1)}Ω`,W/2,H*0.65+20);
+
+        // === Rotating phasor (bottom) ===
+        const rpCy=H*0.82, rpCx=W/2, rpR=40;
+        ctx.strokeStyle='rgba(148,163,184,0.15)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.arc(rpCx,rpCy,rpR,0,TWO_PI);ctx.stroke();
+
+        // V phasor
+        ctx.strokeStyle=_tc().blue;ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.moveTo(rpCx,rpCy);
+        ctx.lineTo(rpCx+rpR*Math.cos(rotAngle),rpCy-rpR*Math.sin(rotAngle));ctx.stroke();
+
+        // I phasor (shifted by phase angle)
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.moveTo(rpCx,rpCy);
+        ctx.lineTo(rpCx+rpR*Math.cos(rotAngle-zAngleRad),rpCy-rpR*Math.sin(rotAngle-zAngleRad));ctx.stroke();
+
+        ctx.fillStyle=_tc().blue;ctx.font='10px Inter';ctx.textAlign='left';
+        ctx.fillText('V',rpCx+rpR+5,rpCy-5);
+        ctx.fillStyle=_tc().amber;ctx.textAlign='left';
+        ctx.fillText('I',rpCx+rpR+5,rpCy+10);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ===== LESSON 7: RESONANCE EXPLORER =====
+(function(){
+    const canvas=$('res-canvas'), ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize(); window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2, H=canvas.height/2;
+        const R=parseFloat($('res-r').value);
+        const C=parseFloat($('res-c').value)*1e-6;
+        const L=parseFloat($('res-l').value)*1e-3;
+        const fSweep=parseFloat($('res-freq').value);
+
+        const f0=1/(TWO_PI*Math.sqrt(L*C));
+        const Q=(1/R)*Math.sqrt(L/C);
+        const BW=f0/Q;
+
+        $('res-r-val').textContent=R+' Ω';
+        $('res-c-val').textContent=$('res-c').value+' µF';
+        $('res-l-val').textContent=$('res-l').value+' mH';
+        $('res-freq-val').textContent=fSweep+' Hz';
+        $('res-f0').textContent=f0.toFixed(0)+' Hz';
+        $('res-f0-gauge').textContent=f0.toFixed(0);
+        $('res-q').textContent=Q.toFixed(1);
+        $('res-bw').textContent=BW.toFixed(1);
+
+        ctx.clearRect(0,0,W,H);
+        const pad=55, gW=W-pad*2, gH=H*0.5;
+        const graphY=pad;
+
+        // Frequency response curve
+        const fMax=Math.max(f0*3,500);
+        const fMin=1;
+
+        // Grid
+        ctx.strokeStyle='rgba(148,163,184,0.08)';ctx.lineWidth=1;
+        for(let i=0;i<=6;i++){let y=graphY+gH*i/6;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke()}
+        for(let i=0;i<=8;i++){let x=pad+gW*i/8;ctx.beginPath();ctx.moveTo(x,graphY);ctx.lineTo(x,graphY+gH);ctx.stroke()}
+
+        // Find max current for scaling
+        const Vs=1; // 1V source
+        function getI(f){
+            const Xl=TWO_PI*f*L;
+            const Xc=f>0?1/(TWO_PI*f*C):1e9;
+            const Z=Math.sqrt(R*R+(Xl-Xc)*(Xl-Xc));
+            return Vs/Z;
+        }
+        const Imax=getI(f0);
+
+        // Response curve
+        ctx.beginPath();ctx.strokeStyle=_tc().green;ctx.lineWidth=2.5;
+        for(let i=0;i<=gW;i++){
+            const f=fMin+(fMax-fMin)*i/gW;
+            const I=getI(f);
+            const y=graphY+gH-I/Imax*gH*0.9;
+            i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+        }
+        ctx.stroke();
+
+        // -3dB line
+        const I_3dB=Imax/Math.sqrt(2);
+        const y3dB=graphY+gH-I_3dB/Imax*gH*0.9;
+        ctx.setLineDash([6,4]);ctx.strokeStyle='rgba(239,68,68,0.5)';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(pad,y3dB);ctx.lineTo(W-pad,y3dB);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=_tc().red;ctx.font='10px JetBrains Mono';ctx.textAlign='left';
+        ctx.textAlign='left';
+        ctx.fillText('-3dB (0.707×peak)',pad+5,y3dB-5);
+
+        // Resonant frequency marker
+        const f0x=pad+(f0-fMin)/(fMax-fMin)*gW;
+        ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(16,185,129,0.4)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(f0x,graphY);ctx.lineTo(f0x,graphY+gH);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=_tc().green;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='center';
+        ctx.textAlign='center';
+        ctx.fillText('f₀='+f0.toFixed(0)+'Hz',f0x,graphY+gH+15);
+
+        // BW markers
+        const fL=f0-BW/2, fH=f0+BW/2;
+        const fLx=pad+Math.max(0,(fL-fMin)/(fMax-fMin))*gW;
+        const fHx=pad+Math.min(1,(fH-fMin)/(fMax-fMin))*gW;
+        if(fLx>pad && fHx<W-pad){
+            ctx.fillStyle='rgba(245,158,11,0.1)';
+            ctx.fillRect(fLx,graphY,fHx-fLx,gH);
+            ctx.strokeStyle='rgba(245,158,11,0.4)';ctx.lineWidth=1;
+            ctx.strokeRect(fLx,graphY,fHx-fLx,gH);
+            ctx.fillStyle=_tc().amber;ctx.font='10px Inter';ctx.textAlign='center';
+            ctx.textAlign='center';
+            ctx.fillText('BW='+BW.toFixed(1)+'Hz',(fLx+fHx)/2,graphY-5);
+        }
+
+        // Sweep cursor
+        const sweepX=pad+(fSweep-fMin)/(fMax-fMin)*gW;
+        const sweepI=getI(fSweep);
+        const sweepY=graphY+gH-sweepI/Imax*gH*0.9;
+        if(sweepX>=pad && sweepX<=W-pad){
+            ctx.strokeStyle=_tc().amber;ctx.lineWidth=1.5;
+            ctx.beginPath();ctx.moveTo(sweepX,graphY);ctx.lineTo(sweepX,graphY+gH);ctx.stroke();
+            ctx.beginPath();ctx.arc(sweepX,sweepY,6,0,TWO_PI);ctx.fillStyle=_tc().amber;ctx.fill();
+            ctx.fillStyle=_tc().amber;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='left';
+            ctx.textAlign='left';
+            ctx.fillText('I='+(sweepI*1000).toFixed(1)+'mA',sweepX+10,sweepY-8);
+        }
+
+        // Axes labels
+        ctx.fillStyle=_tc().text3;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText('Frequency (Hz)',W/2,graphY+gH+30);
+        ctx.save();ctx.translate(15,graphY+gH/2);ctx.rotate(-PI/2);ctx.textAlign='center';ctx.fillText('Current',0,0);ctx.restore();
+
+        // === Animated circuit at bottom ===
+        const circY=graphY+gH+50;
+        const circCx=W/2;
+        const circCy=circY+40;
+
+        // Series RLC
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        // Source
+        ctx.beginPath();ctx.arc(pad+30,circCy,12,0,TWO_PI);ctx.stroke();
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='center';
+        ctx.textAlign='center';
+        ctx.fillText('~',pad+30,circCy+4);
+        // Wire to R
+        ctx.beginPath();ctx.moveTo(pad+42,circCy);ctx.lineTo(pad+70,circCy);ctx.stroke();
+        // R (zigzag)
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(pad+70,circCy);
+        for(let i=0;i<6;i++){ctx.lineTo(pad+75+i*8,circCy+(i%2?-8:8))}
+        ctx.lineTo(pad+125,circCy);ctx.stroke();
+        ctx.fillStyle=_tc().green;ctx.font='10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('R',pad+97,circCy-15);
+
+        // Wire to L
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(pad+125,circCy);ctx.lineTo(pad+145,circCy);ctx.stroke();
+        // L (bumps)
+        ctx.strokeStyle=_tc().purple;ctx.lineWidth=2;
+        for(let i=0;i<4;i++){
+            ctx.beginPath();ctx.arc(pad+155+i*15,circCy,7,PI,0);ctx.stroke();
+        }
+        ctx.fillStyle=_tc().purple;ctx.font='10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('L',pad+185,circCy-15);
+
+        // Wire to C
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(pad+215,circCy);ctx.lineTo(pad+240,circCy);ctx.stroke();
+        // C (parallel lines)
+        ctx.strokeStyle=_tc().cyan;ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(pad+240,circCy-10);ctx.lineTo(pad+240,circCy+10);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(pad+247,circCy-10);ctx.lineTo(pad+247,circCy+10);ctx.stroke();
+        ctx.fillStyle=_tc().cyan;ctx.font='10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('C',pad+243,circCy-15);
+
+        // Wire back
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(pad+247,circCy);ctx.lineTo(W-pad-30,circCy);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(W-pad-30,circCy);ctx.lineTo(W-pad-30,circCy+30);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(W-pad-30,circCy+30);ctx.lineTo(pad+30,circCy+30);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(pad+30,circCy+30);ctx.lineTo(pad+30,circCy+12);ctx.stroke();
+
+        // Animated current dots
+        const currentMag=sweepI/Imax;
+        const dotSpeed=time*3*currentMag;
+        ctx.fillStyle=`rgba(245,158,11,${0.3+currentMag*0.7})`;
+        for(let d=0;d<8;d++){
+            const pos=(d/8+dotSpeed*0.001)%1;
+            // Simplified path: top wire
+            const topLen=W-pad*2-60;
+            if(pos<0.5){
+                const px=pad+42+pos*2*topLen;
+                ctx.beginPath();ctx.arc(px,circCy,3,0,TWO_PI);ctx.fill();
+            } else {
+                const px=W-pad-30-(pos-0.5)*2*topLen;
+                ctx.beginPath();ctx.arc(px,circCy+30,3,0,TWO_PI);ctx.fill();
+            }
+        }
+
+        // Resonance indicator
+        const nearRes=1-Math.min(Math.abs(fSweep-f0)/f0,1);
+        if(nearRes>0.5){
+            ctx.fillStyle=`rgba(16,185,129,${(nearRes-0.5)*2*0.3})`;
+            ctx.beginPath();ctx.arc(circCx,circCy,60+Math.sin(time*0.1)*5,0,TWO_PI);ctx.fill();
+            if(nearRes>0.9){
+                ctx.fillStyle=_tc().green;ctx.font='bold 12px Inter';ctx.textAlign='center';
+                ctx.fillText('* RESONANCE! *',circCx,circCy+70);
+            }
+        }
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // 0 - Sine Wave Anatomy
+        {
+            title: 'Sine Wave Fundamentals',
+            content: `
+<h3>What Is a Sine Wave?</h3>
+<p>A sine wave is the most fundamental waveform in electrical engineering. It describes how alternating current (AC) voltage or current varies over time - smoothly oscillating between positive and negative peaks. Every periodic signal, no matter how complex, can be decomposed into a sum of sine waves (Fourier's theorem).</p>
+
+<h3>Defining Parameters</h3>
+<p>A sine wave is fully described by three parameters:</p>
+<div class="t-formula">v(t) = V<sub>p</sub> · sin(2πft + φ)</div>
+<p><strong>Amplitude (V<sub>p</sub>)</strong> - the peak voltage, measuring the maximum excursion from zero. The <em>peak-to-peak</em> voltage V<sub>pp</sub> = 2V<sub>p</sub>.</p>
+<p><strong>Frequency (f)</strong> - cycles per second in Hertz (Hz). The period T = 1/f is the time for one complete cycle. Angular frequency ω = 2πf in radians/second.</p>
+<p><strong>Phase (φ)</strong> - the time offset of the waveform, expressed in degrees or radians. A 90° phase shift turns a sine into a cosine.</p>
+
+<h3>Key Voltage Measures</h3>
+<table class="t-table">
+<tr><th>Measure</th><th>Symbol</th><th>Relation to V<sub>p</sub></th><th>Meaning</th></tr>
+<tr><td>Peak</td><td>V<sub>p</sub></td><td>V<sub>p</sub></td><td>Maximum instantaneous value</td></tr>
+<tr><td>Peak-to-Peak</td><td>V<sub>pp</sub></td><td>2 V<sub>p</sub></td><td>Full swing from min to max</td></tr>
+<tr><td>RMS</td><td>V<sub>rms</sub></td><td>V<sub>p</sub> / √2 ≈ 0.707 V<sub>p</sub></td><td>DC-equivalent heating value</td></tr>
+<tr><td>Average (rectified)</td><td>V<sub>avg</sub></td><td>2V<sub>p</sub>/π ≈ 0.637 V<sub>p</sub></td><td>Mean of absolute value</td></tr>
+</table>
+
+<div class="t-example"><strong>Example:</strong> A 120V AC outlet (US) means V<sub>rms</sub> = 120V. The peak voltage is 120 × √2 ≈ 170V. The peak-to-peak swing is about 340V!</div>
+
+<h3>Why Sine Waves Are Special</h3>
+<p>Sine waves are the <em>eigenfunctions</em> of linear time-invariant (LTI) systems. When you feed a sine wave into any combination of resistors, capacitors, and inductors, the output is always a sine wave at the same frequency - only its amplitude and phase change. This property makes AC circuit analysis tractable and is the foundation of phasor analysis.</p>
+
+<div class="t-note"><strong>Historical note:</strong> Power companies chose sine waves because rotating generators naturally produce sinusoidal voltages, and transformers only work with time-varying (AC) signals for voltage conversion.</div>
+`
+        },
+        // 1 - Wave Superposition Mixer
+        {
+            title: 'Wave Superposition & Interference',
+            content: `
+<h3>The Superposition Principle</h3>
+<p>When two or more waves exist in the same medium simultaneously, the resulting displacement at any point is the algebraic sum of the individual wave displacements. This is the <strong>superposition principle</strong>, valid for all linear systems.</p>
+<div class="t-formula">v<sub>total</sub>(t) = v<sub>A</sub>(t) + v<sub>B</sub>(t) = A sin(2πf<sub>A</sub>t + φ<sub>A</sub>) + B sin(2πf<sub>B</sub>t + φ<sub>B</sub>)</div>
+
+<h3>Types of Interference</h3>
+<p><strong>Constructive interference</strong> occurs when waves are in phase (φ difference ≈ 0°). Their amplitudes add, producing a larger combined wave. Maximum constructive interference doubles the amplitude when two equal waves are perfectly aligned.</p>
+<p><strong>Destructive interference</strong> occurs when waves are out of phase (φ difference ≈ 180°). Their amplitudes subtract, reducing or eliminating the combined wave. Two equal waves 180° apart cancel completely - this is the principle behind noise-canceling headphones.</p>
+
+<h3>Beats - When Frequencies Differ Slightly</h3>
+<p>When two sine waves with slightly different frequencies are added, the result is an <strong>amplitude modulation</strong> called "beats." The combined signal oscillates at the average frequency with an envelope that varies at the difference frequency:</p>
+<div class="t-formula">f<sub>beat</sub> = |f<sub>A</sub> − f<sub>B</sub>|</div>
+<div class="t-example"><strong>Example:</strong> Two tuning forks at 440 Hz and 442 Hz produce 2 beats per second - you hear the volume "wah-wah" twice per second. Musicians use this to tune instruments.</div>
+
+<h3>Fourier Synthesis</h3>
+<p>Any periodic waveform can be built from sine waves. A square wave, for instance, is the sum of the fundamental sine plus all its odd harmonics (3rd, 5th, 7th…) with decreasing amplitudes. This is <strong>Fourier synthesis</strong>, and the reverse process (breaking a wave into its sine components) is <strong>Fourier analysis</strong> - the backbone of signal processing.</p>
+
+<div class="t-note"><strong>Practical application:</strong> Audio equalizers work by adjusting the amplitude of individual frequency components. FM radio encodes information by varying the frequency of a carrier sine wave.</div>
+`
+        },
+        // 2 - RMS Visualizer
+        {
+            title: 'RMS Values & AC Power',
+            content: `
+<h3>Why Average Doesn't Work for AC</h3>
+<p>An AC voltage swings equally positive and negative, so its mathematical average over a full cycle is <em>zero</em>. Yet AC clearly delivers real power - your lights turn on, motors spin. We need a better measure that captures the <em>power-delivering capability</em> of AC.</p>
+
+<h3>Root Mean Square (RMS)</h3>
+<p>RMS stands for <strong>Root of the Mean of the Square</strong>. The procedure is: (1) square the instantaneous values (making everything positive), (2) take the mean (average) over one cycle, (3) take the square root. For a sine wave:</p>
+<div class="t-formula">V<sub>rms</sub> = V<sub>p</sub> / √2 ≈ 0.707 × V<sub>p</sub></div>
+<p>The RMS value is the <strong>DC-equivalent voltage</strong>: an AC signal with V<sub>rms</sub> = 10V delivers exactly the same heating power to a resistor as a 10V DC supply.</p>
+
+<h3>Power in AC Circuits</h3>
+<p>For a purely resistive load, AC power follows the same formula as DC but using RMS values:</p>
+<div class="t-formula">P = V<sub>rms</sub>² / R = I<sub>rms</sub>² × R = V<sub>rms</sub> × I<sub>rms</sub></div>
+<table class="t-table">
+<tr><th>Waveform</th><th>V<sub>rms</sub> / V<sub>p</sub></th><th>Crest Factor (V<sub>p</sub>/V<sub>rms</sub>)</th></tr>
+<tr><td>Sine</td><td>0.707</td><td>1.414 (√2)</td></tr>
+<tr><td>Square</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>Triangle</td><td>0.577</td><td>1.732 (√3)</td></tr>
+<tr><td>Sawtooth</td><td>0.577</td><td>1.732 (√3)</td></tr>
+</table>
+
+<div class="t-example"><strong>Example:</strong> US household power is 120V<sub>rms</sub> at 60 Hz. The peak voltage is 120 × √2 ≈ 170V. European power is 230V<sub>rms</sub> at 50 Hz, peaking at ~325V. All "AC voltage" ratings on appliances refer to RMS unless stated otherwise.</div>
+
+<div class="t-warn"><strong>Caution:</strong> Cheap multimeters often assume sine waves and use a shortcut (measuring average, multiplying by 1.11). They give wrong RMS readings for non-sinusoidal waveforms. Use a "True RMS" meter for accurate readings with distorted signals or switching power supplies.</div>
+`
+        },
+        // 3 - Capacitors in AC
+        {
+            title: 'Capacitive Reactance & AC Behavior',
+            content: `
+<h3>How Capacitors Respond to AC</h3>
+<p>A capacitor stores energy in an electric field between its plates. In DC, once fully charged, no more current flows - it acts as an open circuit. But in AC, the voltage is constantly changing, so the capacitor is perpetually charging and discharging, allowing <em>continuous</em> current flow.</p>
+
+<h3>Capacitive Reactance</h3>
+<p>The opposition a capacitor presents to AC is called <strong>capacitive reactance</strong> (X<sub>C</sub>), measured in ohms:</p>
+<div class="t-formula">X<sub>C</sub> = 1 / (2πfC)</div>
+<p>Key behaviors: as frequency increases, X<sub>C</sub> decreases (capacitor passes more AC). As capacitance increases, X<sub>C</sub> also decreases. At f = 0 (DC), X<sub>C</sub> → ∞ (open circuit). At very high frequencies, X<sub>C</sub> → 0 (short circuit).</p>
+
+<h3>Current Leads Voltage by 90°</h3>
+<p>In a capacitor, current must flow <em>first</em> to build up charge and create voltage across the plates. This means current <strong>leads</strong> voltage by 90° (one quarter cycle). The memory aid is <strong>"ICE"</strong> - current (I) leads voltage (E) in a capacitor (C).</p>
+<div class="t-formula">i(t) = C · dv/dt → Current is proportional to rate of change of voltage</div>
+
+<div class="t-note"><strong>Phase relationship:</strong> When voltage is at zero (crossing), current is at maximum (changing fastest). When voltage is at peak (momentarily constant), current is zero.</div>
+
+<h3>Practical Applications</h3>
+<table class="t-table">
+<tr><th>Application</th><th>How It Uses X<sub>C</sub></th></tr>
+<tr><td>Coupling capacitor</td><td>Blocks DC (X<sub>C</sub> = ∞), passes AC signal</td></tr>
+<tr><td>Bypass/decoupling</td><td>Low X<sub>C</sub> at high freq shunts noise to ground</td></tr>
+<tr><td>High-pass filter</td><td>Series cap passes high freq (low X<sub>C</sub>), blocks low</td></tr>
+<tr><td>Low-pass filter</td><td>Shunt cap shorts high freq to ground</td></tr>
+<tr><td>Power factor correction</td><td>Compensates lagging current from inductive loads</td></tr>
+</table>
+
+<div class="t-example"><strong>Example:</strong> A 10µF capacitor at 60 Hz has X<sub>C</sub> = 1/(2π × 60 × 10×10⁻⁶) ≈ 265Ω. At 6 kHz, X<sub>C</sub> drops to just 2.65Ω - the capacitor effectively becomes a short circuit for high-frequency signals.</div>
+`
+        },
+        // 4 - Inductors in AC
+        {
+            title: 'Inductive Reactance & AC Behavior',
+            content: `
+<h3>How Inductors Respond to AC</h3>
+<p>An inductor stores energy in a magnetic field created by current flowing through its coil. When current changes, the magnetic field changes, inducing a voltage (back-EMF) that <em>opposes</em> the change - this is Lenz's law. In DC steady-state, an inductor is just a wire (short circuit). But in AC, the constantly changing current means the inductor constantly opposes the changes.</p>
+
+<h3>Inductive Reactance</h3>
+<p>The opposition an inductor presents to AC is called <strong>inductive reactance</strong> (X<sub>L</sub>), measured in ohms:</p>
+<div class="t-formula">X<sub>L</sub> = 2πfL</div>
+<p>Key behaviors: as frequency increases, X<sub>L</sub> increases (inductor blocks more AC). As inductance increases, X<sub>L</sub> also increases. At f = 0 (DC), X<sub>L</sub> = 0 (short circuit). At very high frequencies, X<sub>L</sub> → ∞ (open circuit). This is the <em>opposite</em> behavior to a capacitor.</p>
+
+<h3>Voltage Leads Current by 90°</h3>
+<p>In an inductor, voltage appears instantly when current tries to change, but the current itself changes gradually (the inductor resists change). So voltage <strong>leads</strong> current by 90°. The memory aid is <strong>"ELI"</strong> - voltage (E) leads current (I) in an inductor (L).</p>
+<div class="t-formula">v(t) = L · di/dt → Voltage is proportional to rate of change of current</div>
+
+<div class="t-note"><strong>ELI the ICE man:</strong> In an inductor (L), E leads I. In a capacitor (C), I leads E. This mnemonic helps you remember the phase relationships for both reactive components.</div>
+
+<h3>Capacitor vs. Inductor Comparison</h3>
+<table class="t-table">
+<tr><th>Property</th><th>Capacitor</th><th>Inductor</th></tr>
+<tr><td>Stores energy in</td><td>Electric field</td><td>Magnetic field</td></tr>
+<tr><td>Reactance formula</td><td>X<sub>C</sub> = 1/(2πfC)</td><td>X<sub>L</sub> = 2πfL</td></tr>
+<tr><td>Reactance vs frequency</td><td>Decreases</td><td>Increases</td></tr>
+<tr><td>At DC (f=0)</td><td>Open circuit</td><td>Short circuit</td></tr>
+<tr><td>At high frequency</td><td>Short circuit</td><td>Open circuit</td></tr>
+<tr><td>Phase</td><td>I leads V by 90°</td><td>V leads I by 90°</td></tr>
+<tr><td>Opposes changes in</td><td>Voltage</td><td>Current</td></tr>
+</table>
+
+<div class="t-example"><strong>Example:</strong> A 10mH inductor at 60 Hz has X<sub>L</sub> = 2π × 60 × 0.01 ≈ 3.77Ω (nearly a short). At 1 MHz, X<sub>L</sub> = 2π × 10⁶ × 0.01 ≈ 62,832Ω - a very effective block. This is why inductors (chokes) are used to filter high-frequency noise in power supplies.</div>
+`
+        },
+        // 5 - Phasor Playground
+        {
+            title: 'Impedance, Phasors & Power Factor',
+            content: `
+<h3>Complex Impedance</h3>
+<p>In AC circuits with R, L, and C, we can't simply add resistances. Instead we use <strong>impedance (Z)</strong>, a complex number that captures both magnitude and phase:</p>
+<div class="t-formula">Z = R + j(X<sub>L</sub> − X<sub>C</sub>)</div>
+<p>where j = √(−1) (engineers use j instead of i to avoid confusion with current). The magnitude |Z| determines how much the circuit limits current, and the angle θ determines the phase shift between voltage and current.</p>
+<div class="t-formula">|Z| = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²)&nbsp;&nbsp;&nbsp;&nbsp;θ = arctan((X<sub>L</sub> − X<sub>C</sub>) / R)</div>
+
+<h3>Phasor Representation</h3>
+<p>A <strong>phasor</strong> is a rotating vector that represents a sinusoidal quantity by its magnitude and phase angle, frozen at one instant. Instead of solving differential equations with sines and cosines, phasors let us use simple algebra with complex numbers:</p>
+<p>The impedance triangle shows R (horizontal), net reactance X<sub>L</sub>−X<sub>C</sub> (vertical), and Z (hypotenuse). If X<sub>L</sub> > X<sub>C</sub>, the circuit is <em>inductive</em> (θ positive, current lags). If X<sub>C</sub> > X<sub>L</sub>, it's <em>capacitive</em> (θ negative, current leads).</p>
+
+<h3>Power Factor</h3>
+<p>The <strong>power factor</strong> (PF) is the cosine of the phase angle:</p>
+<div class="t-formula">PF = cos(θ) = R / |Z|</div>
+<p>It ranges from 0 to 1. PF = 1 means all power is dissipated as useful work (purely resistive). PF = 0 means power oscillates back and forth with no net consumption (purely reactive). Real circuits fall between these extremes.</p>
+<table class="t-table">
+<tr><th>Power Type</th><th>Formula</th><th>Unit</th><th>Meaning</th></tr>
+<tr><td>Real (Active)</td><td>P = V<sub>rms</sub>I<sub>rms</sub>cos(θ)</td><td>W (Watts)</td><td>Actual work done / heat dissipated</td></tr>
+<tr><td>Reactive</td><td>Q = V<sub>rms</sub>I<sub>rms</sub>sin(θ)</td><td>VAR</td><td>Energy stored/released by L and C</td></tr>
+<tr><td>Apparent</td><td>S = V<sub>rms</sub>I<sub>rms</sub></td><td>VA</td><td>Total power "flowing" in the circuit</td></tr>
+</table>
+
+<div class="t-warn"><strong>Why it matters:</strong> Industrial loads (motors, fluorescent lights) are inductive with poor power factor (0.6-0.8). The utility must supply more current than needed, causing transmission losses. Power factor correction capacitors are added to bring PF closer to 1, reducing losses and electricity bills.</div>
+`
+        },
+        // 6 - Resonance Explorer
+        {
+            title: 'Series Resonance & Q Factor',
+            content: `
+<h3>What Is Resonance?</h3>
+<p>Resonance occurs when the inductive reactance equals the capacitive reactance (X<sub>L</sub> = X<sub>C</sub>). At this special frequency, the two reactive effects <em>cancel each other perfectly</em>, and the circuit impedance drops to just R. Current reaches its maximum possible value.</p>
+
+<h3>Resonant Frequency</h3>
+<p>Setting X<sub>L</sub> = X<sub>C</sub> and solving:</p>
+<div class="t-formula">2πf₀L = 1/(2πf₀C)&nbsp;&nbsp;→&nbsp;&nbsp;f₀ = 1 / (2π√(LC))</div>
+<p>At resonance: impedance is minimum (Z = R), current is maximum (I = V/R), voltage across L and C can be <em>much larger</em> than the source voltage (voltage magnification), and the phase angle is zero (V and I are in phase).</p>
+
+<h3>Quality Factor (Q)</h3>
+<p>The <strong>Q factor</strong> measures how sharp and selective the resonance peak is:</p>
+<div class="t-formula">Q = f₀ / BW = (1/R)√(L/C) = X<sub>L</sub>/R = X<sub>C</sub>/R &nbsp;&nbsp;(at resonance)</div>
+<p>where BW is the bandwidth (the frequency range where the current stays above 70.7% of its maximum, i.e., the −3dB points).</p>
+<table class="t-table">
+<tr><th>Q Value</th><th>Behavior</th><th>Application</th></tr>
+<tr><td>Q < 1</td><td>Overdamped, no sharp peak</td><td>Broadband filters</td></tr>
+<tr><td>Q = 1-10</td><td>Moderate selectivity</td><td>Audio filters, tone controls</td></tr>
+<tr><td>Q = 10-100</td><td>Sharp peak, narrow bandwidth</td><td>Radio tuning circuits</td></tr>
+<tr><td>Q > 100</td><td>Extremely selective</td><td>Crystal oscillators, cavity resonators</td></tr>
+</table>
+
+<h3>Voltage Magnification</h3>
+<p>At resonance, the voltage across the inductor or capacitor is Q times the source voltage:</p>
+<div class="t-formula">V<sub>L</sub> = V<sub>C</sub> = Q × V<sub>source</sub></div>
+<div class="t-warn"><strong>Danger:</strong> A circuit with Q = 50 driven by a 10V source develops 500V across each reactive component at resonance! This can destroy components if not designed for it.</div>
+
+<div class="t-example"><strong>Example:</strong> An AM radio tuner uses a variable capacitor with a fixed inductor to sweep the resonant frequency across the AM band (540-1700 kHz). A Q of about 50 gives enough selectivity to isolate one station from its neighbors, which are spaced 10 kHz apart.</div>
+
+<div class="t-note"><strong>Series vs. Parallel resonance:</strong> In a series RLC circuit, impedance is <em>minimum</em> at resonance (maximum current). In a parallel RLC circuit, impedance is <em>maximum</em> at resonance (minimum current from the source). Parallel resonance is used in tank circuits for oscillators and bandpass filters.</div>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (!theories[lessonIndex]) return;
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeTheory(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory(); });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "dslider", "q": "Adjust frequency and amplitude to match a target AC wave: 60Hz, 170V peak (standard US mains).", "config": {"slider1": {"min": 10, "max": 200, "step": 1, "unit": "Hz", "label": "Frequency"}, "slider2": {"min": 50, "max": 400, "step": 5, "unit": "V", "label": "Amplitude"}, "target1": 60, "target2": 170, "tolerance1": 2, "tolerance2": 5}, "explain_correct": "US mains is 60Hz with a peak voltage of about 170V (120V RMS * sqrt(2) = 169.7V).", "explain_incorrect": "Standard US mains: 60Hz frequency, peak voltage = 120V_rms * sqrt(2) = 169.7V, approximately 170V peak."}, {"type": "slider", "q": "Two speakers play the same 440Hz tone. At what phase difference (in degrees) does complete destructive interference occur?", "config": {"min": 0, "max": 360, "step": 5, "unit": "deg", "answer": 180, "tolerance": 5, "label": "Phase offset"}, "explain_correct": "Destructive interference occurs when two waves are exactly half a cycle apart, which is 180 degrees (pi radians) of phase difference.", "explain_incorrect": "Complete destructive interference requires the waves to be exactly out of phase: 180 degrees apart, so peaks align with troughs."}, {"type": "mc", "q": "An AC outlet is rated 120V RMS. A technician measures 170V peak and says the outlet is overvoltage. Is the technician correct?", "options": ["No - 170V peak IS the correct peak for 120V RMS", "Yes - peak should be 120V, not 170V", "No - peak should be 240V for a 120V outlet", "Yes - but only slightly overvoltage"], "answer": 0, "explain_correct": "V_peak = V_rms * sqrt(2) = 120 * 1.414 = 169.7V, approximately 170V. The outlet is functioning perfectly normally.", "explain_incorrect": "The relationship between RMS and peak: V_peak = V_rms * sqrt(2). So 120V RMS = 169.7V peak, which rounds to 170V. The reading is correct."}, {"type": "mc", "q": "A capacitor in series with a resistor is driven by an AC source. If the frequency DOUBLES, what happens to the current?", "options": ["Current increases (capacitive reactance drops)", "Current decreases", "Current stays the same", "Current doubles exactly"], "answer": 0, "explain_correct": "Capacitive reactance Xc = 1/(2*pi*f*C). Doubling frequency halves Xc, reducing total impedance and increasing current (though it won't exactly double due to the resistor).", "explain_incorrect": "Xc = 1/(2*pi*f*C) is inversely proportional to frequency. Higher frequency means lower Xc, lower total impedance Z = sqrt(R^2 + Xc^2), and therefore higher current."}, {"type": "slider", "q": "An inductor in an audio crossover must block frequencies above 3kHz. Assuming an 8 ohm speaker load, set the inductance value.", "config": {"min": 0.05, "max": 2.0, "step": 0.05, "unit": "mH", "answer": 0.42, "tolerance": 0.08, "label": "Inductance"}, "explain_correct": "At crossover: X_L = R_load. 2*pi*f*L = 8 ohm. L = 8/(2*pi*3000) = 0.424 mH.", "explain_incorrect": "The crossover point is where X_L = R_load = 8 ohm. L = R/(2*pi*f) = 8/(2*pi*3000) = 0.424 mH."}, {"type": "match", "q": "Match each component to its voltage-current phase relationship in AC.", "pairs": [["Resistor (R)", "Voltage and current in phase (0 deg)"], ["Inductor (L)", "Voltage LEADS current by 90 deg"], ["Capacitor (C)", "Current LEADS voltage by 90 deg"]], "explain_correct": "Remember 'ELI the ICE man': in an inductor (L), voltage (E) leads current (I). In a capacitor (C), current (I) leads voltage (E). Resistors have no phase shift.", "explain_incorrect": "ELI the ICE man: E leads I in L (inductor), I leads E in C (capacitor). Resistor: V and I are in phase (0 degrees)."}, {"type": "mc", "q": "A radio tuner uses a variable capacitor with an inductor to select stations. To tune from 88MHz to 108MHz, should capacitance increase or decrease?", "options": ["Decrease - higher frequency needs lower capacitance", "Increase - higher frequency needs more capacitance", "It doesn't matter - only inductance sets frequency", "First increase then decrease"], "answer": 0, "explain_correct": "Resonant frequency f = 1/(2*pi*sqrt(LC)). To increase f, we need to decrease LC. With L fixed, we must decrease C.", "explain_incorrect": "From f = 1/(2*pi*sqrt(LC)): frequency is inversely related to sqrt(C). To go higher in frequency, reduce C."}, {"type": "mslider", "q": "Build a square wave by combining sine harmonics. Set amplitudes of harmonics 1, 3, 5, 7 to approximate a square wave (fundamental = 1.0).", "config": {"sliders": [{"min": 0, "max": 1.5, "step": 0.01, "label": "1st (fund)", "unit": ""}, {"min": 0, "max": 1.0, "step": 0.01, "label": "3rd harm", "unit": ""}, {"min": 0, "max": 1.0, "step": 0.01, "label": "5th harm", "unit": ""}, {"min": 0, "max": 1.0, "step": 0.01, "label": "7th harm", "unit": ""}], "answers": [1.0, 0.33, 0.2, 0.14], "tolerances": [0.05, 0.05, 0.04, 0.04]}, "explain_correct": "A square wave's Fourier series has odd harmonics with amplitude 1/n: fundamental (1.0), 3rd (1/3 = 0.333), 5th (1/5 = 0.2), 7th (1/7 = 0.143).", "explain_incorrect": "Square wave = sum of odd harmonics with decreasing amplitude: A_n = 1/n for n = 1, 3, 5, 7... So amplitudes are 1.0, 0.333, 0.2, 0.143."}, {"type": "fill", "q": "A 50 ohm resistor, 100mH inductor, and 10uF capacitor are in series at 60Hz. Calculate the total impedance magnitude.", "config": {"unit": "ohm", "answer": 220, "tolerance": 15}, "explain_correct": "X_L = 2*pi*60*0.1 = 37.7 ohm. X_C = 1/(2*pi*60*10e-6) = 265.3 ohm. Z = sqrt(50^2 + (37.7-265.3)^2) = sqrt(2500+51809) = sqrt(54309) = 233 ohm.", "explain_incorrect": "X_L = 2*pi*60*0.1 = 37.7. X_C = 1/(2*pi*60*0.00001) = 265.3. Z = sqrt(R^2 + (X_L - X_C)^2) = sqrt(2500 + 51809) approximately 233 ohm."}, {"type": "mc", "q": "In an RLC series circuit at resonance, the voltage across the inductor is 500V but the source is only 50V. Is this possible?", "options": ["Yes - this is voltage magnification by the Q factor", "No - voltage cannot exceed the source", "Yes - but only in parallel RLC", "No - this violates energy conservation"], "answer": 0, "explain_correct": "At resonance, the Q factor causes voltage magnification across L and C individually. V_L = Q * V_source. Here Q = 10, so V_L = 10 * 50V = 500V. The inductor and capacitor voltages are equal and opposite, so they cancel in KVL.", "explain_incorrect": "Resonant voltage magnification: V_L = V_C = Q * V_source. With Q=10, each reactive component sees 500V while the source provides only 50V. KVL still holds because V_L and V_C cancel."}, {"type": "dfill", "q": "An oscilloscope shows an AC signal with Vpp = 10V and period = 2ms. What are the RMS voltage and frequency?", "config": {"fields": [{"label": "V_rms", "unit": "V", "answer": 3.54, "tolerance": 0.15}, {"label": "Frequency", "unit": "Hz", "answer": 500, "tolerance": 5}]}, "explain_correct": "Vpp = 10V, so Vpeak = 5V. Vrms = Vpeak/sqrt(2) = 5/1.414 = 3.54V. Frequency = 1/period = 1/0.002s = 500Hz.", "explain_incorrect": "Vpeak = Vpp/2 = 5V. Vrms = 5/sqrt(2) = 3.54V. Frequency = 1/T = 1/0.002 = 500 Hz."}, {"type": "mc", "q": "A factory motor has power factor 0.7 lagging. To correct it, a capacitor is connected in which configuration?", "options": ["In parallel with the motor", "In series with the motor", "Between the motor and ground", "It doesn't matter - series or parallel"], "answer": 0, "explain_correct": "Power factor correction capacitors are connected in PARALLEL with the inductive load. This provides reactive power locally, reducing the reactive current drawn from the source without affecting the motor's operation.", "explain_incorrect": "PF correction capacitors go in parallel. Series connection would form a voltage divider and alter the motor's supply voltage. Parallel provides reactive compensation without affecting the load voltage."}, {"type": "mc", "q": "At what frequency does a 470uF capacitor have impedance equal to 100 ohm?", "options": ["About 3.4 Hz", "About 34 Hz", "About 340 Hz", "About 3400 Hz"], "answer": 0, "explain_correct": "Xc = 1/(2*pi*f*C) = 100. f = 1/(2*pi*100*470e-6) = 1/(0.2953) = 3.39 Hz.", "explain_incorrect": "Setting Xc = 100: f = 1/(2*pi*100*0.00047) = 1/0.2953 = 3.39 Hz."}, {"type": "mc", "q": "An electric guitar pickup is an inductor. Adding a capacitor across it changes the tone. What is the mechanism?", "options": ["It creates an LC resonant circuit that boosts frequencies near the resonant peak", "It filters out all frequencies above the capacitor's reactance", "It converts the pickup from inductive to resistive", "It increases the pickup's output voltage at all frequencies"], "answer": 0, "explain_correct": "The inductor (pickup) and capacitor form a parallel LC resonant circuit. This creates a resonant peak in the frequency response, boosting certain frequencies and giving the guitar its characteristic tone.", "explain_incorrect": "A parallel LC circuit has a resonant frequency where impedance peaks, creating a boost in the frequency response. This shapes the guitar's tone by emphasizing frequencies near resonance."}, {"type": "slider", "q": "Calculate the resonant frequency of an LC circuit with L = 10mH and C = 100nF. Adjust to find the answer.", "config": {"min": 500, "max": 20000, "step": 100, "unit": "Hz", "answer": 5033, "tolerance": 200, "label": "Frequency"}, "explain_correct": "f = 1/(2*pi*sqrt(LC)) = 1/(2*pi*sqrt(0.01 * 100e-9)) = 1/(2*pi*sqrt(1e-9)) = 1/(2*pi*31.62e-6) = 5033 Hz.", "explain_incorrect": "f = 1/(2*pi*sqrt(LC)) = 1/(2*pi*sqrt(0.01 * 1e-7)) = 1/(2*pi * 3.162e-5) = 5033 Hz."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

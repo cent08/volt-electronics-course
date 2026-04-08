@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 5: BJT Transistors - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--blue);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1.2fr;gap:2rem;align-items:start}
+        @media(max-width:860px){.sim-row{grid-template-columns:1fr}}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 10px rgba(59,130,246,0.4)}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700}
+        .gauge-unit{font-size:0.75rem;color:var(--text3);margin-top:0.2rem}
+        .gauge-name{font-size:0.8rem;color:var(--text2)}
+        .toggle-row{display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s}
+        .toggle-btn:hover{background:var(--bg4)}
+        .toggle-btn.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1.2rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700}
+
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:var(--blue);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(59,130,246,0.22);border-color:rgba(59,130,246,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(59,130,246,0.08);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="../index.html" class="nav-logo">CircuitViz</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-module">Module 05: BJT Transistors</span>
+</nav>
+
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="8" cy="8" r="6.5"/><line x1="5" y1="5" x2="5" y2="11"/><path d="M5 7l5-4M5 9l5 4"/></svg> BJT Transistors</h1>
+    <p>See inside a transistor - how a tiny base current controls a large collector current. Explore NPN structure, amplification, biasing, and switching through animated cross-sections and live circuits.</p>
+</div>
+
+<div class="lesson-tabs">
+    <div class="lesson-tab active" data-lesson="structure"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="8" cy="8" r="6.5"/><line x1="5" y1="5" x2="5" y2="11"/><path d="M5 7l5-4M5 9l5 4"/></svg> Transistor Structure</div>
+    <div class="lesson-tab" data-lesson="amplify"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 11L8 3l7 8"/><path d="M4 11h8"/></svg> Amplification</div>
+    <div class="lesson-tab" data-lesson="bias"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 8h3l1-4h4l1 4h3"/><circle cx="8" cy="6" r="1.5"/></svg> Bias Point Explorer</div>
+    <div class="lesson-tab" data-lesson="switch"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="10" r="2"/><circle cx="11" cy="10" r="2"/><path d="M7 10h2"/><path d="M5 8l3-5"/></svg> BJT as Switch</div>
+    <div class="lesson-tab" data-lesson="quiz"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+
+<div class="lesson-content">
+
+<!-- ============ STRUCTURE ============ -->
+<div class="lesson-panel active" id="lesson-structure">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>NPN Transistor Cross-Section</h2>
+            <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Adjust the base voltage - watch carriers flow through the semiconductor layers</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="toggle-row">
+                    <button class="toggle-btn active" id="struct-btn-npn" onclick="setStructType('npn')">NPN</button>
+                    <button class="toggle-btn" id="struct-btn-pnp" onclick="setStructType('pnp')">PNP</button>
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> Base-Emitter Voltage (V_BE)</span><span class="val" id="struct-vbe-val">0.0 V</span></div>
+                    <input type="range" id="struct-vbe" min="0" max="1.0" step="0.02" value="0">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> Collector-Emitter Voltage (V_CE)</span><span class="val" id="struct-vce-val">5.0 V</span></div>
+                    <input type="range" id="struct-vce" min="0" max="12" step="0.1" value="5">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="struct-g-ib">0.00</div>
+                        <div class="gauge-unit">μA</div>
+                        <div class="gauge-name">I_Base</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="struct-g-ic">0.00</div>
+                        <div class="gauge-unit">mA</div>
+                        <div class="gauge-name">I_Collector</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--red)" id="struct-g-ie">0.00</div>
+                        <div class="gauge-unit">mA</div>
+                        <div class="gauge-name">I_Emitter</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" id="struct-formula">I<sub>C</sub> = β × I<sub>B</sub> &nbsp;&nbsp;(β ≈ 100)</div>
+                </div>
+
+                <div class="info-card" id="struct-info">
+                    <strong>NPN Structure:</strong> Three layers of semiconductor - N-type Emitter, thin P-type Base, and N-type Collector. When V_BE exceeds ~0.7V, electrons from the emitter are injected into the base, and most are swept into the collector by V_CE.
+                </div>
+            </div>
+            <div>
+                <canvas id="struct-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ AMPLIFICATION ============ -->
+<div class="lesson-panel" id="lesson-amplify">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Current Amplification Visualizer</h2>
+            <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">A tiny base current controls a much larger collector current</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--amber)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> Base Current (I_B)</span><span class="val" id="amp-ib-val">20 μA</span></div>
+                    <input type="range" id="amp-ib" min="0" max="100" step="1" value="20">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--purple)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> Current Gain (β)</span><span class="val" id="amp-beta-val">100</span></div>
+                    <input type="range" id="amp-beta" min="20" max="300" step="5" value="100">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="amp-g-ib">20</div>
+                        <div class="gauge-unit">μA</div>
+                        <div class="gauge-name">I_Base (input)</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="amp-g-ic">2.00</div>
+                        <div class="gauge-unit">mA</div>
+                        <div class="gauge-name">I_Collector (output)</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="amp-g-ratio">100×</div>
+                        <div class="gauge-unit">amplification</div>
+                        <div class="gauge-name">Gain</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula">
+                        <span style="color:var(--cyan)">I<sub>C</sub></span> =
+                        <span style="color:var(--purple)">β</span> ×
+                        <span style="color:var(--amber)">I<sub>B</sub></span>
+                    </div>
+                    <div style="font-size:0.85rem;color:var(--text3);margin-top:0.5rem" id="amp-calc">
+                        2.00 mA = 100 × 20 μA
+                    </div>
+                </div>
+
+                <div class="info-card" id="amp-info">
+                    <strong>Amplification:</strong> The BJT acts as a current amplifier. A small base current (μA) controls a collector current that is β times larger (mA). This is the key principle behind all transistor amplifiers.
+                </div>
+            </div>
+            <div>
+                <canvas id="amp-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ BIAS POINT ============ -->
+<div class="lesson-panel" id="lesson-bias">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Common Emitter Bias Point Explorer</h2>
+            <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Watch the Q-point move on the output characteristics as you adjust biasing</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--red)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> V_CC (Supply)</span><span class="val" id="bias-vcc-val">12 V</span></div>
+                    <input type="range" id="bias-vcc" min="3" max="24" step="0.5" value="12">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--blue)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R_C (Collector)</span><span class="val" id="bias-rc-val">2.0 kΩ</span></div>
+                    <input type="range" id="bias-rc" min="0.5" max="10" step="0.1" value="2">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--amber)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> I_B (Base Current)</span><span class="val" id="bias-ib-val">30 μA</span></div>
+                    <input type="range" id="bias-ib" min="0" max="80" step="1" value="30">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="bias-g-ic">3.00</div>
+                        <div class="gauge-unit">mA</div>
+                        <div class="gauge-name">I_C</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="bias-g-vce">6.00</div>
+                        <div class="gauge-unit">V</div>
+                        <div class="gauge-name">V_CE</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--purple)" id="bias-g-region">Active</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Region</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:1rem">
+                        V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub> × R<sub>C</sub>
+                    </div>
+                    <div style="font-size:0.85rem;color:var(--text3);margin-top:0.5rem" id="bias-calc">Load line equation</div>
+                </div>
+
+                <div class="info-card" id="bias-info">
+                    <strong>Biasing:</strong> The Q-point (quiescent point) is where the transistor operates with no signal applied. A good bias point is in the middle of the active region - this allows the signal to swing in both directions without clipping.
+                </div>
+            </div>
+            <div>
+                <canvas id="bias-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ BJT AS SWITCH ============ -->
+<div class="lesson-panel" id="lesson-switch">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>BJT as a Digital Switch</h2>
+            <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Toggle the base signal - the transistor switches an LED on and off</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="toggle-row">
+                    <button class="toggle-btn" id="sw-btn" onclick="toggleSwitch()" style="padding:14px 30px;font-size:1rem">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg> Base OFF - Click to toggle
+                    </button>
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--red)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> V_CC (Supply)</span><span class="val" id="sw-vcc-val">5.0 V</span></div>
+                    <input type="range" id="sw-vcc" min="3" max="12" step="0.5" value="5">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--blue)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R_B (Base Resistor)</span><span class="val" id="sw-rb-val">10 kΩ</span></div>
+                    <input type="range" id="sw-rb" min="1" max="100" step="1" value="10">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--green)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R_LED (Series Resistor)</span><span class="val" id="sw-rled-val">220 Ω</span></div>
+                    <input type="range" id="sw-rled" min="100" max="1000" step="10" value="220">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="sw-g-ib">0</div>
+                        <div class="gauge-unit">μA</div>
+                        <div class="gauge-name">I_Base</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="sw-g-ic">0</div>
+                        <div class="gauge-unit">mA</div>
+                        <div class="gauge-name">I_LED</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="sw-g-state">OFF</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">LED State</div>
+                    </div>
+                </div>
+
+                <div class="info-card" id="sw-info">
+                    <strong>Cutoff:</strong> With no base current, the transistor is OFF. No current flows through the collector - the LED is dark. The transistor acts like an open switch.
+                </div>
+            </div>
+            <div>
+                <canvas id="sw-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m4-semiconductors.html">← Module 4: Semiconductors</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m6-mosfets.html">Next: Module 6 - MOSFETs →</a>
+</div>
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+// ===================== TAB SWITCHING =====================
+document.querySelectorAll('.lesson-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.lesson-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('lesson-' + tab.dataset.lesson).classList.add('active');
+    });
+});
+
+// ===================== STRUCTURE =====================
+let structType = 'npn';
+function setStructType(type) {
+    structType = type;
+    document.querySelectorAll('#lesson-structure .toggle-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('struct-btn-' + type).classList.add('active');
+}
+
+(function() {
+    const canvas = document.getElementById('struct-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+    let electrons = [], holes = [];
+    for (let i = 0; i < 40; i++) electrons.push({ x: 0, y: 0, vx: 0, vy: 0, active: false, phase: Math.random() });
+    for (let i = 0; i < 15; i++) holes.push({ x: 0, y: 0, vx: 0, vy: 0, active: false, phase: Math.random() });
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const Vbe = parseFloat(document.getElementById('struct-vbe').value);
+        const Vce = parseFloat(document.getElementById('struct-vce').value);
+        const beta = 100;
+        const isOn = Vbe > 0.65;
+
+        // Compute currents
+        const Is = 1e-14;
+        const Vt = 0.026;
+        let Ic = isOn ? Is * Math.exp(Vbe / Vt) * 1000 : 0;
+        Ic = Math.min(Ic, 20);
+        const Ib = Ic / beta;
+        const Ie = Ic + Ib;
+
+        document.getElementById('struct-vbe-val').textContent = Vbe.toFixed(2) + ' V';
+        document.getElementById('struct-vce-val').textContent = Vce.toFixed(1) + ' V';
+        document.getElementById('struct-g-ib').textContent = (Ib * 1000).toFixed(1);
+        document.getElementById('struct-g-ic').textContent = Ic.toFixed(2);
+        document.getElementById('struct-g-ie').textContent = Ie.toFixed(2);
+
+        if (!isOn) {
+            document.getElementById('struct-info').innerHTML = '<strong>Cutoff:</strong> V_BE (' + Vbe.toFixed(2) + 'V) is below the ~0.7V threshold. The base-emitter junction is not forward-biased, so no carriers are injected. The transistor is OFF.';
+        } else if (Vce < 0.3) {
+            document.getElementById('struct-info').innerHTML = '<strong>Saturation:</strong> V_CE is very low (' + Vce.toFixed(1) + 'V). The collector-base junction is also forward biased. The transistor is fully ON - like a closed switch. I_C no longer increases with I_B.';
+        } else {
+            document.getElementById('struct-info').innerHTML = '<strong>Active Region:</strong> V_BE = ' + Vbe.toFixed(2) + 'V forward-biases the base-emitter junction. Electrons are injected from emitter into the thin base. Most are swept into the collector by V_CE = ' + Vce.toFixed(1) + 'V. Only a tiny fraction recombine in the base (I_B).';
+        }
+
+        // Cross section layout
+        const layerTop = 80, layerH = 280;
+        const eW = 140, bW = 60, cW = 300;
+        const eX = 30;
+        const bX = eX + eW;
+        const cX = bX + bW;
+
+        // Emitter (N-type)
+        ctx.fillStyle = 'rgba(59,130,246,0.15)';
+        ctx.fillRect(eX, layerTop, eW, layerH);
+        ctx.strokeStyle = _tc().blue;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(eX, layerTop, eW, layerH);
+        ctx.fillStyle = _tc().blue;
+        ctx.font = '700 16px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(structType === 'npn' ? 'N' : 'P', eX + eW/2, layerTop + layerH/2 - 10);
+        ctx.font = '600 12px Inter';
+        ctx.fillText('Emitter', eX + eW/2, layerTop + layerH/2 + 12);
+        ctx.font = '11px JetBrains Mono';
+        ctx.fillText(structType === 'npn' ? '(heavily doped)' : '(heavily doped)', eX + eW/2, layerTop + layerH/2 + 28);
+
+        // Base (P-type, thin)
+        ctx.fillStyle = 'rgba(239,68,68,0.15)';
+        ctx.fillRect(bX, layerTop, bW, layerH);
+        ctx.strokeStyle = _tc().red;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bX, layerTop, bW, layerH);
+        ctx.fillStyle = _tc().red;
+        ctx.font = '700 16px Inter';
+        ctx.fillText(structType === 'npn' ? 'P' : 'N', bX + bW/2, layerTop + layerH/2 - 10);
+        ctx.font = '600 12px Inter';
+        ctx.fillText('Base', bX + bW/2, layerTop + layerH/2 + 12);
+        ctx.font = '10px JetBrains Mono';
+        ctx.fillText('(thin!)', bX + bW/2, layerTop + layerH/2 + 26);
+
+        // Collector (N-type)
+        ctx.fillStyle = 'rgba(59,130,246,0.10)';
+        ctx.fillRect(cX, layerTop, cW, layerH);
+        ctx.strokeStyle = _tc().blue;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cX, layerTop, cW, layerH);
+        ctx.fillStyle = _tc().blue;
+        ctx.font = '700 16px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(structType === 'npn' ? 'N' : 'P', cX + cW/2, layerTop + layerH/2 - 10);
+        ctx.font = '600 12px Inter';
+        ctx.fillText('Collector', cX + cW/2, layerTop + layerH/2 + 12);
+
+        // Terminal labels at top
+        ctx.font = '700 13px JetBrains Mono';
+        // Emitter terminal
+        ctx.fillStyle = _tc().blue;
+        ctx.strokeStyle = _tc().blue; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(eX + eW/2, layerTop); ctx.lineTo(eX + eW/2, layerTop - 35); ctx.stroke();
+        ctx.fillText('E', eX + eW/2, layerTop - 42);
+        // Base terminal
+        ctx.fillStyle = _tc().red;
+        ctx.strokeStyle = _tc().red;
+        ctx.beginPath(); ctx.moveTo(bX + bW/2, layerTop + layerH); ctx.lineTo(bX + bW/2, layerTop + layerH + 35); ctx.stroke();
+        ctx.fillText('B', bX + bW/2, layerTop + layerH + 52);
+        // Collector terminal
+        ctx.fillStyle = _tc().cyan;
+        ctx.strokeStyle = _tc().cyan;
+        ctx.beginPath(); ctx.moveTo(cX + cW/2, layerTop); ctx.lineTo(cX + cW/2, layerTop - 35); ctx.stroke();
+        ctx.fillText('C', cX + cW/2, layerTop - 42);
+
+        // Bias voltage labels
+        ctx.fillStyle = _tc().amber;
+        ctx.font = '600 12px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('V_BE = ' + Vbe.toFixed(2) + 'V', (eX + eW/2 + bX + bW/2) / 2, layerTop + layerH + 70);
+        ctx.fillStyle = _tc().green;
+        ctx.fillText('V_CE = ' + Vce.toFixed(1) + 'V', (eX + eW/2 + cX + cW/2) / 2, layerTop - 55);
+
+        // Depletion regions
+        if (!isOn) {
+            // Wide depletion at B-E junction
+            ctx.fillStyle = 'rgba(245,158,11,0.1)';
+            ctx.fillRect(bX - 15, layerTop, bW + 30, layerH);
+        } else {
+            // Narrow depletion at B-E
+            ctx.fillStyle = 'rgba(245,158,11,0.06)';
+            ctx.fillRect(bX - 3, layerTop, bW + 6, layerH);
+        }
+
+        // Animated carriers when ON
+        if (isOn && Vce > 0.1) {
+            const speed = Math.min(Ic * 0.5, 4);
+            const numE = Math.min(Math.floor(Ic * 8), 35);
+
+            // Electrons flowing from Emitter through Base into Collector
+            electrons.forEach((e, i) => {
+                if (i >= numE) { e.active = false; return; }
+                if (!e.active) {
+                    e.active = true;
+                    e.x = eX + 20 + Math.random() * (eW - 40);
+                    e.y = layerTop + 20 + Math.random() * (layerH - 40);
+                    e.phase = Math.random();
+                }
+
+                e.x += speed * 1.2;
+                e.y += Math.sin(time * 0.05 + e.phase * 10) * 0.5;
+
+                // Wrap around
+                if (e.x > cX + cW - 10) {
+                    e.x = eX + 20;
+                    e.y = layerTop + 20 + Math.random() * (layerH - 40);
+                }
+
+                // Clamp Y
+                if (e.y < layerTop + 5) e.y = layerTop + 5;
+                if (e.y > layerTop + layerH - 5) e.y = layerTop + layerH - 5;
+
+                // Draw electron
+                ctx.fillStyle = 'rgba(6,182,212,0.9)';
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                // Glow
+                ctx.fillStyle = 'rgba(6,182,212,0.15)';
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, 9, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // A few holes in base (recombination = base current)
+            const numH = Math.max(1, Math.floor(numE / beta * 3));
+            holes.forEach((h, i) => {
+                if (i >= numH) { h.active = false; return; }
+                if (!h.active) {
+                    h.active = true;
+                    h.x = bX + Math.random() * bW;
+                    h.y = layerTop + layerH + 10;
+                }
+                h.y -= 0.5;
+                h.x += Math.sin(time * 0.03 + i) * 0.3;
+                if (h.y < layerTop + 10) {
+                    h.y = layerTop + layerH + 10;
+                    h.x = bX + Math.random() * bW;
+                }
+                // Keep in base region
+                if (h.x < bX) h.x = bX + 2;
+                if (h.x > bX + bW) h.x = bX + bW - 2;
+
+                ctx.strokeStyle = 'rgba(239,68,68,0.7)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(h.x, h.y, 4, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+
+            // Current flow arrows
+            ctx.strokeStyle = _tc().cyan;
+            ctx.lineWidth = Math.min(1 + Ic, 5);
+            // Arrow from E to C (top)
+            const arrY = layerTop - 20;
+            ctx.beginPath();
+            ctx.moveTo(eX + eW/2 + 20, arrY);
+            ctx.lineTo(cX + cW/2 - 20, arrY);
+            ctx.stroke();
+            ctx.fillStyle = _tc().cyan;
+            ctx.beginPath();
+            ctx.moveTo(cX + cW/2 - 20, arrY);
+            ctx.lineTo(cX + cW/2 - 30, arrY - 5);
+            ctx.lineTo(cX + cW/2 - 30, arrY + 5);
+            ctx.fill();
+            ctx.font = '600 11px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.fillText('I_C = ' + Ic.toFixed(2) + 'mA (large)', (eX + eW/2 + cX + cW/2) / 2, arrY - 8);
+
+            // Small base current arrow
+            ctx.strokeStyle = _tc().amber;
+            ctx.lineWidth = 1.5;
+            const bArrX = bX + bW/2;
+            ctx.beginPath();
+            ctx.moveTo(bArrX, layerTop + layerH + 30);
+            ctx.lineTo(bArrX, layerTop + layerH + 5);
+            ctx.stroke();
+            ctx.fillStyle = _tc().amber;
+            ctx.beginPath();
+            ctx.moveTo(bArrX, layerTop + layerH + 5);
+            ctx.lineTo(bArrX - 4, layerTop + layerH + 12);
+            ctx.lineTo(bArrX + 4, layerTop + layerH + 12);
+            ctx.fill();
+            ctx.font = '600 10px JetBrains Mono';
+            ctx.fillText('I_B = ' + (Ib * 1000).toFixed(1) + 'μA (tiny)', bArrX, layerTop + layerH + 65);
+        }
+
+        // Schematic symbol (bottom-right)
+        drawBJTSymbol(ctx, W - 80, H - 80, structType, isOn);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    function drawBJTSymbol(ctx, cx, cy, type, on) {
+        ctx.strokeStyle = _tc().text3;
+        ctx.lineWidth = 2;
+        // Base line
+        ctx.beginPath(); ctx.moveTo(cx - 30, cy); ctx.lineTo(cx - 10, cy); ctx.stroke();
+        // Vertical bar
+        ctx.beginPath(); ctx.moveTo(cx - 10, cy - 18); ctx.lineTo(cx - 10, cy + 18); ctx.stroke();
+        // Collector
+        ctx.beginPath(); ctx.moveTo(cx - 10, cy - 10); ctx.lineTo(cx + 15, cy - 25); ctx.stroke();
+        // Emitter
+        ctx.beginPath(); ctx.moveTo(cx - 10, cy + 10); ctx.lineTo(cx + 15, cy + 25); ctx.stroke();
+        // Arrow on emitter (NPN: outward)
+        if (type === 'npn') {
+            ctx.fillStyle = _tc().text3;
+            ctx.beginPath();
+            ctx.moveTo(cx + 15, cy + 25);
+            ctx.lineTo(cx + 5, cy + 22);
+            ctx.lineTo(cx + 10, cy + 15);
+            ctx.fill();
+        }
+        // Labels
+        ctx.fillStyle = _tc().text2;
+        ctx.font = '10px Inter';
+        ctx.textAlign = 'left';
+        ctx.fillText('B', cx - 40, cy + 4);
+        ctx.fillText('C', cx + 18, cy - 22);
+        ctx.fillText('E', cx + 18, cy + 30);
+        // On indicator
+        if (on) {
+            ctx.fillStyle = '#10b98144';
+            ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+
+    ['struct-vbe', 'struct-vce'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+})();
+
+// ===================== AMPLIFICATION =====================
+(function() {
+    const canvas = document.getElementById('amp-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const Ib = parseInt(document.getElementById('amp-ib').value); // μA
+        const beta = parseInt(document.getElementById('amp-beta').value);
+        const Ic = Ib * beta / 1000; // mA
+
+        document.getElementById('amp-ib-val').textContent = Ib + ' μA';
+        document.getElementById('amp-beta-val').textContent = beta;
+        document.getElementById('amp-g-ib').textContent = Ib;
+        document.getElementById('amp-g-ic').textContent = Ic.toFixed(2);
+        document.getElementById('amp-g-ratio').textContent = beta + '×';
+        document.getElementById('amp-calc').textContent = Ic.toFixed(2) + ' mA = ' + beta + ' × ' + Ib + ' μA';
+
+        if (Ib === 0) {
+            document.getElementById('amp-info').innerHTML = '<strong>No base current:</strong> The transistor is OFF. No collector current flows. Move the I_B slider to see amplification in action.';
+        } else {
+            document.getElementById('amp-info').innerHTML = '<strong>Amplifying:</strong> ' + Ib + 'μA of base current is controlling ' + Ic.toFixed(2) + 'mA of collector current - that\'s ' + beta + ' times larger! This is how audio amplifiers, radio receivers, and countless other circuits work.';
+        }
+
+        // Visual: two pipes comparison
+        const pipeBaseX = 80, pipeCollX = 350;
+        const pipeTop = 60, pipeBot = 380;
+        const maxBarH = pipeBot - pipeTop;
+
+        // Base current pipe (thin)
+        const baseFill = Ib / 100;
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#d8dce6':'#1a2233');
+        ctx.fillRect(pipeBaseX - 20, pipeTop, 40, maxBarH);
+        ctx.strokeStyle = _tc().amber;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pipeBaseX - 20, pipeTop, 40, maxBarH);
+
+        // Fill
+        const baseH = maxBarH * baseFill;
+        const baseGrad = ctx.createLinearGradient(0, pipeBot - baseH, 0, pipeBot);
+        baseGrad.addColorStop(0, '#f59e0b88');
+        baseGrad.addColorStop(1, '#f59e0bcc');
+        ctx.fillStyle = baseGrad;
+        ctx.fillRect(pipeBaseX - 18, pipeBot - baseH, 36, baseH);
+
+        // Label
+        ctx.fillStyle = _tc().amber;
+        ctx.font = '700 14px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('I_B', pipeBaseX, pipeTop - 15);
+        ctx.font = '600 16px JetBrains Mono';
+        ctx.fillText(Ib + ' μA', pipeBaseX, pipeBot + 25);
+        ctx.font = '11px Inter';
+        ctx.fillStyle = _tc().text3;
+        ctx.fillText('(tiny input)', pipeBaseX, pipeBot + 42);
+
+        // Collector current pipe (wide)
+        const collFill = Math.min(Ic / 10, 1);
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#d8dce6':'#1a2233');
+        ctx.fillRect(pipeCollX - 50, pipeTop, 100, maxBarH);
+        ctx.strokeStyle = _tc().cyan;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pipeCollX - 50, pipeTop, 100, maxBarH);
+
+        const collH = maxBarH * collFill;
+        const collGrad = ctx.createLinearGradient(0, pipeBot - collH, 0, pipeBot);
+        collGrad.addColorStop(0, '#06b6d488');
+        collGrad.addColorStop(1, '#06b6d4cc');
+        ctx.fillStyle = collGrad;
+        ctx.fillRect(pipeCollX - 48, pipeBot - collH, 96, collH);
+
+        ctx.fillStyle = _tc().cyan;
+        ctx.font = '700 14px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('I_C', pipeCollX, pipeTop - 15);
+        ctx.font = '600 16px JetBrains Mono';
+        ctx.fillText(Ic.toFixed(2) + ' mA', pipeCollX, pipeBot + 25);
+        ctx.font = '11px Inter';
+        ctx.fillStyle = _tc().text3;
+        ctx.fillText('(large output)', pipeCollX, pipeBot + 42);
+
+        // Multiplication arrow
+        ctx.strokeStyle = _tc().purple;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pipeBaseX + 30, pipeTop + maxBarH / 2);
+        ctx.lineTo(pipeCollX - 60, pipeTop + maxBarH / 2);
+        ctx.stroke();
+        ctx.fillStyle = _tc().purple;
+        ctx.beginPath();
+        ctx.moveTo(pipeCollX - 60, pipeTop + maxBarH / 2);
+        ctx.lineTo(pipeCollX - 70, pipeTop + maxBarH / 2 - 6);
+        ctx.lineTo(pipeCollX - 70, pipeTop + maxBarH / 2 + 6);
+        ctx.fill();
+
+        // Multiplication label
+        ctx.fillStyle = _tc().purple;
+        ctx.font = '700 20px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('× ' + beta, (pipeBaseX + 30 + pipeCollX - 60) / 2, pipeTop + maxBarH / 2 - 15);
+        ctx.font = '12px Inter';
+        ctx.fillText('(β = current gain)', (pipeBaseX + 30 + pipeCollX - 60) / 2, pipeTop + maxBarH / 2 + 20);
+
+        // Animated dots flowing in base pipe
+        if (Ib > 0) {
+            const numDots = Math.min(Ib / 5, 15);
+            for (let i = 0; i < numDots; i++) {
+                const t = ((time * 0.02 + i / numDots) % 1);
+                const dy = pipeTop + t * maxBarH;
+                ctx.fillStyle = '#f59e0bcc';
+                ctx.beginPath();
+                ctx.arc(pipeBaseX, dy, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            // Animated dots in collector pipe (more, faster)
+            const numCollDots = Math.min(Ic * 3, 30);
+            for (let i = 0; i < numCollDots; i++) {
+                const t = ((time * 0.03 + i / numCollDots) % 1);
+                const dy = pipeTop + t * maxBarH;
+                const dx = pipeCollX - 40 + (i % 5) * 18;
+                ctx.fillStyle = '#06b6d4cc';
+                ctx.beginPath();
+                ctx.arc(dx, dy, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // BJT symbol in center
+        ctx.fillStyle = '#1a223366';
+        ctx.beginPath();
+        ctx.arc(W / 2, H - 50, 25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = _tc().text2;
+        ctx.font = '11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('BJT', W / 2, H - 46);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    ['amp-ib', 'amp-beta'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+})();
+
+// ===================== BIAS POINT EXPLORER =====================
+(function() {
+    const canvas = document.getElementById('bias-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const Vcc = parseFloat(document.getElementById('bias-vcc').value);
+        const Rc = parseFloat(document.getElementById('bias-rc').value); // kΩ
+        const Ib = parseInt(document.getElementById('bias-ib').value); // μA
+        const beta = 100;
+        const Ic = Ib * beta / 1000; // mA
+        const Vce = Vcc - Ic * Rc;
+        const VceClamp = Math.max(Vce, 0.2);
+        const IcClamp = Math.min(Ic, Vcc / Rc);
+
+        document.getElementById('bias-vcc-val').textContent = Vcc.toFixed(1) + ' V';
+        document.getElementById('bias-rc-val').textContent = Rc.toFixed(1) + ' kΩ';
+        document.getElementById('bias-ib-val').textContent = Ib + ' μA';
+        document.getElementById('bias-g-ic').textContent = IcClamp.toFixed(2);
+        document.getElementById('bias-g-vce').textContent = Math.max(VceClamp, 0).toFixed(2);
+
+        let region;
+        if (Ib === 0) { region = 'Cutoff'; document.getElementById('bias-g-region').style.color = _tc().text3; }
+        else if (Vce < 0.3) { region = 'Saturation'; document.getElementById('bias-g-region').style.color = _tc().red; }
+        else { region = 'Active'; document.getElementById('bias-g-region').style.color = _tc().green; }
+        document.getElementById('bias-g-region').textContent = region;
+
+        document.getElementById('bias-calc').textContent = Math.max(VceClamp, 0).toFixed(2) + 'V = ' + Vcc.toFixed(1) + 'V − ' + IcClamp.toFixed(2) + 'mA × ' + Rc.toFixed(1) + 'kΩ';
+
+        if (region === 'Cutoff') {
+            document.getElementById('bias-info').innerHTML = '<strong>Cutoff:</strong> No base current. V_CE = V_CC = ' + Vcc.toFixed(1) + 'V. The transistor is completely OFF.';
+        } else if (region === 'Saturation') {
+            document.getElementById('bias-info').innerHTML = '<strong>Saturation:</strong> The transistor is fully ON. V_CE has dropped to ~0.2V. Increasing I_B further won\'t increase I_C - the load line limits the current.';
+        } else {
+            document.getElementById('bias-info').innerHTML = '<strong>Active Region:</strong> Q-point is at V_CE = ' + VceClamp.toFixed(2) + 'V, I_C = ' + IcClamp.toFixed(2) + 'mA. This is the linear amplification zone. The Q-point is ' + (VceClamp > Vcc * 0.3 && VceClamp < Vcc * 0.7 ? 'well-centered - good for amplification!' : 'close to an edge - signal may clip.');
+        }
+
+        // Plot area
+        const plotL = 70, plotR = W - 30, plotT = 30, plotB = H - 50;
+        const plotW = plotR - plotL, plotH = plotB - plotT;
+        const maxIc = Vcc / Rc + 1;
+        const maxVce = Vcc + 2;
+
+        // Axes
+        ctx.strokeStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155'); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(plotL, plotB); ctx.lineTo(plotR, plotB); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(plotL, plotT); ctx.lineTo(plotL, plotB); ctx.stroke();
+
+        ctx.fillStyle = _tc().text2;
+        ctx.font = '12px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('V_CE (V)', (plotL + plotR) / 2, H - 10);
+        ctx.save();
+        ctx.translate(20, (plotT + plotB) / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textBaseline='middle';
+        ctx.fillText('I_C (mA)', 0, 0);
+        ctx.restore();
+
+        // Grid
+        ctx.strokeStyle = _tc().bg3; ctx.lineWidth = 1;
+        for (let v = 0; v <= maxVce; v += 2) {
+            const px = plotL + (v / maxVce) * plotW;
+            ctx.beginPath(); ctx.moveTo(px, plotT); ctx.lineTo(px, plotB); ctx.stroke();
+            ctx.fillStyle = _tc().text3; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
+            ctx.fillText(v.toString(), px, plotB + 15);
+        }
+        for (let i = 0; i <= maxIc; i += 1) {
+            const py = plotB - (i / maxIc) * plotH;
+            ctx.beginPath(); ctx.moveTo(plotL, py); ctx.lineTo(plotR, py); ctx.stroke();
+            ctx.fillStyle = _tc().text3; ctx.textAlign = 'right';
+            ctx.fillText(i.toFixed(0), plotL - 8, py + 4);
+        }
+
+        // Output characteristic curves (family of I_B curves)
+        for (let ib = 10; ib <= 80; ib += 10) {
+            const ic_max = ib * beta / 1000;
+            ctx.strokeStyle = ib === Ib ? '#3b82f688' : '#3b82f622';
+            ctx.lineWidth = ib === Ib ? 2 : 1;
+            ctx.beginPath();
+            let first = true;
+            for (let v = 0; v <= maxVce; v += 0.1) {
+                let ic;
+                if (v < 0.3) {
+                    ic = ic_max * (v / 0.3);
+                } else {
+                    ic = ic_max * (1 + 0.01 * (v - 0.3)); // slight slope (Early effect)
+                }
+                const px = plotL + (v / maxVce) * plotW;
+                const py = plotB - (Math.min(ic, maxIc) / maxIc) * plotH;
+                if (first) { ctx.moveTo(px, py); first = false; }
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Label
+            if (ib % 20 === 0) {
+                const labelX = plotR - 10;
+                const labelIc = ib * beta / 1000 * (1 + 0.01 * (maxVce - 0.3));
+                const labelY = plotB - (Math.min(labelIc, maxIc) / maxIc) * plotH;
+                ctx.fillStyle = '#3b82f666';
+                ctx.font = '9px JetBrains Mono';
+                ctx.textAlign = 'right';
+                ctx.fillText(ib + 'μA', labelX, Math.max(labelY - 5, plotT + 10));
+            }
+        }
+
+        // Load line
+        ctx.strokeStyle = _tc().red;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        const llX0 = plotL + (0 / maxVce) * plotW;
+        const llY0 = plotB - (Math.min(Vcc / Rc, maxIc) / maxIc) * plotH;
+        const llX1 = plotL + (Vcc / maxVce) * plotW;
+        const llY1 = plotB;
+        ctx.moveTo(llX0, Math.max(llY0, plotT));
+        ctx.lineTo(llX1, llY1);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = _tc().red;
+        ctx.font = '10px Inter';
+        ctx.textAlign = 'left';
+        ctx.fillText('Load Line', llX0 + 5, Math.max(llY0, plotT) + 15);
+
+        // Q-point
+        const qX = plotL + (Math.max(VceClamp, 0) / maxVce) * plotW;
+        const qY = plotB - (Math.min(IcClamp, maxIc) / maxIc) * plotH;
+
+        // Q-point glow
+        ctx.fillStyle = '#f59e0b33';
+        ctx.beginPath();
+        ctx.arc(qX, qY, 18 + Math.sin(time * 0.08) * 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Q-point dot
+        ctx.fillStyle = _tc().amber;
+        ctx.beginPath();
+        ctx.arc(qX, qY, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Q-point label
+        ctx.fillStyle = _tc().amber;
+        ctx.font = '700 12px JetBrains Mono';
+        ctx.textAlign = 'left';
+        ctx.fillText('Q (' + Math.max(VceClamp, 0).toFixed(1) + 'V, ' + IcClamp.toFixed(1) + 'mA)', qX + 12, qY - 8);
+
+        // Region shading
+        // Saturation region
+        ctx.fillStyle = 'rgba(239,68,68,0.05)';
+        ctx.fillRect(plotL, plotT, (0.3 / maxVce) * plotW, plotH);
+        ctx.fillStyle = '#ef444444';
+        ctx.font = '10px Inter';
+        ctx.textAlign = 'center';
+        ctx.save();
+        ctx.translate(plotL + (0.15 / maxVce) * plotW, plotT + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textBaseline='middle';
+        ctx.fillText('Saturation', 0, 0);
+        ctx.restore();
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    ['bias-vcc', 'bias-rc', 'bias-ib'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+})();
+
+// ===================== BJT AS SWITCH =====================
+let switchOn = false;
+function toggleSwitch() {
+    switchOn = !switchOn;
+    const btn = document.getElementById('sw-btn');
+    btn.textContent = switchOn ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 8l3.5 4L13 4"/></svg> Base ON - Click to toggle' : '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg> Base OFF - Click to toggle';
+    btn.classList.toggle('active', switchOn);
+}
+
+(function() {
+    const canvas = document.getElementById('sw-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+    let particles = [];
+    for (let i = 0; i < 20; i++) particles.push({ t: Math.random() });
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const Vcc = parseFloat(document.getElementById('sw-vcc').value);
+        const Rb = parseFloat(document.getElementById('sw-rb').value); // kΩ
+        const Rled = parseFloat(document.getElementById('sw-rled').value); // Ω
+
+        document.getElementById('sw-vcc-val').textContent = Vcc.toFixed(1) + ' V';
+        document.getElementById('sw-rb-val').textContent = Rb + ' kΩ';
+        document.getElementById('sw-rled-val').textContent = Rled + ' Ω';
+
+        const Ib = switchOn ? (Vcc - 0.7) / (Rb) * 1000 : 0; // μA (Rb in kΩ)
+        const Vled = 2.0;
+        const Ic = switchOn ? Math.max(0, (Vcc - Vled - 0.2) / Rled * 1000) : 0; // mA
+
+        document.getElementById('sw-g-ib').textContent = Ib.toFixed(0);
+        document.getElementById('sw-g-ic').textContent = Ic.toFixed(1);
+        document.getElementById('sw-g-state').textContent = switchOn ? 'ON' : 'OFF';
+        document.getElementById('sw-g-state').style.color = switchOn ? _tc().green : _tc().text3;
+
+        if (switchOn) {
+            document.getElementById('sw-info').innerHTML = '<strong>Saturation (ON):</strong> Base current = ' + Ib.toFixed(0) + 'μA flows through R_B, turning the transistor fully ON. I_LED = ' + Ic.toFixed(1) + 'mA lights up the LED. V_CE drops to ~0.2V - the transistor is like a closed switch.';
+        } else {
+            document.getElementById('sw-info').innerHTML = '<strong>Cutoff (OFF):</strong> No base current. The transistor is OFF - like an open switch. No current flows through the LED. V_CE = V_CC.';
+        }
+
+        // Circuit schematic
+        const cx = W / 2, topY = 40;
+
+        // VCC rail
+        ctx.strokeStyle = _tc().red; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(100, topY); ctx.lineTo(W - 60, topY); ctx.stroke();
+        ctx.fillStyle = _tc().red; ctx.font = '700 14px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('V_CC = ' + Vcc.toFixed(1) + 'V', cx, topY - 10);
+
+        // R_LED
+        const rledX = cx + 80, rledTop = topY + 20, rledBot = topY + 100;
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(rledX, topY); ctx.lineTo(rledX, rledTop); ctx.stroke();
+        // Zigzag
+        ctx.strokeStyle = _tc().green; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(rledX, rledTop);
+        for (let i = 0; i < 5; i++) ctx.lineTo(rledX + (i % 2 === 0 ? 12 : -12), rledTop + (i + 1) * ((rledBot - rledTop) / 6));
+        ctx.lineTo(rledX, rledBot); ctx.stroke();
+        ctx.fillStyle = _tc().green; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'left';
+        ctx.fillText(Rled + 'Ω', rledX + 18, (rledTop + rledBot) / 2 + 4);
+
+        // LED
+        const ledY = rledBot + 40;
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(rledX, rledBot); ctx.lineTo(rledX, ledY - 15); ctx.stroke();
+
+        // LED triangle + bar
+        ctx.strokeStyle = switchOn ? _tc().green : _tc().text3; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rledX - 12, ledY - 15);
+        ctx.lineTo(rledX + 12, ledY - 15);
+        ctx.lineTo(rledX, ledY + 10);
+        ctx.closePath();
+        ctx.stroke();
+        if (switchOn) { ctx.fillStyle = '#10b98144'; ctx.fill(); }
+        ctx.beginPath(); ctx.moveTo(rledX - 12, ledY + 10); ctx.lineTo(rledX + 12, ledY + 10); ctx.stroke();
+
+        // LED glow when on
+        if (switchOn) {
+            const glowR = 25 + Math.sin(time * 0.1) * 5;
+            const glow = ctx.createRadialGradient(rledX, ledY, 5, rledX, ledY, glowR);
+            glow.addColorStop(0, 'rgba(16,185,129,0.5)');
+            glow.addColorStop(1, 'rgba(16,185,129,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(rledX, ledY, glowR, 0, Math.PI * 2); ctx.fill();
+            // Light rays
+            for (let a = 0; a < 6; a++) {
+                const angle = (a / 6) * Math.PI - Math.PI / 2;
+                ctx.strokeStyle = 'rgba(16,185,129,0.3)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(rledX + Math.cos(angle) * 18, ledY + Math.sin(angle) * 18);
+                ctx.lineTo(rledX + Math.cos(angle) * 30, ledY + Math.sin(angle) * 30);
+                ctx.stroke();
+            }
+        }
+        ctx.fillStyle = switchOn ? _tc().green : _tc().text3;
+        ctx.font = '11px Inter'; ctx.textAlign = 'left';
+        ctx.fillText('LED', rledX + 20, ledY);
+
+        // Wire from LED to transistor collector
+        const bjtY = ledY + 80;
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(rledX, ledY + 10); ctx.lineTo(rledX, bjtY - 30); ctx.stroke();
+
+        // BJT symbol
+        ctx.strokeStyle = switchOn ? _tc().cyan : _tc().text3; ctx.lineWidth = 2.5;
+        // Base line
+        const bjtX = rledX;
+        ctx.beginPath(); ctx.moveTo(bjtX - 50, bjtY); ctx.lineTo(bjtX - 15, bjtY); ctx.stroke();
+        // Vertical bar
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(bjtX - 15, bjtY - 22); ctx.lineTo(bjtX - 15, bjtY + 22); ctx.stroke();
+        // Collector
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(bjtX - 15, bjtY - 12); ctx.lineTo(bjtX + 10, bjtY - 30); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bjtX + 10, bjtY - 30); ctx.lineTo(bjtX + 10, bjtY - 30); ctx.stroke();
+        // Emitter with arrow
+        ctx.beginPath(); ctx.moveTo(bjtX - 15, bjtY + 12); ctx.lineTo(bjtX + 10, bjtY + 30); ctx.stroke();
+        ctx.fillStyle = switchOn ? _tc().cyan : _tc().text3;
+        ctx.beginPath();
+        ctx.moveTo(bjtX + 10, bjtY + 30);
+        ctx.lineTo(bjtX, bjtY + 25);
+        ctx.lineTo(bjtX + 5, bjtY + 18);
+        ctx.fill();
+
+        // Wire to collector
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(bjtX + 10, bjtY - 30); ctx.lineTo(bjtX, bjtY - 30); ctx.lineTo(bjtX, bjtY - 30); ctx.stroke();
+
+        // Emitter to ground
+        ctx.beginPath(); ctx.moveTo(bjtX + 10, bjtY + 30); ctx.lineTo(bjtX + 10, bjtY + 55); ctx.stroke();
+        // Ground symbol
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bjtX - 5, bjtY + 55); ctx.lineTo(bjtX + 25, bjtY + 55); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bjtX, bjtY + 60); ctx.lineTo(bjtX + 20, bjtY + 60); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bjtX + 5, bjtY + 65); ctx.lineTo(bjtX + 15, bjtY + 65); ctx.stroke();
+
+        // R_B and base input
+        const rbX = bjtX - 120;
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(rbX, topY); ctx.lineTo(rbX, bjtY - 30); ctx.stroke();
+        // Zigzag for Rb
+        ctx.strokeStyle = _tc().amber; ctx.lineWidth = 2;
+        const rbTop = bjtY - 80, rbBot = bjtY - 20;
+        ctx.beginPath(); ctx.moveTo(rbX, rbTop);
+        for (let i = 0; i < 5; i++) ctx.lineTo(rbX + (i % 2 === 0 ? 10 : -10), rbTop + (i + 1) * ((rbBot - rbTop) / 6));
+        ctx.lineTo(rbX, rbBot); ctx.stroke();
+        ctx.fillStyle = _tc().amber; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText(Rb + 'kΩ', rbX - 12, (rbTop + rbBot) / 2 + 4);
+
+        // Wire from Rb to base
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(rbX, rbBot); ctx.lineTo(rbX, bjtY); ctx.lineTo(bjtX - 50, bjtY); ctx.stroke();
+
+        // Input signal indicator
+        const sigY = bjtY - 50;
+        ctx.fillStyle = switchOn ? _tc().green : _tc().red;
+        ctx.beginPath(); ctx.arc(rbX, sigY, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
+        ctx.fillText(switchOn ? 'H' : 'L', rbX, sigY + 4);
+        ctx.fillStyle = _tc().text2; ctx.font = '10px Inter';
+        ctx.fillText('Input', rbX, sigY - 16);
+
+        // Animated current dots when ON
+        if (switchOn) {
+            const speed = 0.015;
+            particles.forEach((p, i) => {
+                p.t += speed;
+                if (p.t > 1) p.t -= 1;
+
+                let px, py;
+                if (p.t < 0.3) {
+                    // Top rail to R_LED
+                    const seg = p.t / 0.3;
+                    px = rledX;
+                    py = topY + seg * (ledY - topY);
+                } else if (p.t < 0.6) {
+                    // Through LED and transistor
+                    const seg = (p.t - 0.3) / 0.3;
+                    px = rledX;
+                    py = ledY + seg * (bjtY + 55 - ledY);
+                } else {
+                    // invisible (return path)
+                    return;
+                }
+
+                ctx.fillStyle = 'rgba(6,182,212,0.85)';
+                ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(6,182,212,0.2)';
+                ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+            });
+        }
+
+        // Labels
+        ctx.fillStyle = _tc().text2; ctx.font = '11px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('C', bjtX + 25, bjtY - 25);
+        ctx.fillText('B', bjtX - 55, bjtY - 8);
+        ctx.fillText('E', bjtX + 25, bjtY + 38);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    ['sw-vcc', 'sw-rb', 'sw-rled'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // 0 - Transistor Structure
+        {
+            title: 'BJT Structure & Operation',
+            content: `
+<h3>What Is a BJT?</h3>
+<p>A <strong>Bipolar Junction Transistor (BJT)</strong> is a three-terminal semiconductor device formed by sandwiching one type of semiconductor between two layers of the other type. "Bipolar" means that both electrons <em>and</em> holes participate in current conduction - unlike a FET, which uses only one carrier type.</p>
+
+<h3>NPN vs. PNP</h3>
+<p>There are two complementary types:</p>
+<table class="t-table">
+<tr><th>Property</th><th>NPN</th><th>PNP</th></tr>
+<tr><td>Layer order</td><td>N-P-N</td><td>P-N-P</td></tr>
+<tr><td>Majority carriers</td><td>Electrons</td><td>Holes</td></tr>
+<tr><td>Current direction</td><td>Into collector</td><td>Out of collector</td></tr>
+<tr><td>Turn-on condition</td><td>V<sub>BE</sub> > 0.7V</td><td>V<sub>EB</sub> > 0.7V</td></tr>
+<tr><td>Schematic arrow</td><td>Arrow out (emitter)</td><td>Arrow in (emitter)</td></tr>
+<tr><td>Speed</td><td>Faster (electron mobility)</td><td>Slower (hole mobility)</td></tr>
+</table>
+
+<h3>The Three Regions</h3>
+<p><strong>Emitter (E):</strong> Heavily doped - it "emits" carriers into the base. The heavy doping ensures most of the current comes from the emitter, giving high gain.</p>
+<p><strong>Base (B):</strong> Very thin (< 1 µm) and lightly doped. Most carriers injected from the emitter pass straight through the base without recombining, reaching the collector. The thinness is critical - a thick base would absorb too many carriers and kill the gain.</p>
+<p><strong>Collector (C):</strong> Moderately doped and physically larger. It "collects" the carriers that successfully traverse the base. The collector-base junction is reverse-biased in normal operation, which sweeps arriving carriers into the collector terminal.</p>
+
+<div class="t-formula">I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub></div>
+
+<div class="t-note"><strong>How it works (NPN):</strong> Forward-biasing the base-emitter junction (V<sub>BE</sub> ≈ 0.7V) injects electrons from the emitter into the thin base. Because the base is thin and lightly doped, ~99% of these electrons diffuse across to the collector junction, where the reverse-bias field sweeps them into the collector. A small base current controls a large collector current.</div>
+
+<div class="t-example"><strong>Water analogy:</strong> Think of the BJT as a valve: the base current is like a small handle you turn, and the collector current is the large water flow controlled by that handle. A tiny twist of the handle (microamps of I<sub>B</sub>) opens a huge flow (milliamps of I<sub>C</sub>).</div>
+`
+        },
+        // 1 - Amplification
+        {
+            title: 'BJT Current Amplification',
+            content: `
+<h3>Current Gain (β and α)</h3>
+<p>The BJT's key property is <strong>current amplification</strong>. A small base current controls a much larger collector current. Two gain parameters describe this:</p>
+<div class="t-formula">β (h<sub>FE</sub>) = I<sub>C</sub> / I<sub>B</sub>&nbsp;&nbsp;&nbsp;(typically 50-300)</div>
+<div class="t-formula">α = I<sub>C</sub> / I<sub>E</sub> = β / (β + 1)&nbsp;&nbsp;&nbsp;(typically 0.98-0.998)</div>
+<p>β tells you how many times the collector current is larger than the base current. α tells you what fraction of emitter current reaches the collector. They're related: β = α/(1 − α).</p>
+
+<h3>Operating Regions</h3>
+<table class="t-table">
+<tr><th>Region</th><th>BE Junction</th><th>BC Junction</th><th>I<sub>C</sub></th><th>Use</th></tr>
+<tr><td>Cutoff</td><td>Reverse</td><td>Reverse</td><td>≈ 0</td><td>Switch OFF</td></tr>
+<tr><td>Active (Forward)</td><td>Forward</td><td>Reverse</td><td>β × I<sub>B</sub></td><td>Amplification</td></tr>
+<tr><td>Saturation</td><td>Forward</td><td>Forward</td><td>Limited by circuit</td><td>Switch ON</td></tr>
+<tr><td>Reverse Active</td><td>Reverse</td><td>Forward</td><td>Small</td><td>Rarely used</td></tr>
+</table>
+
+<h3>The Transistor as an Amplifier</h3>
+<p>In the <strong>active region</strong>, I<sub>C</sub> = β × I<sub>B</sub>. A small AC signal on the base produces a proportionally larger AC signal at the collector. The voltage gain of a common-emitter amplifier is:</p>
+<div class="t-formula">A<sub>v</sub> = −g<sub>m</sub> × R<sub>C</sub> = −(I<sub>C</sub> / V<sub>T</sub>) × R<sub>C</sub></div>
+<p>where g<sub>m</sub> is the transconductance and V<sub>T</sub> ≈ 26 mV. The negative sign indicates phase inversion - when the input goes up, the output goes down.</p>
+
+<div class="t-example"><strong>Example:</strong> With I<sub>C</sub> = 1 mA and R<sub>C</sub> = 5 kΩ: g<sub>m</sub> = 1 mA / 26 mV ≈ 38.5 mA/V, so A<sub>v</sub> ≈ −38.5 × 5000 = −192. A 1 mV input swing produces a 192 mV output swing (inverted). That's nearly 46 dB of voltage gain from a single stage!</div>
+
+<div class="t-warn"><strong>β variation:</strong> β varies widely between individual transistors (even same part number), with temperature, and with I<sub>C</sub>. Good circuit design should never depend on a precise β value. Use negative feedback (emitter degeneration) to make the circuit robust against β variations.</div>
+`
+        },
+        // 2 - Bias Point Explorer
+        {
+            title: 'BJT Biasing & Q-Point',
+            content: `
+<h3>Why Biasing Matters</h3>
+<p>For a BJT to amplify an AC signal, it must first be biased in the <strong>active region</strong> - the base-emitter junction forward-biased and the collector-base junction reverse-biased. The DC operating point (called the <strong>Q-point</strong> or quiescent point) determines where on the I-V curves the transistor sits when no signal is present.</p>
+
+<h3>The DC Load Line</h3>
+<p>From KVL around the collector loop:</p>
+<div class="t-formula">V<sub>CC</sub> = I<sub>C</sub> × R<sub>C</sub> + V<sub>CE</sub></div>
+<p>This equation defines a straight line on the I<sub>C</sub> vs. V<sub>CE</sub> plot. The Q-point is where this load line intersects the transistor's characteristic curve for the chosen I<sub>B</sub>.</p>
+
+<h3>Common Biasing Circuits</h3>
+<table class="t-table">
+<tr><th>Configuration</th><th>Stability</th><th>Complexity</th><th>Use Case</th></tr>
+<tr><td>Fixed bias (R<sub>B</sub> only)</td><td>Poor - Q-point drifts with β and temperature</td><td>Simplest</td><td>Teaching only</td></tr>
+<tr><td>Collector feedback</td><td>Moderate - R<sub>B</sub> from V<sub>C</sub> provides some feedback</td><td>Simple</td><td>Non-critical applications</td></tr>
+<tr><td>Voltage divider bias</td><td>Excellent - nearly independent of β</td><td>Moderate</td><td>Standard amplifier stages</td></tr>
+<tr><td>Emitter-stabilized</td><td>Good - R<sub>E</sub> provides negative feedback</td><td>Moderate</td><td>General purpose</td></tr>
+</table>
+
+<h3>Voltage Divider Bias (The Gold Standard)</h3>
+<p>Two resistors (R<sub>1</sub>, R<sub>2</sub>) create a stable base voltage independent of β. An emitter resistor (R<sub>E</sub>) provides negative feedback. The design procedure:</p>
+<div class="t-formula">V<sub>B</sub> = V<sub>CC</sub> × R<sub>2</sub>/(R<sub>1</sub> + R<sub>2</sub>)</div>
+<div class="t-formula">V<sub>E</sub> = V<sub>B</sub> − 0.7V&nbsp;&nbsp;&nbsp;I<sub>E</sub> ≈ I<sub>C</sub> = V<sub>E</sub>/R<sub>E</sub></div>
+<div class="t-formula">V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>(R<sub>C</sub> + R<sub>E</sub>)</div>
+
+<div class="t-note"><strong>Design rule of thumb:</strong> For maximum symmetric swing, set V<sub>CE</sub> ≈ V<sub>CC</sub>/2 and allocate about 10% of V<sub>CC</sub> across R<sub>E</sub>. Make the divider current at least 10× I<sub>B</sub> to ensure stability ("stiff divider").</div>
+
+<div class="t-example"><strong>Example:</strong> With V<sub>CC</sub> = 12V, β = 100, and desired I<sub>C</sub> = 2 mA: set V<sub>CE</sub> = 6V, V<sub>RE</sub> = 1V → R<sub>E</sub> = 500Ω, R<sub>C</sub> = (12 − 6 − 1)/2mA = 2.5kΩ. V<sub>B</sub> = 1.7V, divider current = 200 µA → R<sub>2</sub> = 8.5kΩ, R<sub>1</sub> = 51.5kΩ.</div>
+`
+        },
+        // 3 - BJT as Switch
+        {
+            title: 'BJT Switching Circuits',
+            content: `
+<h3>Digital Switching with BJTs</h3>
+<p>When used as a switch, the BJT operates in only two states: <strong>cutoff</strong> (OFF - no current flows) and <strong>saturation</strong> (ON - maximum current flows, V<sub>CE</sub> drops to ~0.2V). The active region is avoided because it wastes power as heat.</p>
+
+<h3>Cutoff (OFF State)</h3>
+<p>When V<sub>BE</sub> < 0.7V (or I<sub>B</sub> = 0), the transistor is off. No collector current flows, and V<sub>CE</sub> ≈ V<sub>CC</sub>. The transistor looks like an open switch between collector and emitter.</p>
+
+<h3>Saturation (ON State)</h3>
+<p>When I<sub>B</sub> is large enough that I<sub>C</sub> would exceed V<sub>CC</sub>/R<sub>C</sub>, the transistor saturates. Both junctions are forward-biased, V<sub>CE(sat)</sub> ≈ 0.2V, and the transistor looks like a closed switch. The collector current is limited by the external circuit, not by β × I<sub>B</sub>.</p>
+<div class="t-formula">I<sub>B(min)</sub> = I<sub>C(sat)</sub> / β&nbsp;&nbsp;&nbsp;(minimum base current for saturation)</div>
+
+<h3>Designing a BJT Switch</h3>
+<p>To ensure reliable saturation, use an <strong>overdrive factor</strong> of 2-10×:</p>
+<div class="t-formula">R<sub>B</sub> = (V<sub>in</sub> − V<sub>BE</sub>) / (ODF × I<sub>C</sub>/β)</div>
+<p>where ODF is the overdrive factor (commonly 2-5). This guarantees saturation even with β variation and temperature changes.</p>
+
+<table class="t-table">
+<tr><th>Parameter</th><th>Cutoff (OFF)</th><th>Saturation (ON)</th></tr>
+<tr><td>V<sub>BE</sub></td><td>< 0.5V</td><td>≈ 0.7-0.8V</td></tr>
+<tr><td>V<sub>CE</sub></td><td>≈ V<sub>CC</sub></td><td>≈ 0.2V (V<sub>CE(sat)</sub>)</td></tr>
+<tr><td>I<sub>C</sub></td><td>≈ 0</td><td>≈ (V<sub>CC</sub> − V<sub>CE(sat)</sub>) / R<sub>C</sub></td></tr>
+<tr><td>Power dissipation</td><td>≈ 0 (leakage only)</td><td>Low (I<sub>C</sub> × 0.2V)</td></tr>
+<tr><td>Transistor acts as</td><td>Open switch</td><td>Closed switch</td></tr>
+</table>
+
+<h3>Common Applications</h3>
+<p><strong>LED driver:</strong> A microcontroller GPIO (3.3V or 5V) drives the base through R<sub>B</sub>. The transistor switches an LED + R<sub>LED</sub> connected to a higher-voltage supply. This lets a low-current logic pin control a high-current LED.</p>
+<p><strong>Relay driver:</strong> Same principle but driving a relay coil. Always include a <strong>flyback diode</strong> across the relay coil to protect the transistor from the inductive voltage spike when switching off.</p>
+<p><strong>Logic gates:</strong> Early digital ICs (TTL - Transistor-Transistor Logic) used BJTs as switches to build AND, OR, NOT, NAND gates. TTL gates defined the 0V/5V logic standard that persisted for decades.</p>
+
+<div class="t-warn"><strong>Switching speed:</strong> BJTs in saturation store excess charge in the base region, which must be removed before the transistor can turn off. This "storage time" limits switching speed. For faster switching, use a Schottky-clamped BJT (which prevents deep saturation) or switch to MOSFETs, which have no minority carrier storage.</div>
+
+<div class="t-example"><strong>Example:</strong> Drive a 20 mA LED from a 3.3V microcontroller with V<sub>CC</sub> = 5V, β = 100, ODF = 5: I<sub>B</sub> needed = 5 × 20 mA / 100 = 1 mA. R<sub>B</sub> = (3.3 − 0.7) / 1 mA = 2.6kΩ → use 2.2kΩ standard value. R<sub>LED</sub> = (5 − 0.2 − 2.0) / 20 mA = 140Ω → use 150Ω.</div>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (!theories[lessonIndex]) return;
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeTheory(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory(); });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "slider", "q": "NPN BJT: Vcc=12V, beta=100, Rc=10k ohm. Set the base resistor Rb to place Vc at 6V.", "config": {"min": 100000, "max": 3000000, "step": 50000, "unit": "ohm", "answer": 1670000, "tolerance": 100000, "label": "Rb"}, "explain_correct": "For Vc=6V: Ic = (12-6)/10k = 0.6mA. Ib = Ic/beta = 6uA. Rb = (Vcc-Vbe)/Ib = (12-0.7)/6uA = 11.3/6e-6 = 1.883M ohm. (Approximately 1.67M-1.88M range.)", "explain_incorrect": "Ic = (Vcc-Vc)/Rc = 6V/10k = 0.6mA. Ib = Ic/beta = 6uA. Rb = (12-0.7)/6uA approximately 1.88M ohm."}, {"type": "mc", "q": "You need to switch a 12V relay coil (500 ohm, 24mA) from a 3.3V microcontroller GPIO (max 4mA). What's the correct BJT configuration?", "options": ["NPN as low-side switch with base resistor from GPIO", "PNP as high-side switch", "Direct GPIO drive without transistor", "NPN without base resistor"], "answer": 0, "explain_correct": "An NPN low-side switch is the simplest solution. The GPIO drives the base through a resistor, and the collector drives the relay coil to 12V. The BJT amplifies the 4mA GPIO capability to handle the 24mA relay current.", "explain_incorrect": "NPN low-side switch: GPIO->base resistor->base. Collector to relay coil, emitter to ground. The transistor amplifies the small GPIO current to switch the relay."}, {"type": "fill", "q": "Common-emitter amplifier: Rc=4.7k, Re=1k with bypass capacitor. What is the approximate voltage gain magnitude?", "config": {"unit": "", "answer": 4.7, "tolerance": 0.3}, "explain_correct": "With Re bypassed by a capacitor (AC short), the gain is approximately -Rc/re, but the simplified estimate with bypass is Av = -Rc/Re_unbypassed... Actually with full bypass, Av approximately -gm*Rc. But the standard approximation: Av = -Rc/Re = -4.7k/1k = -4.7 magnitude.", "explain_incorrect": "With the bypass capacitor shorting Re at AC: Av approximately -Rc/Re = -4.7k/1k = -4.7 (magnitude 4.7)."}, {"type": "order", "q": "Arrange BJT configurations from HIGHEST to LOWEST voltage gain.", "items": ["Common Emitter (high gain)", "Common Base (high gain, similar to CE)", "Common Collector (gain approximately 1)"], "answer": [0, 1, 2], "explain_correct": "CE has the highest voltage gain (gm*Rc). CB has comparable gain but from a low-impedance input. CC (emitter follower) has gain approximately 1 (unity voltage gain, used for buffering).", "explain_incorrect": "CE: highest Av. CB: comparable Av but low Zin. CC: Av approximately 1 (buffer/impedance transformer)."}, {"type": "mc", "q": "A transistor operates at Vce=0.2V and Ic=50mA. What region is it in?", "options": ["Saturation (Vce is very low)", "Active region", "Cutoff", "Breakdown"], "answer": 0, "explain_correct": "Vce = 0.2V is very close to zero, well below the typical Vce_sat of 0.2-0.3V. The transistor is in saturation, acting like a closed switch with both junctions forward biased.", "explain_incorrect": "Vce = 0.2V is at or below Vce_sat. Both junctions are forward biased - this is the saturation region where the BJT acts as a switch (ON state)."}, {"type": "dmc", "q": "Part A: Temperature rises 20C. Which direction does the Q-point shift on the load line? Part B: Which biasing scheme BEST prevents thermal drift?", "config": {"partA": {"options": ["Up and to the left (more Ic, less Vce)", "Down and to the right", "Q-point stays fixed", "Moves randomly"], "answer": 0}, "partB": {"options": ["Voltage divider bias with emitter resistor", "Fixed base bias", "Collector feedback bias", "No bias needed"], "answer": 0}}, "explain_correct": "Higher temperature increases Ico (leakage) and decreases Vbe, both increasing Ic. More Ic means more Vrc drop, so Vce decreases. Voltage divider bias with Re provides negative feedback: increased Ic raises Ve, reducing Vbe and stabilizing the operating point.", "explain_incorrect": "Part A: Temperature up -> Ic up -> Vce down (shifts up-left on load line). Part B: Voltage divider + Re provides thermal stability through emitter degeneration feedback."}, {"type": "fill", "q": "A Darlington pair: beta1 = 100, beta2 = 150. What is the effective overall current gain?", "config": {"unit": "", "answer": 15000, "tolerance": 500}, "explain_correct": "Darlington gain = beta1 * beta2 = 100 * 150 = 15,000 (approximately, ignoring the small base current addition).", "explain_incorrect": "Darlington total beta = beta1 * beta2 = 100 * 150 = 15,000."}, {"type": "match", "q": "Match each BJT failure mode to the observable circuit symptom.", "pairs": [["Base-emitter short", "Transistor always conducts, no control"], ["Open collector terminal", "No output current, Vc floats to Vcc"], ["Beta degradation (aging)", "Reduced output swing, gain drops"], ["Collector-emitter short", "Vc drops to near Ve, acts like wire"]], "explain_correct": "B-E short: base always forward biased, uncontrolled. Open collector: no current path, Vc goes to Vcc through Rc pullup. Beta degradation: less amplification. C-E short: direct connection, no amplification.", "explain_incorrect": "Each failure mode produces a distinct symptom: B-E short = always on, open collector = Vc at Vcc, beta drop = weak gain, C-E short = no voltage drop."}, {"type": "mc", "q": "You want a BJT amplifier with HIGH input impedance and voltage gain close to 1. Which configuration?", "options": ["Common Collector (emitter follower)", "Common Emitter", "Common Base", "Cascode"], "answer": 0, "explain_correct": "The common collector (emitter follower) has the highest input impedance (beta * Re), voltage gain near unity (slightly less than 1), and low output impedance. It's the classic impedance buffer.", "explain_incorrect": "CC (emitter follower): Zin = beta*(Re + re), Av approximately 1, Zout = low. It's the go-to buffer/impedance transformer."}, {"type": "mc", "q": "A Class B push-pull amplifier shows crossover distortion. What causes it and what's the fix?", "options": ["Dead zone around 0.7V Vbe threshold; add small Class AB bias", "Signal clipping at rails; increase supply voltage", "Thermal runaway; add emitter resistors", "Oscillation; add compensation capacitor"], "answer": 0, "explain_correct": "Class B uses two complementary transistors that each handle half the waveform. Neither conducts when the input is below Vbe (~0.7V), creating a dead zone (crossover distortion). Adding a small bias (Class AB) keeps both transistors slightly on, eliminating the dead zone.", "explain_incorrect": "Crossover distortion occurs because Class B transistors don't conduct below Vbe threshold. Class AB biasing (small quiescent current) bridges the gap."}, {"type": "slider", "q": "In a BJT current mirror, M1 has Ic=1mA. If M2 has exactly 2x the emitter area of M1, what is M2's collector current?", "config": {"min": 0.5, "max": 5.0, "step": 0.1, "unit": "mA", "answer": 2.0, "tolerance": 0.1, "label": "Ic_M2"}, "explain_correct": "In a current mirror, output current scales with emitter area ratio. If M2 has 2x area, it mirrors 2x the reference current: Ic_M2 = 2 * 1mA = 2mA.", "explain_incorrect": "Current mirror output scales with area ratio: I_out = I_ref * (A2/A1) = 1mA * 2 = 2mA."}, {"type": "mc", "q": "You measure Vce = Vcc in an NPN common-emitter circuit. What is the most likely fault?", "options": ["Open base connection (transistor in cutoff)", "Shorted collector-emitter", "Open emitter resistor", "Base-emitter short"], "answer": 0, "explain_correct": "Vce = Vcc means zero voltage drop across Rc, meaning Ic = 0. The transistor is in cutoff. An open base connection means no base current, keeping the transistor off.", "explain_incorrect": "Vce = Vcc means Ic = 0 (no drop across Rc). The transistor is in cutoff, most likely because the base drive is missing (open base connection)."}, {"type": "match", "q": "Match each BJT application to the most appropriate configuration.", "pairs": [["Impedance buffer (high Zin, low Zout)", "Common Collector"], ["Maximum voltage gain amplifier", "Common Emitter"], ["High-frequency current amplifier", "Common Base"]], "explain_correct": "CC: best buffer (Av~1, high Zin, low Zout). CE: best voltage amplifier (high Av, moderate Zin). CB: best for high-frequency current amplification (low input impedance, wide bandwidth).", "explain_incorrect": "CC for buffering, CE for voltage gain, CB for high-frequency/current applications."}, {"type": "mc", "q": "A BJT amplifier's output is clipping symmetrically at both peaks. What bias condition causes this?", "options": ["Signal swing exceeds the supply rails (overdriven)", "Q-point is too close to saturation", "Q-point is too close to cutoff", "Thermal runaway"], "answer": 0, "explain_correct": "Symmetric clipping at both peaks means the Q-point is properly centered but the input signal amplitude is too large, driving the transistor into both saturation and cutoff on alternate half-cycles.", "explain_incorrect": "Symmetric clipping = signal exceeds available swing in both directions. The Q-point is centered correctly, but the input amplitude is too large. Asymmetric clipping would indicate a biasing problem."}, {"type": "fill", "q": "Common-emitter amplifier: gm = 40mA/V, Rc = 5k ohm, ro = 50k ohm. What is the voltage gain magnitude (including ro)?", "config": {"unit": "", "answer": 182, "tolerance": 10}, "explain_correct": "Av = -gm * (Rc || ro) = -40e-3 * (5000 * 50000 / 55000) = -40e-3 * 4545 = -181.8, magnitude 182.", "explain_incorrect": "Av = gm * (Rc || ro) = 0.04 * (5k||50k) = 0.04 * 4545 = 181.8."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

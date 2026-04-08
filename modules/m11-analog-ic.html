@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 11: Analog IC Design - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--purple);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.3);color:var(--purple)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+        @media(max-width:800px){.sim-row{grid-template-columns:1fr}}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--purple);cursor:pointer;box-shadow:0 0 10px rgba(139,92,246,0.4)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--purple);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1rem 1.5rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;letter-spacing:0.03em}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:700}
+        .gauge-unit{font-size:0.8rem;color:var(--text3);margin-top:0.25rem}
+        .gauge-name{font-size:0.85rem;color:var(--text2);margin-top:0.25rem}
+        .toggle-row{display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;font-family:'Inter',sans-serif}
+        .toggle-btn:hover{background:var(--bg4);color:var(--text)}
+        .toggle-btn.active{background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.3);color:var(--purple)}
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);color:var(--purple);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(139,92,246,0.22);border-color:rgba(139,92,246,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(139,92,246,0.08);border-left:3px solid var(--purple);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+<nav>
+    <a href="../index.html" class="nav-logo"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> CircuitViz</a>
+    <span class="nav-sep">›</span>
+    <a href="../index.html">Modules</a>
+    <span class="nav-sep">›</span>
+    <span class="nav-module">Module 11: Analog IC Design</span>
+</nav>
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="1" width="14" height="14" rx="3"/><path d="M4 5v6l4-3zM9 5v6"/></svg> Module 11: Analog IC Design</h1>
+    <p>Explore the building blocks of analog integrated circuits - current mirrors that copy currents, differential pairs that reject noise, cascode stages for high gain, and Bode plots to understand frequency behavior.</p>
+</div>
+<div class="lesson-tabs">
+    <div class="lesson-tab active" onclick="showLesson(0)">1. Current Mirror</div>
+    <div class="lesson-tab" onclick="showLesson(1)">2. Differential Pair</div>
+    <div class="lesson-tab" onclick="showLesson(2)">3. Cascode Amplifier</div>
+    <div class="lesson-tab" onclick="showLesson(3)">4. Bode Plot Builder</div>
+    <div class="lesson-tab" onclick="showLesson(4)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+<div class="lesson-content">
+
+<!-- ==================== LESSON 1: CURRENT MIRROR ==================== -->
+<div class="lesson-panel active" id="lesson0">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2>🪞 Current Mirror - Mirror Matcher</h2>
+        <span class="sim-hint">Adjust reference current and W/L mismatch to see mirroring accuracy</span>
+        <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Reference Current (I<sub>ref</sub>)</span><span class="val" id="cm-iref-val">100 µA</span></div>
+                <input type="range" id="cm-iref" min="10" max="500" step="5" value="100">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>W/L Ratio (Mirror)</span><span class="val" id="cm-wl-val">1.0×</span></div>
+                <input type="range" id="cm-wl" min="0.2" max="5" step="0.1" value="1">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Channel-Length Mismatch</span><span class="val" id="cm-mismatch-val">0%</span></div>
+                <input type="range" id="cm-mismatch" min="0" max="30" step="1" value="0">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>V<sub>DS</sub> (Output)</span><span class="val" id="cm-vds-val">1.5 V</span></div>
+                <input type="range" id="cm-vds" min="0.2" max="3.3" step="0.1" value="1.5">
+            </div>
+            <div class="toggle-row">
+                <button class="toggle-btn active" id="cm-type-basic" onclick="setCMType('basic')">Basic Mirror</button>
+                <button class="toggle-btn" id="cm-type-cascode" onclick="setCMType('cascode')">Cascode Mirror</button>
+                <button class="toggle-btn" id="cm-type-wilson" onclick="setCMType('wilson')">Wilson Mirror</button>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="cm-iref-gauge">100</div><div class="gauge-unit">µA</div><div class="gauge-name">I<sub>ref</sub></div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="cm-iout-gauge">100</div><div class="gauge-unit">µA</div><div class="gauge-name">I<sub>out</sub></div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="cm-error-gauge">0.0</div><div class="gauge-unit">%</div><div class="gauge-name">Error</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="cm-rout-gauge">50</div><div class="gauge-unit">kΩ</div><div class="gauge-name">R<sub>out</sub></div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula">I<sub>out</sub> = (W/L)<sub>2</sub>/(W/L)<sub>1</sub> × I<sub>ref</sub> = <span id="cm-formula" style="color:var(--green)">100 µA</span></div>
+            </div>
+            <div class="info-card">
+                <strong>Current Mirror:</strong> The most fundamental analog IC building block. A diode-connected transistor (M1) establishes a gate voltage from I<sub>ref</sub>. The mirror transistor (M2) shares this gate voltage, so its current tracks I<sub>ref</sub> scaled by the W/L ratio. Mismatch degrades accuracy. Cascode and Wilson topologies improve output resistance and accuracy.
+            </div>
+        </div>
+        <div>
+            <canvas id="cm-canvas" width="560" height="500"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 2: DIFFERENTIAL PAIR ==================== -->
+<div class="lesson-panel" id="lesson1">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="4" width="12" height="8" rx="2"/><circle cx="5" cy="8" r="1.5"/><path d="M8 5v6"/></svg> Differential Pair Explorer</h2>
+        <span class="sim-hint">Apply differential & common-mode inputs to see how the pair responds</span>
+        <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Differential Input (V<sub>d</sub>)</span><span class="val" id="dp-vd-val">0 mV</span></div>
+                <input type="range" id="dp-vd" min="-200" max="200" step="1" value="0">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Common-Mode Input (V<sub>cm</sub>)</span><span class="val" id="dp-vcm-val">1.65 V</span></div>
+                <input type="range" id="dp-vcm" min="0.5" max="2.8" step="0.01" value="1.65">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Tail Current (I<sub>tail</sub>)</span><span class="val" id="dp-itail-val">200 µA</span></div>
+                <input type="range" id="dp-itail" min="50" max="500" step="10" value="200">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Load Resistance (R<sub>D</sub>)</span><span class="val" id="dp-rd-val">10 kΩ</span></div>
+                <input type="range" id="dp-rd" min="1" max="50" step="1" value="10">
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="dp-i1">100</div><div class="gauge-unit">µA</div><div class="gauge-name">I<sub>D1</sub></div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="dp-i2">100</div><div class="gauge-unit">µA</div><div class="gauge-name">I<sub>D2</sub></div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="dp-vout">0</div><div class="gauge-unit">mV</div><div class="gauge-name">V<sub>out,diff</sub></div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--purple)" id="dp-gain">20</div><div class="gauge-unit">V/V</div><div class="gauge-name">A<sub>d</sub></div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula">I<sub>D1,2</sub> = (I<sub>tail</sub>/2) × (1 ± V<sub>d</sub>/V<sub>ov</sub>)</div>
+            </div>
+            <div class="info-card">
+                <strong>Differential Pair:</strong> The workhorse of analog IC design. Two matched transistors share a tail current source. A differential input steers current between the two branches. Common-mode signals are rejected because both branches respond equally. The gain is g<sub>m</sub> × R<sub>D</sub>, where g<sub>m</sub> = 2I<sub>D</sub>/V<sub>ov</sub>.
+            </div>
+        </div>
+        <div>
+            <canvas id="dp-canvas" width="560" height="500"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 3: CASCODE AMPLIFIER ==================== -->
+<div class="lesson-panel" id="lesson2">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 11L8 3l7 8"/><path d="M4 11h8"/></svg> Cascode Amplifier - Gain Stacker</h2>
+        <span class="sim-hint">Stack stages to boost gain; watch the signal amplify through each stage</span>
+        <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Input Signal (mV)</span><span class="val" id="cas-vin-val">10 mV</span></div>
+                <input type="range" id="cas-vin" min="1" max="50" step="1" value="10">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Signal Frequency</span><span class="val" id="cas-freq-val">1 kHz</span></div>
+                <input type="range" id="cas-freq" min="0.1" max="100" step="0.1" value="1">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>g<sub>m</sub> (Transconductance)</span><span class="val" id="cas-gm-val">1.0 mS</span></div>
+                <input type="range" id="cas-gm" min="0.2" max="5" step="0.1" value="1">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>r<sub>o</sub> (Output Resistance)</span><span class="val" id="cas-ro-val">50 kΩ</span></div>
+                <input type="range" id="cas-ro" min="10" max="200" step="5" value="50">
+            </div>
+            <div class="toggle-row">
+                <button class="toggle-btn active" id="cas-topo-ce" onclick="setCasTopo('ce')">Common Source</button>
+                <button class="toggle-btn" id="cas-topo-cascode" onclick="setCasTopo('cascode')">Cascode</button>
+                <button class="toggle-btn" id="cas-topo-foldcas" onclick="setCasTopo('foldcas')">Folded Cascode</button>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="cas-av">50</div><div class="gauge-unit">V/V</div><div class="gauge-name">Voltage Gain</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="cas-avdb">34</div><div class="gauge-unit">dB</div><div class="gauge-name">Gain (dB)</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="cas-rout">50</div><div class="gauge-unit">kΩ</div><div class="gauge-name">R<sub>out</sub></div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula" id="cas-formula">A<sub>v</sub> = g<sub>m</sub> × r<sub>o</sub> = <span style="color:var(--cyan)">50 V/V</span></div>
+            </div>
+            <div class="info-card">
+                <strong>Cascode Amplifier:</strong> A common-source stage alone gives gain = g<sub>m</sub>r<sub>o</sub>. Adding a cascode (common-gate) transistor on top boosts R<sub>out</sub> to g<sub>m</sub>r<sub>o</sub>², dramatically increasing gain. Folded cascode allows larger output swing by folding the signal path. These are the core topologies in op-amp design.
+            </div>
+        </div>
+        <div>
+            <canvas id="cas-canvas" width="560" height="500"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 4: BODE PLOT BUILDER ==================== -->
+<div class="lesson-panel" id="lesson3">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M3 8c1-3 2-3 3 0s2 3 3 0 2-3 3 0"/></svg> Bode Plot Builder</h2>
+        <span class="sim-hint">Add poles and zeros to see how they shape frequency response</span>
+        <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>DC Gain (A₀)</span><span class="val" id="bode-a0-val">60 dB</span></div>
+                <input type="range" id="bode-a0" min="0" max="100" step="1" value="60">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Pole 1 Frequency</span><span class="val" id="bode-p1-val">100 Hz</span></div>
+                <input type="range" id="bode-p1" min="1" max="7" step="0.1" value="2">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Pole 2 Frequency</span><span class="val" id="bode-p2-val">1 MHz</span></div>
+                <input type="range" id="bode-p2" min="1" max="9" step="0.1" value="6">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Zero Frequency</span><span class="val" id="bode-z1-val">OFF</span></div>
+                <input type="range" id="bode-z1" min="0" max="9" step="0.1" value="0">
+            </div>
+            <div class="toggle-row">
+                <button class="toggle-btn active" id="bode-show-mag" onclick="toggleBodeCurve('mag')">Magnitude</button>
+                <button class="toggle-btn active" id="bode-show-phase" onclick="toggleBodeCurve('phase')">Phase</button>
+                <button class="toggle-btn" id="bode-show-asymp" onclick="toggleBodeCurve('asymp')">Asymptotes</button>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="bode-ugf">1.0M</div><div class="gauge-unit">Hz</div><div class="gauge-name">Unity-Gain Freq</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="bode-pm">90°</div><div class="gauge-unit"></div><div class="gauge-name">Phase Margin</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="bode-gm">∞</div><div class="gauge-unit">dB</div><div class="gauge-name">Gain Margin</div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula">H(s) = A₀ / [(1+s/ω<sub>p1</sub>)(1+s/ω<sub>p2</sub>)]</div>
+            </div>
+            <div class="info-card">
+                <strong>Bode Plots & Stability:</strong> Every amplifier has poles (which reduce gain at −20 dB/decade each) and sometimes zeros (which add +20 dB/decade). The phase margin at the unity-gain frequency determines stability. PM &gt; 60° is stable. PM &lt; 45° risks oscillation. This is the key tool for op-amp compensation design.
+            </div>
+        </div>
+        <div>
+            <canvas id="bode-canvas" width="560" height="500"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+</div><!-- end lesson-content -->
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m10-signal-integrity.html">← Module 10: Signal Integrity</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m12-digital-ic.html">Next: Module 12 - Digital IC Design →</a>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+function showLesson(n){
+    document.querySelectorAll('.lesson-panel').forEach((p,i)=>{p.classList.toggle('active',i===n)});
+    document.querySelectorAll('.lesson-tab').forEach((t,i)=>{t.classList.toggle('active',i===n)});
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+}
+
+/* ============================================================
+   LESSON 1: CURRENT MIRROR
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('cm-canvas'),ctx=canvas.getContext('2d');
+    const slIref=document.getElementById('cm-iref'),slWl=document.getElementById('cm-wl');
+    const slMismatch=document.getElementById('cm-mismatch'),slVds=document.getElementById('cm-vds');
+    let cmType='basic',t=0;
+
+    window.setCMType=function(type){
+        cmType=type;
+        document.querySelectorAll('#lesson0 .toggle-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById('cm-type-'+type).classList.add('active');
+    };
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    function getParams(){
+        const iref=+slIref.value, wl=+slWl.value, mismatch=+slMismatch.value/100, vds=+slVds.value;
+        const vov=0.2; // overdrive voltage
+        const lambda_basic=0.02, lambda_cascode=0.002, lambda_wilson=0.005;
+        let lambda=lambda_basic;
+        if(cmType==='cascode') lambda=lambda_cascode;
+        if(cmType==='wilson') lambda=lambda_wilson;
+        const idealIout=iref*wl;
+        const mismatchFactor=1-mismatch*0.95;
+        const clmFactor=1+lambda*(vds-0.5);
+        const iout=idealIout*mismatchFactor*clmFactor;
+        const error=Math.abs(iout-idealIout)/idealIout*100;
+        const ro_basic=1/(lambda_basic*iref/1e6*wl)*1e-3; // in kΩ
+        let rout=ro_basic;
+        if(cmType==='cascode') rout=ro_basic*50;
+        if(cmType==='wilson') rout=ro_basic*20;
+        return {iref,wl,mismatch,vds,iout:Math.max(0,iout),error,rout:Math.min(rout,99999),idealIout};
+    }
+
+    function update(){
+        const p=getParams();
+        document.getElementById('cm-iref-val').textContent=p.iref+' µA';
+        document.getElementById('cm-wl-val').textContent=p.wl.toFixed(1)+'×';
+        document.getElementById('cm-mismatch-val').textContent=Math.round(p.mismatch*100)+'%';
+        document.getElementById('cm-vds-val').textContent=p.vds.toFixed(1)+' V';
+        document.getElementById('cm-iref-gauge').textContent=p.iref;
+        document.getElementById('cm-iout-gauge').textContent=p.iout.toFixed(1);
+        document.getElementById('cm-error-gauge').textContent=p.error.toFixed(1);
+        document.getElementById('cm-rout-gauge').textContent=p.rout>999?((p.rout/1000).toFixed(0)+'M'):(p.rout.toFixed(0));
+        document.getElementById('cm-formula').textContent=p.iout.toFixed(1)+' µA';
+    }
+
+    [slIref,slWl,slMismatch,slVds].forEach(s=>s.addEventListener('input',update));
+
+    function drawMOSFET(x,y,flip,label,isCurrent,currentMag){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        // Gate line
+        ctx.beginPath();
+        if(!flip){
+            ctx.moveTo(x-25,y);ctx.lineTo(x-10,y);
+            ctx.moveTo(x-10,y-18);ctx.lineTo(x-10,y+18);
+            ctx.moveTo(x-5,y-15);ctx.lineTo(x-5,y+15);
+            ctx.moveTo(x-5,y-12);ctx.lineTo(x+15,y-12);// drain
+            ctx.moveTo(x-5,y);ctx.lineTo(x+15,y);// source center
+            ctx.moveTo(x-5,y+12);ctx.lineTo(x+15,y+12);// source
+            ctx.moveTo(x+15,y-12);ctx.lineTo(x+15,y-30);// drain up
+            ctx.moveTo(x+15,y+12);ctx.lineTo(x+15,y+30);// source down
+        } else {
+            ctx.moveTo(x+25,y);ctx.lineTo(x+10,y);
+            ctx.moveTo(x+10,y-18);ctx.lineTo(x+10,y+18);
+            ctx.moveTo(x+5,y-15);ctx.lineTo(x+5,y+15);
+            ctx.moveTo(x+5,y-12);ctx.lineTo(x-15,y-12);
+            ctx.moveTo(x+5,y);ctx.lineTo(x-15,y);
+            ctx.moveTo(x+5,y+12);ctx.lineTo(x-15,y+12);
+            ctx.moveTo(x-15,y-12);ctx.lineTo(x-15,y-30);
+            ctx.moveTo(x-15,y+12);ctx.lineTo(x-15,y+30);
+        }
+        ctx.stroke();
+        // Label
+        ctx.fillStyle=isCurrent?_tc().cyan:_tc().text2;
+        ctx.font='bold 11px Inter';
+        ctx.textAlign='center';
+        ctx.fillText(label,x,y+45);
+    }
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+        const p=getParams();
+        t+=0.016;
+
+        // Draw VDD rail
+        ctx.strokeStyle=_tc().red;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(40,40);ctx.lineTo(w-40,40);ctx.stroke();
+        ctx.fillStyle=_tc().red;ctx.font='bold 13px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('VDD',w/2,30);
+
+        // Draw GND rail
+        ctx.strokeStyle=_tc().text3;
+        ctx.beginPath();ctx.moveTo(40,h-40);ctx.lineTo(w-40,h-40);ctx.stroke();
+        ctx.fillStyle=_tc().text3;ctx.fillText('GND',w/2,h-22);
+
+        const cx=w/2, m1x=cx-80, m2x=cx+80;
+        const midy=h/2;
+
+        // M1 (reference - diode connected)
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        // M1 drain to VDD
+        ctx.beginPath();ctx.moveTo(m1x,40);ctx.lineTo(m1x,midy-40);ctx.stroke();
+        // M1 source to GND
+        ctx.beginPath();ctx.moveTo(m1x,midy+40);ctx.lineTo(m1x,h-40);ctx.stroke();
+        // M1 body
+        ctx.strokeStyle=_tc().cyan;ctx.lineWidth=2.5;
+        ctx.beginPath();
+        ctx.moveTo(m1x-20,midy-20);ctx.lineTo(m1x-20,midy+20);// gate bar
+        ctx.moveTo(m1x-15,midy-15);ctx.lineTo(m1x-15,midy+15);// oxide
+        ctx.stroke();
+        // Drain/Source lines
+        ctx.strokeStyle=_tc().text2;ctx.lineWidth=2;
+        ctx.beginPath();
+        ctx.moveTo(m1x-15,midy-10);ctx.lineTo(m1x,midy-10);ctx.lineTo(m1x,midy-40);
+        ctx.moveTo(m1x-15,midy+10);ctx.lineTo(m1x,midy+10);ctx.lineTo(m1x,midy+40);
+        ctx.moveTo(m1x-15,midy);ctx.lineTo(m1x,midy);
+        ctx.stroke();
+        // Diode connection (gate to drain)
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+        ctx.beginPath();ctx.moveTo(m1x-20,midy);ctx.lineTo(m1x-35,midy);ctx.lineTo(m1x-35,midy-40);ctx.lineTo(m1x,midy-40);ctx.stroke();
+        ctx.setLineDash([]);
+        // Label M1
+        ctx.fillStyle=_tc().cyan;ctx.font='bold 12px Inter';ctx.textAlign='center';
+        ctx.fillText('M1',m1x,midy+55);
+        ctx.fillStyle=_tc().text3;ctx.font='11px Inter';
+        ctx.fillText('(diode)',m1x,midy+68);
+
+        // M2 (mirror)
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(m2x,40);ctx.lineTo(m2x,midy-40);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(m2x,midy+40);ctx.lineTo(m2x,h-40);ctx.stroke();
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=2.5;
+        ctx.beginPath();
+        ctx.moveTo(m2x-20,midy-20);ctx.lineTo(m2x-20,midy+20);
+        ctx.moveTo(m2x-15,midy-15);ctx.lineTo(m2x-15,midy+15);
+        ctx.stroke();
+        ctx.strokeStyle=_tc().text2;ctx.lineWidth=2;
+        ctx.beginPath();
+        ctx.moveTo(m2x-15,midy-10);ctx.lineTo(m2x,midy-10);ctx.lineTo(m2x,midy-40);
+        ctx.moveTo(m2x-15,midy+10);ctx.lineTo(m2x,midy+10);ctx.lineTo(m2x,midy+40);
+        ctx.moveTo(m2x-15,midy);ctx.lineTo(m2x,midy);
+        ctx.stroke();
+        ctx.fillStyle=_tc().green;ctx.font='bold 12px Inter';ctx.textAlign='center';
+        ctx.fillText('M2',m2x,midy+55);
+        ctx.fillStyle=_tc().text3;ctx.font='11px Inter';
+        ctx.fillText('(mirror)',m2x,midy+68);
+
+        // Gate connection line
+        ctx.strokeStyle=_tc().purple;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(m1x-20,midy);ctx.lineTo(m1x-35,midy);ctx.lineTo(m1x-35,midy+80);
+        ctx.lineTo(m2x-35,midy+80);ctx.lineTo(m2x-35,midy);ctx.lineTo(m2x-20,midy);ctx.stroke();
+        ctx.fillStyle=_tc().purple;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('VGS shared',cx,midy+92);
+
+        // If cascode, draw extra transistors
+        if(cmType==='cascode'){
+            const cy1=midy-65,cy2=midy-65;
+            ctx.strokeStyle='rgba(139,92,246,0.3)';ctx.fillStyle='rgba(139,92,246,0.1)';
+            ctx.beginPath();ctx.roundRect(m1x-25,cy1-15,30,30,5);ctx.fill();ctx.stroke();
+            ctx.beginPath();ctx.roundRect(m2x-25,cy2-15,30,30,5);ctx.fill();ctx.stroke();
+            ctx.fillStyle=_tc().purple;ctx.font='bold 10px Inter';
+            ctx.fillText('MC1',m1x-10,cy1-20);ctx.fillText('MC2',m2x-10,cy2-20);
+            ctx.fillStyle=_tc().text3;ctx.font='9px Inter';
+            ctx.fillText('cascode',cx,cy1-25);
+        }
+        if(cmType==='wilson'){
+            const cy1=midy-65;
+            ctx.strokeStyle='rgba(245,158,11,0.3)';ctx.fillStyle='rgba(245,158,11,0.1)';
+            ctx.beginPath();ctx.roundRect(m2x-25,cy1-15,30,30,5);ctx.fill();ctx.stroke();
+            ctx.fillStyle=_tc().amber;ctx.font='bold 10px Inter';
+            ctx.fillText('M3',m2x-10,cy1-20);
+            ctx.fillStyle=_tc().text3;ctx.font='9px Inter';
+            ctx.fillText('Wilson feedback',m2x+30,cy1);
+        }
+
+        // Animated current dots - Iref side
+        const dotSpeed=p.iref/100;
+        ctx.fillStyle=_tc().cyan;
+        for(let i=0;i<5;i++){
+            const phase=(t*dotSpeed+i*0.2)%1;
+            const dy=40+phase*(h-80);
+            ctx.beginPath();ctx.arc(m1x,dy,3,0,Math.PI*2);ctx.fill();
+        }
+        // Iout side
+        ctx.fillStyle=_tc().green;
+        const dotSpeed2=p.iout/100;
+        for(let i=0;i<5;i++){
+            const phase=(t*dotSpeed2+i*0.2)%1;
+            const dy=40+phase*(h-80);
+            ctx.beginPath();ctx.arc(m2x,dy,3,0,Math.PI*2);ctx.fill();
+        }
+
+        // Current labels with arrows
+        ctx.fillStyle=_tc().cyan;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Iref='+p.iref+'µA',m1x,58);
+        ctx.fillStyle=_tc().green;ctx.textAlign='center';
+        ctx.fillText('Iout='+p.iout.toFixed(1)+'µA',m2x,58);
+
+        // W/L ratio display
+        ctx.fillStyle=_tc().text2;ctx.font='11px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('W/L = 1',m1x,h-55);
+        ctx.fillText('W/L = '+p.wl.toFixed(1),m2x,h-55);
+
+        // Error bar
+        const barW=120,barH=12,barX=cx-barW/2,barY=h-70;
+        ctx.fillStyle=_tc().bg3;
+        ctx.beginPath();ctx.roundRect(barX,barY,barW,barH,6);ctx.fill();
+        const errFill=Math.min(p.error/20,1);
+        const errColor=errFill<0.25?_tc().green:errFill<0.5?_tc().amber:_tc().red;
+        ctx.fillStyle=errColor;
+        ctx.beginPath();ctx.roundRect(barX,barY,barW*errFill,barH,6);ctx.fill();
+        ctx.fillStyle=_tc().text2;ctx.font='10px Inter';
+        ctx.fillText('Mirror Error: '+p.error.toFixed(1)+'%',cx,barY-5);
+
+        requestAnimationFrame(draw);
+    }
+    update();draw();
+})();
+
+/* ============================================================
+   LESSON 2: DIFFERENTIAL PAIR
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('dp-canvas'),ctx=canvas.getContext('2d');
+    const slVd=document.getElementById('dp-vd'),slVcm=document.getElementById('dp-vcm');
+    const slItail=document.getElementById('dp-itail'),slRd=document.getElementById('dp-rd');
+    let t=0;
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    function getDP(){
+        const vd=+slVd.value/1000, vcm=+slVcm.value, itail=+slItail.value, rd=+slRd.value;
+        const vov=0.2; // overdrive
+        const gm=itail/1e6/vov; // in S
+        // tanh model for large signal
+        const ratio=Math.tanh(vd/(2*vov));
+        const i1=itail/2*(1+ratio);
+        const i2=itail/2*(1-ratio);
+        const vout_diff=(i2-i1)*rd/1000*1e6; // mV -> using µA*kΩ = mV
+        const gain=gm*rd*1000; // gm in S, rd in kΩ -> gm*Rd
+        return {vd:vd*1000,vcm,itail,rd,i1,i2,vout_diff,gain,ratio,gm};
+    }
+
+    function update(){
+        const p=getDP();
+        document.getElementById('dp-vd-val').textContent=p.vd.toFixed(0)+' mV';
+        document.getElementById('dp-vcm-val').textContent=p.vcm.toFixed(2)+' V';
+        document.getElementById('dp-itail-val').textContent=p.itail+' µA';
+        document.getElementById('dp-rd-val').textContent=p.rd+' kΩ';
+        document.getElementById('dp-i1').textContent=p.i1.toFixed(1);
+        document.getElementById('dp-i2').textContent=p.i2.toFixed(1);
+        document.getElementById('dp-vout').textContent=p.vout_diff.toFixed(1);
+        document.getElementById('dp-gain').textContent=p.gain.toFixed(1);
+    }
+
+    [slVd,slVcm,slItail,slRd].forEach(s=>s.addEventListener('input',update));
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+        const p=getDP();
+        t+=0.016;
+
+        const cx=w/2, topY=50, botY=h-50;
+        const m1x=cx-70, m2x=cx+70;
+        const midy=h*0.45;
+        const tailY=h*0.7;
+
+        // VDD rail
+        ctx.strokeStyle=_tc().red;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(30,topY);ctx.lineTo(w-30,topY);ctx.stroke();
+        ctx.fillStyle=_tc().red;ctx.font='bold 12px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('VDD = 3.3V',cx,topY-8);
+
+        // Load resistors RD
+        const rdTop=topY+10,rdBot=midy-50;
+        // RD1
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(m1x,topY);ctx.lineTo(m1x,rdTop);ctx.stroke();
+        drawResistor(ctx,m1x,rdTop,rdBot,'RD');
+        ctx.beginPath();ctx.moveTo(m1x,rdBot);ctx.lineTo(m1x,midy-25);ctx.stroke();
+        // RD2
+        ctx.beginPath();ctx.moveTo(m2x,topY);ctx.lineTo(m2x,rdTop);ctx.stroke();
+        drawResistor(ctx,m2x,rdTop,rdBot,'RD');
+        ctx.beginPath();ctx.moveTo(m2x,rdBot);ctx.lineTo(m2x,midy-25);ctx.stroke();
+
+        // Transistor M1
+        drawNMOS(ctx,m1x,midy,'M1',_tc().cyan);
+        // Transistor M2
+        drawNMOS(ctx,m2x,midy,'M2',_tc().green);
+
+        // Sources join at tail
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(m1x,midy+25);ctx.lineTo(m1x,tailY);ctx.lineTo(m2x,tailY);ctx.lineTo(m2x,midy+25);ctx.stroke();
+
+        // Tail current source
+        ctx.beginPath();ctx.moveTo(cx,tailY);ctx.lineTo(cx,tailY+20);ctx.stroke();
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(cx,tailY+30,10,0,Math.PI*2);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(cx,tailY+40);ctx.lineTo(cx,botY);ctx.stroke();
+        ctx.fillStyle=_tc().amber;ctx.font='bold 11px JetBrains Mono';
+        ctx.fillText('Itail='+p.itail+'µA',cx,botY+15);
+
+        // Input labels
+        ctx.fillStyle=_tc().cyan;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='right';
+        ctx.fillText('V+ = '+(p.vcm+p.vd/2000).toFixed(3)+'V',m1x-25,midy+4);
+        ctx.fillStyle=_tc().green;ctx.textAlign='left';
+        ctx.fillText('V- = '+(p.vcm-p.vd/2000).toFixed(3)+'V',m2x+25,midy+4);
+
+        // Current flow arrows with magnitude
+        const i1Frac=p.i1/p.itail, i2Frac=p.i2/p.itail;
+
+        // Animated current dots M1
+        ctx.fillStyle='rgba(6,182,212,0.8)';
+        const speed1=p.i1/200;
+        for(let i=0;i<Math.ceil(p.i1/50);i++){
+            const phase=(t*speed1+i*0.25)%1;
+            const y=topY+phase*(midy+25-topY);
+            ctx.beginPath();ctx.arc(m1x,y,3+i1Frac*2,0,Math.PI*2);ctx.fill();
+        }
+        // M2
+        ctx.fillStyle='rgba(16,185,129,0.8)';
+        const speed2=p.i2/200;
+        for(let i=0;i<Math.ceil(p.i2/50);i++){
+            const phase=(t*speed2+i*0.25)%1;
+            const y=topY+phase*(midy+25-topY);
+            ctx.beginPath();ctx.arc(m2x,y,3+i2Frac*2,0,Math.PI*2);ctx.fill();
+        }
+
+        // Current bar visualization at bottom
+        const barW=180,barH=20,barX=cx-barW/2,barY=h-30;
+        ctx.fillStyle=_tc().bg3;
+        ctx.beginPath();ctx.roundRect(barX,barY,barW,barH,5);ctx.fill();
+        // I1 portion (cyan from left)
+        ctx.fillStyle='rgba(6,182,212,0.7)';
+        ctx.beginPath();ctx.roundRect(barX,barY,barW*i1Frac,barH,5);ctx.fill();
+        // divider
+        ctx.strokeStyle=_tc().text;ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(barX+barW*i1Frac,barY);ctx.lineTo(barX+barW*i1Frac,barY+barH);ctx.stroke();
+        ctx.fillStyle=_tc().text;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('ID1: '+p.i1.toFixed(0)+'µA',barX+barW*i1Frac/2,barY+14);
+        ctx.fillText('ID2: '+p.i2.toFixed(0)+'µA',barX+barW*i1Frac+(barW*(1-i1Frac))/2,barY+14);
+
+        // Output voltage labels
+        ctx.fillStyle=_tc().cyan;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='center';
+        const vout1=3.3-p.i1*p.rd/1000;
+        const vout2=3.3-p.i2*p.rd/1000;
+        ctx.fillText('Vo1='+vout1.toFixed(2)+'V',m1x,rdTop-10);
+        ctx.fillStyle=_tc().green;
+        ctx.fillText('Vo2='+vout2.toFixed(2)+'V',m2x,rdTop-10);
+
+        // Differential output
+        ctx.fillStyle=_tc().purple;ctx.font='bold 13px JetBrains Mono';
+        ctx.fillText('Vout,diff = '+(vout2-vout1).toFixed(3)+'V',cx,topY+35);
+
+        requestAnimationFrame(draw);
+    }
+
+    function drawResistor(ctx,x,y1,y2,label){
+        const my=(y1+y2)/2,hh=(y2-y1)/2;
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(x,y1);
+        const segs=6,segH=hh*2/segs,zigW=8;
+        let cy=y1;
+        for(let i=0;i<segs;i++){
+            cy+=segH/2;
+            ctx.lineTo(x+(i%2===0?zigW:-zigW),cy);
+            cy+=segH/2;
+        }
+        ctx.lineTo(x,y2);ctx.stroke();
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='left';
+        ctx.fillText(label,x+12,my);
+    }
+
+    function drawNMOS(ctx,x,y,label,color){
+        ctx.strokeStyle=color;ctx.lineWidth=2;
+        ctx.beginPath();
+        // Gate
+        ctx.moveTo(x-22,y);ctx.lineTo(x-12,y);
+        // Gate plate
+        ctx.moveTo(x-12,y-15);ctx.lineTo(x-12,y+15);
+        // Channel
+        ctx.strokeStyle=_tc().text3;
+        ctx.moveTo(x-8,y-12);ctx.lineTo(x-8,y+12);
+        // Drain
+        ctx.moveTo(x-8,y-10);ctx.lineTo(x,y-10);ctx.lineTo(x,y-25);
+        // Source
+        ctx.moveTo(x-8,y+10);ctx.lineTo(x,y+10);ctx.lineTo(x,y+25);
+        ctx.stroke();
+        ctx.fillStyle=color;ctx.font='bold 11px Inter';ctx.textAlign='center';
+        ctx.fillText(label,x+15,y+4);
+    }
+
+    update();draw();
+})();
+
+/* ============================================================
+   LESSON 3: CASCODE AMPLIFIER
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('cas-canvas'),ctx=canvas.getContext('2d');
+    const slVin=document.getElementById('cas-vin'),slFreq=document.getElementById('cas-freq');
+    const slGm=document.getElementById('cas-gm'),slRo=document.getElementById('cas-ro');
+    let topo='ce',t=0;
+
+    window.setCasTopo=function(tp){
+        topo=tp;
+        document.querySelectorAll('#lesson2 .toggle-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById('cas-topo-'+tp).classList.add('active');
+        updateCas();
+    };
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    function getCas(){
+        const vin=+slVin.value, freq=+slFreq.value, gm=+slGm.value/1000, ro=+slRo.value*1000;
+        let av, rout;
+        if(topo==='ce'){
+            av=gm*ro;
+            rout=ro;
+        } else if(topo==='cascode'){
+            av=gm*gm*ro*ro;
+            rout=gm*ro*ro;
+        } else { // folded cascode
+            av=gm*gm*ro*ro*0.5;
+            rout=gm*ro*ro*0.5;
+        }
+        const avdb=20*Math.log10(av);
+        return {vin,freq,gm:gm*1000,ro:ro/1000,av:Math.min(av,1e8),avdb:Math.min(avdb,160),rout:rout/1000};
+    }
+
+    function updateCas(){
+        const p=getCas();
+        document.getElementById('cas-vin-val').textContent=p.vin+' mV';
+        document.getElementById('cas-freq-val').textContent=p.freq<1?(p.freq*1000).toFixed(0)+' Hz':p.freq.toFixed(1)+' kHz';
+        document.getElementById('cas-gm-val').textContent=p.gm.toFixed(1)+' mS';
+        document.getElementById('cas-ro-val').textContent=p.ro.toFixed(0)+' kΩ';
+        document.getElementById('cas-av').textContent=p.av>1e6?(p.av/1e6).toFixed(1)+'M':p.av>1000?(p.av/1000).toFixed(1)+'k':p.av.toFixed(0);
+        document.getElementById('cas-avdb').textContent=p.avdb.toFixed(1);
+        document.getElementById('cas-rout').textContent=p.rout>1e6?(p.rout/1e6).toFixed(0)+'G':p.rout>1000?(p.rout/1000).toFixed(0)+'M':p.rout.toFixed(0)+'k';
+        let formula;
+        if(topo==='ce') formula='Av = gm×ro = '+(p.gm/1000*p.ro*1000).toFixed(0)+' V/V';
+        else if(topo==='cascode') formula='Av = (gmro)² = '+p.av.toExponential(1)+' V/V';
+        else formula='Av ≈ 0.5(gmro)² = '+p.av.toExponential(1)+' V/V';
+        document.getElementById('cas-formula').innerHTML=formula;
+    }
+
+    [slVin,slFreq,slGm,slRo].forEach(s=>s.addEventListener('input',updateCas));
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+        const p=getCas();
+        t+=0.016;
+
+        const cx=w/2;
+        // Draw schematic area (top half) and waveform area (bottom half)
+        const schH=h*0.45, waveTop=h*0.5, waveBot=h-20;
+
+        // --- SCHEMATIC ---
+        ctx.fillStyle=_tc().text2;ctx.font='bold 12px Inter';ctx.textAlign='center';
+
+        if(topo==='ce'){
+            // Simple common-source
+            drawBlock(cx,schH*0.5,80,50,'Common\nSource',_tc().cyan,1);
+            // Input arrow
+            ctx.strokeStyle=_tc().green;ctx.lineWidth=2;
+            ctx.beginPath();ctx.moveTo(cx-80,schH*0.5);ctx.lineTo(cx-40,schH*0.5);ctx.stroke();
+            drawArrowHead(ctx,cx-40,schH*0.5,0);
+            ctx.fillStyle=_tc().green;ctx.font='11px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText('Vin',cx-85,schH*0.5+4);
+            // Output arrow
+            ctx.strokeStyle=_tc().amber;
+            ctx.beginPath();ctx.moveTo(cx+40,schH*0.5);ctx.lineTo(cx+80,schH*0.5);ctx.stroke();
+            drawArrowHead(ctx,cx+80,schH*0.5,0);
+            ctx.fillStyle=_tc().amber;ctx.textAlign='left';
+            ctx.fillText('Vout',cx+85,schH*0.5+4);
+            // Gain label
+            ctx.fillStyle=_tc().cyan;ctx.font='bold 14px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText('Av = '+p.av.toFixed(0),cx,schH*0.5-35);
+        } else if(topo==='cascode'){
+            drawBlock(cx,schH*0.6,70,35,'CS',_tc().cyan,0.8);
+            drawBlock(cx,schH*0.25,70,35,'CG',_tc().purple,0.8);
+            // Connection
+            ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+            ctx.beginPath();ctx.moveTo(cx,schH*0.6-17);ctx.lineTo(cx,schH*0.25+17);ctx.stroke();
+            // Input
+            ctx.strokeStyle=_tc().green;
+            ctx.beginPath();ctx.moveTo(cx-75,schH*0.6);ctx.lineTo(cx-35,schH*0.6);ctx.stroke();
+            drawArrowHead(ctx,cx-35,schH*0.6,0);
+            ctx.fillStyle=_tc().green;ctx.font='11px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText('Vin',cx-80,schH*0.6+4);
+            // Output
+            ctx.strokeStyle=_tc().amber;
+            ctx.beginPath();ctx.moveTo(cx+35,schH*0.25);ctx.lineTo(cx+75,schH*0.25);ctx.stroke();
+            drawArrowHead(ctx,cx+75,schH*0.25,0);
+            ctx.fillStyle=_tc().amber;ctx.textAlign='left';
+            ctx.fillText('Vout',cx+80,schH*0.25+4);
+            // Gain
+            ctx.fillStyle=_tc().cyan;ctx.font='bold 13px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText('Av = (gmro)²',cx,schH*0.05+5);
+            // Labels
+            ctx.fillStyle=_tc().text3;ctx.font='10px Inter';
+            ctx.fillText('Common Source',cx,schH*0.6+28);
+            ctx.fillText('Common Gate (cascode)',cx,schH*0.25+28);
+        } else {
+            // Folded cascode
+            drawBlock(cx-50,schH*0.5,60,35,'CS',_tc().cyan,0.8);
+            drawBlock(cx+50,schH*0.3,60,35,'CG',_tc().purple,0.8);
+            // Fold connection
+            ctx.strokeStyle=_tc().amber;ctx.lineWidth=2;ctx.setLineDash([5,3]);
+            ctx.beginPath();ctx.moveTo(cx-50,schH*0.5-17);ctx.lineTo(cx-50,schH*0.3);ctx.lineTo(cx+20,schH*0.3);ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.strokeStyle=_tc().green;
+            ctx.beginPath();ctx.moveTo(cx-100,schH*0.5);ctx.lineTo(cx-80,schH*0.5);ctx.stroke();
+            drawArrowHead(ctx,cx-80,schH*0.5,0);
+            ctx.fillStyle=_tc().green;ctx.font='11px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText('Vin',cx-105,schH*0.5+4);
+            ctx.strokeStyle=_tc().amber;
+            ctx.beginPath();ctx.moveTo(cx+80,schH*0.3);ctx.lineTo(cx+110,schH*0.3);ctx.stroke();
+            drawArrowHead(ctx,cx+110,schH*0.3,0);
+            ctx.fillStyle=_tc().amber;ctx.textAlign='left';
+            ctx.fillText('Vout',cx+115,schH*0.3+4);
+            ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='center';
+            ctx.fillText('"Folded" signal path',cx,schH*0.7);
+            ctx.fillStyle=_tc().cyan;ctx.font='bold 13px JetBrains Mono';
+            ctx.fillText('Av ≈ 0.5(gmro)²',cx,schH*0.05+5);
+        }
+
+        // --- WAVEFORMS ---
+        ctx.strokeStyle=_tc().border;ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(20,waveTop);ctx.lineTo(w-20,waveTop);ctx.stroke();
+
+        const waveMid=(waveTop+waveBot)/2;
+        const waveAmp=(waveBot-waveTop)*0.35;
+        const freq=p.freq;
+
+        // Grid
+        ctx.strokeStyle='rgba(30,41,59,0.5)';ctx.lineWidth=0.5;
+        ctx.beginPath();ctx.moveTo(20,waveMid);ctx.lineTo(w-20,waveMid);ctx.stroke();
+
+        // Input waveform
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=2;ctx.beginPath();
+        for(let px=20;px<w-20;px++){
+            const xNorm=(px-20)/(w-40);
+            const y=waveMid-Math.sin(xNorm*Math.PI*4+t*freq)*waveAmp*0.3;
+            px===20?ctx.moveTo(px,y):ctx.lineTo(px,y);
+        }
+        ctx.stroke();
+        ctx.fillStyle=_tc().green;ctx.font='bold 11px Inter';ctx.textAlign='left';
+        ctx.fillText('Input: '+p.vin+' mV',25,waveTop+15);
+
+        // Output waveform (amplified + inverted for CS)
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=2;ctx.beginPath();
+        const outAmpNorm=Math.min(p.av*p.vin/1000, waveAmp*0.95)/waveAmp;
+        const clipped=p.av*p.vin/1000>waveAmp;
+        for(let px=20;px<w-20;px++){
+            const xNorm=(px-20)/(w-40);
+            let sig=-Math.sin(xNorm*Math.PI*4+t*freq)*outAmpNorm;
+            if(sig>1)sig=1;if(sig<-1)sig=-1;
+            const y=waveMid-sig*waveAmp;
+            px===20?ctx.moveTo(px,y):ctx.lineTo(px,y);
+        }
+        ctx.stroke();
+        ctx.fillStyle=_tc().amber;ctx.textAlign='right';
+        const outMv=Math.min(p.av*p.vin,99999);
+        ctx.fillText('Output: '+(outMv>1000?(outMv/1000).toFixed(1)+' V':outMv.toFixed(0)+' mV')+(clipped?' (clipped)':''),w-25,waveTop+15);
+
+        // Signal flow dots through schematic
+        ctx.fillStyle='rgba(16,185,129,0.6)';
+        for(let i=0;i<3;i++){
+            const phase=(t*2+i*0.33)%1;
+            const x=20+phase*(w-40);
+            ctx.beginPath();ctx.arc(x,waveMid+Math.sin(phase*Math.PI*2)*5,4,0,Math.PI*2);ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+    }
+
+    function drawBlock(x,y,bw,bh,label,color,alpha){
+        ctx.globalAlpha=0.15;ctx.fillStyle=color;
+        ctx.beginPath();ctx.roundRect(x-bw/2,y-bh/2,bw,bh,8);ctx.fill();
+        ctx.globalAlpha=1;
+        ctx.strokeStyle=color;ctx.lineWidth=2;
+        ctx.beginPath();ctx.roundRect(x-bw/2,y-bh/2,bw,bh,8);ctx.stroke();
+        ctx.fillStyle=color;ctx.font='bold 13px Inter';ctx.textAlign='center';
+        const lines=label.split('\n');
+        lines.forEach((l,i)=>{
+            ctx.fillText(l,x,y+5+i*16-(lines.length-1)*8);
+        });
+    }
+
+    function drawArrowHead(ctx,x,y,angle){
+        ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-8,-4);ctx.lineTo(-8,4);ctx.closePath();ctx.fill();
+        ctx.restore();
+    }
+
+    updateCas();draw();
+})();
+
+/* ============================================================
+   LESSON 4: BODE PLOT BUILDER
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('bode-canvas'),ctx=canvas.getContext('2d');
+    const slA0=document.getElementById('bode-a0'),slP1=document.getElementById('bode-p1');
+    const slP2=document.getElementById('bode-p2'),slZ1=document.getElementById('bode-z1');
+    let showMag=true,showPhase=true,showAsymp=false;
+
+    window.toggleBodeCurve=function(which){
+        if(which==='mag')showMag=!showMag;
+        if(which==='phase')showPhase=!showPhase;
+        if(which==='asymp')showAsymp=!showAsymp;
+        document.getElementById('bode-show-'+which).classList.toggle('active');
+    };
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    function freqLabel(logF){
+        const f=Math.pow(10,logF);
+        if(f>=1e9)return (f/1e9).toFixed(f>=1e10?0:1)+'G';
+        if(f>=1e6)return (f/1e6).toFixed(f>=1e7?0:1)+'M';
+        if(f>=1e3)return (f/1e3).toFixed(f>=1e4?0:1)+'k';
+        return f.toFixed(f>=10?0:1);
+    }
+
+    function getBode(){
+        const a0dB=+slA0.value;
+        const p1Log=+slP1.value, p2Log=+slP2.value, z1Log=+slZ1.value;
+        const fp1=Math.pow(10,p1Log), fp2=Math.pow(10,p2Log);
+        const fz1=z1Log>0.5?Math.pow(10,z1Log):0;
+        const a0=Math.pow(10,a0dB/20);
+        return {a0dB,a0,fp1,fp2,fz1,p1Log,p2Log,z1Log};
+    }
+
+    function computeResponse(f,p){
+        const w=2*Math.PI*f;
+        const wp1=2*Math.PI*p.fp1, wp2=2*Math.PI*p.fp2;
+        // Magnitude and phase from transfer function
+        let magSq=p.a0*p.a0;
+        let phase=0;
+        // Pole 1
+        magSq/=(1+(w/wp1)*(w/wp1));
+        phase-=Math.atan(w/wp1);
+        // Pole 2
+        magSq/=(1+(w/wp2)*(w/wp2));
+        phase-=Math.atan(w/wp2);
+        // Zero
+        if(p.fz1>0){
+            const wz1=2*Math.PI*p.fz1;
+            magSq*=(1+(w/wz1)*(w/wz1));
+            phase+=Math.atan(w/wz1);
+        }
+        return {mag:Math.sqrt(magSq),magdB:10*Math.log10(magSq),phase:phase*180/Math.PI};
+    }
+
+    function update(){
+        const p=getBode();
+        document.getElementById('bode-a0-val').textContent=p.a0dB+' dB';
+        document.getElementById('bode-p1-val').textContent=freqLabel(p.p1Log)+' Hz';
+        document.getElementById('bode-p2-val').textContent=freqLabel(p.p2Log)+' Hz';
+        document.getElementById('bode-z1-val').textContent=p.z1Log>0.5?freqLabel(p.z1Log)+' Hz':'OFF';
+
+        // Find unity gain frequency
+        let ugf=0,pm=0,gm_val=Infinity;
+        for(let logf=0;logf<10;logf+=0.01){
+            const f=Math.pow(10,logf);
+            const r=computeResponse(f,p);
+            if(r.magdB<=0&&ugf===0){
+                ugf=f;
+                pm=180+r.phase;
+            }
+        }
+        // Find gain margin (freq where phase = -180)
+        for(let logf=0;logf<10;logf+=0.01){
+            const f=Math.pow(10,logf);
+            const r=computeResponse(f,p);
+            if(r.phase<=-180){
+                gm_val=-r.magdB;
+                break;
+            }
+        }
+        document.getElementById('bode-ugf').textContent=ugf>0?freqLabel(Math.log10(ugf)):'-';
+        document.getElementById('bode-pm').textContent=ugf>0?pm.toFixed(1)+'°':'-';
+        document.getElementById('bode-gm').textContent=isFinite(gm_val)?gm_val.toFixed(1):'∞';
+
+        // Color code phase margin
+        const pmEl=document.getElementById('bode-pm');
+        if(pm>60)pmEl.style.color=_tc().green;
+        else if(pm>45)pmEl.style.color=_tc().amber;
+        else pmEl.style.color=_tc().red;
+    }
+
+    [slA0,slP1,slP2,slZ1].forEach(s=>s.addEventListener('input',update));
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+        const p=getBode();
+
+        const margin={l:55,r:20,t:25,b:30};
+        const plotW=w-margin.l-margin.r;
+        const magH=(h-margin.t-margin.b)*0.5-10;
+        const phaseTop=margin.t+magH+20;
+        const phaseH=magH;
+
+        // Frequency range: 10^0 to 10^9
+        const fMin=0,fMax=9;
+        // dB range
+        const dbMin=-40,dbMax=+120;
+        // Phase range
+        const phMin=-270,phMax=45;
+
+        function fToX(logf){return margin.l+(logf-fMin)/(fMax-fMin)*plotW}
+        function dbToY(db){return margin.t+(dbMax-db)/(dbMax-dbMin)*magH}
+        function phToY(ph){return phaseTop+(phMax-ph)/(phMax-phMin)*phaseH}
+
+        // --- MAGNITUDE PLOT ---
+        // Grid
+        ctx.strokeStyle='rgba(30,41,59,0.4)';ctx.lineWidth=0.5;
+        for(let logf=0;logf<=9;logf++){
+            const x=fToX(logf);
+            ctx.beginPath();ctx.moveTo(x,margin.t);ctx.lineTo(x,margin.t+magH);ctx.stroke();
+        }
+        for(let db=dbMin;db<=dbMax;db+=20){
+            const y=dbToY(db);
+            ctx.beginPath();ctx.moveTo(margin.l,y);ctx.lineTo(margin.l+plotW,y);ctx.stroke();
+            ctx.fillStyle=_tc().text3;ctx.font='9px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText(db+'dB',margin.l-5,y+3);
+        }
+        // 0dB line
+        ctx.strokeStyle='rgba(148,163,184,0.3)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(margin.l,dbToY(0));ctx.lineTo(margin.l+plotW,dbToY(0));ctx.stroke();
+
+        // Frequency labels
+        ctx.fillStyle=_tc().text3;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+        for(let logf=0;logf<=9;logf++){
+            ctx.fillText(freqLabel(logf),fToX(logf),margin.t+magH+12);
+        }
+
+        // Asymptotes
+        if(showAsymp){
+            ctx.strokeStyle='rgba(245,158,11,0.4)';ctx.lineWidth=1.5;ctx.setLineDash([8,4]);
+            ctx.beginPath();
+            for(let logf=fMin;logf<=fMax;logf+=0.02){
+                let db=p.a0dB;
+                if(logf>p.p1Log)db-=20*(logf-p.p1Log);
+                if(logf>p.p2Log)db-=20*(logf-p.p2Log);
+                if(p.fz1>0&&logf>p.z1Log)db+=20*(logf-p.z1Log);
+                const y=dbToY(db);
+                logf===fMin?ctx.moveTo(fToX(logf),y):ctx.lineTo(fToX(logf),y);
+            }
+            ctx.stroke();ctx.setLineDash([]);
+        }
+
+        // Magnitude curve
+        if(showMag){
+            ctx.strokeStyle=_tc().cyan;ctx.lineWidth=2.5;ctx.beginPath();
+            for(let logf=fMin;logf<=fMax;logf+=0.02){
+                const f=Math.pow(10,logf);
+                const r=computeResponse(f,p);
+                const y=Math.max(margin.t,Math.min(margin.t+magH,dbToY(r.magdB)));
+                logf===fMin?ctx.moveTo(fToX(logf),y):ctx.lineTo(fToX(logf),y);
+            }
+            ctx.stroke();
+        }
+
+        // Mark poles and zeros on magnitude plot
+        ctx.fillStyle=_tc().red;
+        [p.p1Log,p.p2Log].forEach(logf=>{
+            if(logf>=fMin&&logf<=fMax){
+                const f=Math.pow(10,logf);
+                const r=computeResponse(f,p);
+                const x=fToX(logf),y=dbToY(r.magdB);
+                ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();
+                ctx.fillStyle=_tc().red;ctx.font='bold 9px Inter';ctx.textAlign='center';
+                ctx.fillText('×',x,y+4);
+                ctx.fillStyle=_tc().red;
+            }
+        });
+        if(p.fz1>0){
+            const f=p.fz1,logf=Math.log10(f);
+            if(logf>=fMin&&logf<=fMax){
+                const r=computeResponse(f,p);
+                const x=fToX(logf),y=dbToY(r.magdB);
+                ctx.strokeStyle=_tc().green;ctx.lineWidth=2;
+                ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();
+            }
+        }
+
+        // UGF marker
+        if(true){
+            let ugfLogF=-1;
+            for(let logf=fMin;logf<=fMax;logf+=0.01){
+                const f=Math.pow(10,logf);
+                const r=computeResponse(f,p);
+                if(r.magdB<=0){ugfLogF=logf;break;}
+            }
+            if(ugfLogF>0){
+                const x=fToX(ugfLogF);
+                ctx.strokeStyle=_tc().amber;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+                ctx.beginPath();ctx.moveTo(x,margin.t);ctx.lineTo(x,phaseTop+phaseH);ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle=_tc().amber;ctx.font='bold 9px Inter';ctx.textAlign='center';
+                ctx.fillText('UGF',x,margin.t-5);
+            }
+        }
+
+        // Labels
+        ctx.fillStyle=_tc().cyan;ctx.font='bold 11px Inter';ctx.textAlign='left';
+        ctx.fillText('Magnitude (dB)',margin.l+5,margin.t+15);
+
+        // --- PHASE PLOT ---
+        ctx.strokeStyle='rgba(30,41,59,0.4)';ctx.lineWidth=0.5;
+        for(let logf=0;logf<=9;logf++){
+            const x=fToX(logf);
+            ctx.beginPath();ctx.moveTo(x,phaseTop);ctx.lineTo(x,phaseTop+phaseH);ctx.stroke();
+        }
+        for(let ph=phMin;ph<=phMax;ph+=45){
+            const y=phToY(ph);
+            ctx.beginPath();ctx.moveTo(margin.l,y);ctx.lineTo(margin.l+plotW,y);ctx.stroke();
+            ctx.fillStyle=_tc().text3;ctx.font='9px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText(ph+'°',margin.l-5,y+3);
+        }
+        // -180 line
+        ctx.strokeStyle='rgba(239,68,68,0.3)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(margin.l,phToY(-180));ctx.lineTo(margin.l+plotW,phToY(-180));ctx.stroke();
+
+        if(showPhase){
+            ctx.strokeStyle=_tc().purple;ctx.lineWidth=2.5;ctx.beginPath();
+            for(let logf=fMin;logf<=fMax;logf+=0.02){
+                const f=Math.pow(10,logf);
+                const r=computeResponse(f,p);
+                const y=Math.max(phaseTop,Math.min(phaseTop+phaseH,phToY(r.phase)));
+                logf===fMin?ctx.moveTo(fToX(logf),y):ctx.lineTo(fToX(logf),y);
+            }
+            ctx.stroke();
+        }
+
+        ctx.fillStyle=_tc().purple;ctx.font='bold 11px Inter';ctx.textAlign='left';
+        ctx.fillText('Phase (°)',margin.l+5,phaseTop+15);
+
+        // Pole/zero legend
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='right';
+        const lx=margin.l+plotW-5;
+        ctx.fillStyle=_tc().red;ctx.fillText('[x] Poles   [o] Zeros',lx,margin.t+15);
+
+        requestAnimationFrame(draw);
+    }
+
+    update();draw();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // 0 - Current Mirror
+        {
+            title: 'Current Mirrors - Fundamental Building Block',
+            content: `
+<h3>What Is a Current Mirror?</h3>
+<p>A <strong>current mirror</strong> copies (mirrors) a reference current from one branch of a circuit to another. It's the most fundamental analog IC building block - used in biasing, active loads, and signal processing. Nearly every analog circuit on a chip uses current mirrors.</p>
+
+<h3>Basic MOSFET Current Mirror</h3>
+<p>Two matched MOSFETs share the same V<sub>GS</sub>. The reference transistor (M1) is diode-connected (gate tied to drain), forcing it into saturation. M2 has the same V<sub>GS</sub>, so in saturation it carries the same drain current (ideally).</p>
+<div class="t-formula">I<sub>out</sub> = I<sub>ref</sub> × (W/L)<sub>2</sub> / (W/L)<sub>1</sub></div>
+<p>By adjusting the W/L ratio of M2 relative to M1, you can scale the output current up or down. A 2:1 ratio doubles the current; 1:2 halves it.</p>
+
+<h3>Non-Idealities</h3>
+<table class="t-table">
+<tr><th>Effect</th><th>Cause</th><th>Impact</th></tr>
+<tr><td>Channel-length modulation (λ)</td><td>V<sub>DS</sub> difference between M1 and M2</td><td>Output current varies with V<sub>DS</sub> - finite output resistance</td></tr>
+<tr><td>Threshold mismatch (ΔV<sub>th</sub>)</td><td>Process variation</td><td>Current error ≈ 2ΔV<sub>th</sub>/(V<sub>GS</sub>−V<sub>th</sub>) - use larger transistors</td></tr>
+<tr><td>W/L mismatch</td><td>Lithography variation</td><td>Direct current ratio error - layout matching techniques help</td></tr>
+</table>
+
+<h3>Output Resistance</h3>
+<p>The basic mirror has output resistance r<sub>o</sub> = 1/(λI<sub>D</sub>), typically 50-500 kΩ. Higher r<sub>o</sub> means the mirror maintains constant current despite output voltage changes. Cascode mirrors improve this dramatically.</p>
+
+<div class="t-note"><strong>Layout matters:</strong> For accurate matching, mirror transistors must be placed close together with common-centroid layout, same orientation, and surrounded by dummy devices to equalize edge effects.</div>
+
+<div class="t-example"><strong>Example:</strong> I<sub>ref</sub> = 100µA, (W/L)<sub>1</sub> = 10/1, (W/L)<sub>2</sub> = 20/1. Ideal I<sub>out</sub> = 200µA. With λ = 0.05V⁻¹ and ΔV<sub>DS</sub> = 0.5V, the actual current is ~205µA (2.5% error). A cascode mirror would reduce this error to <0.1%.</div>
+`
+        },
+        // 1 - Differential Pair
+        {
+            title: 'Differential Pairs - The Heart of Analog',
+            content: `
+<h3>Why Differential?</h3>
+<p>The <strong>differential pair</strong> is the most important circuit in analog IC design. It amplifies the <em>difference</em> between two inputs while rejecting signals that are <em>common</em> to both - like power supply noise, temperature drift, and substrate coupling. This is why virtually every op-amp, comparator, and data converter starts with a differential pair.</p>
+
+<h3>How It Works</h3>
+<p>Two matched transistors (M1, M2) share a common tail current source (I<sub>SS</sub>). When V<sub>in+</sub> = V<sub>in−</sub>, the tail current splits equally: I<sub>D1</sub> = I<sub>D2</sub> = I<sub>SS</sub>/2. When a differential signal V<sub>id</sub> = V<sub>in+</sub> − V<sub>in−</sub> is applied, more current steers to one side.</p>
+<div class="t-formula">ΔI = I<sub>SS</sub> × V<sub>id</sub> / √(V<sub>id</sub>² + (2V<sub>OV</sub>)²)</div>
+<p>where V<sub>OV</sub> = V<sub>GS</sub> − V<sub>th</sub> is the overdrive voltage.</p>
+
+<h3>Key Parameters</h3>
+<table class="t-table">
+<tr><th>Parameter</th><th>Formula</th><th>Typical</th></tr>
+<tr><td>Transconductance (g<sub>m</sub>)</td><td>I<sub>SS</sub> / V<sub>OV</sub></td><td>0.1-10 mA/V</td></tr>
+<tr><td>Differential gain (A<sub>d</sub>)</td><td>g<sub>m</sub> × R<sub>D</sub></td><td>10-1000</td></tr>
+<tr><td>CMRR</td><td>A<sub>d</sub> / A<sub>cm</sub></td><td>60-120 dB</td></tr>
+<tr><td>Input linear range</td><td>±√2 × V<sub>OV</sub></td><td>±100-500 mV</td></tr>
+</table>
+
+<h3>Common-Mode Rejection</h3>
+<p>When both inputs move together (common-mode), the tail current source keeps I<sub>SS</sub> constant, so the output doesn't change. Higher tail-source impedance = higher CMRR. A cascode tail source gives excellent CMRR.</p>
+
+<div class="t-warn"><strong>Tradeoff:</strong> Higher V<sub>OV</sub> increases linear range but reduces g<sub>m</sub> (and gain). Lower V<sub>OV</sub> gives higher gain but the pair saturates with smaller differential inputs. This is a fundamental analog design tradeoff.</div>
+
+<div class="t-example"><strong>Example:</strong> I<sub>SS</sub> = 200µA, V<sub>OV</sub> = 200mV, R<sub>D</sub> = 10kΩ. g<sub>m</sub> = 1 mA/V, A<sub>d</sub> = 10. Linear input range ≈ ±280mV. To double the gain, either double R<sub>D</sub> (reduces output swing) or halve V<sub>OV</sub> (reduces linear range to ±140mV).</div>
+`
+        },
+        // 2 - Cascode Amplifier
+        {
+            title: 'Cascode Amplifiers - Stacking for Gain',
+            content: `
+<h3>The Gain Problem</h3>
+<p>A single common-source stage has gain A<sub>v</sub> = −g<sub>m</sub> × r<sub>o</sub>. With deep-submicron MOSFETs (short channels), r<sub>o</sub> is small due to severe channel-length modulation, giving gains of only 10-30. Many applications need gains of 1000+ from a single stage.</p>
+
+<h3>Cascode Solution</h3>
+<p>A <strong>cascode</strong> stacks a common-gate transistor on top of a common-source transistor. The common-gate device shields the common-source drain from output voltage swings, dramatically increasing the effective output resistance:</p>
+<div class="t-formula">R<sub>out,cascode</sub> ≈ g<sub>m2</sub> × r<sub>o2</sub> × r<sub>o1</sub></div>
+<div class="t-formula">A<sub>v,cascode</sub> ≈ g<sub>m1</sub> × (g<sub>m2</sub> × r<sub>o2</sub> × r<sub>o1</sub> ∥ R<sub>load</sub>)</div>
+
+<h3>Types of Cascode</h3>
+<table class="t-table">
+<tr><th>Type</th><th>Gain Boost</th><th>Output Swing</th><th>Use Case</th></tr>
+<tr><td>Telescopic cascode</td><td>~(g<sub>m</sub>r<sub>o</sub>)²</td><td>Limited (stacks 4 V<sub>OV</sub>)</td><td>High-speed, moderate swing</td></tr>
+<tr><td>Folded cascode</td><td>~(g<sub>m</sub>r<sub>o</sub>)²</td><td>Better (saves one V<sub>OV</sub>)</td><td>Op-amp first stages</td></tr>
+<tr><td>Regulated (gain-boosted)</td><td>~(g<sub>m</sub>r<sub>o</sub>)³</td><td>Same as telescopic</td><td>Ultra-high gain (data converters)</td></tr>
+</table>
+
+<h3>Voltage Headroom</h3>
+<p>The main limitation of cascodes is <strong>voltage headroom</strong>. Each stacked transistor needs at least V<sub>OV</sub> (overdrive) to stay in saturation. A telescopic cascode with NMOS and PMOS stacks consumes 4×V<sub>OV</sub> from the supply. With V<sub>DD</sub> = 1.2V and V<sub>OV</sub> = 200mV, that leaves only 400mV of output swing - barely enough for many applications.</p>
+
+<div class="t-note"><strong>Folded cascode trick:</strong> By "folding" the cascode device to the opposite polarity (PMOS cascode on NMOS input), you save one V<sub>OV</sub> of headroom. This is why the folded cascode is the dominant op-amp topology in low-voltage designs.</div>
+
+<div class="t-example"><strong>Example:</strong> Single CS stage: g<sub>m</sub> = 1mA/V, r<sub>o</sub> = 100kΩ → A<sub>v</sub> = 100 (40 dB). Cascode: R<sub>out</sub> ≈ g<sub>m</sub>r<sub>o</sub>² = 10 GΩ → A<sub>v</sub> ≈ 10,000 (80 dB). That's a 100× improvement from adding one transistor.</div>
+`
+        },
+        // 3 - Bode Plot Builder
+        {
+            title: 'Bode Plots - Frequency Domain Analysis',
+            content: `
+<h3>Why Frequency Domain?</h3>
+<p>Real circuits don't have infinite bandwidth - capacitances and inductances cause the gain to change with frequency. <strong>Bode plots</strong> show how gain (magnitude) and phase shift vary across frequency on logarithmic scales. They're essential for understanding amplifier bandwidth, filter behavior, and feedback stability.</p>
+
+<h3>Bode Plot Basics</h3>
+<p>The x-axis is frequency on a log scale (decades). The y-axis shows magnitude in decibels (dB) and phase in degrees on separate plots.</p>
+<div class="t-formula">Magnitude (dB) = 20 × log₁₀|H(jω)|</div>
+<div class="t-formula">Phase = ∠H(jω) in degrees</div>
+
+<h3>Poles and Zeros</h3>
+<table class="t-table">
+<tr><th>Element</th><th>Magnitude Effect</th><th>Phase Effect</th></tr>
+<tr><td>Pole at f<sub>p</sub></td><td>−20 dB/decade roll-off above f<sub>p</sub></td><td>−90° shift (−45° at f<sub>p</sub>)</td></tr>
+<tr><td>Zero at f<sub>z</sub></td><td>+20 dB/decade rise above f<sub>z</sub></td><td>+90° shift (+45° at f<sub>z</sub>)</td></tr>
+<tr><td>DC gain (A₀)</td><td>Flat offset = 20log₁₀(A₀)</td><td>0° (positive) or 180° (inverting)</td></tr>
+</table>
+
+<h3>Stability & Phase Margin</h3>
+<p>When an amplifier is used with negative feedback, stability requires that the loop gain drops below 0 dB before the phase shift reaches −180°. The <strong>phase margin</strong> is how far from −180° the phase is when the gain crosses 0 dB.</p>
+<div class="t-formula">Phase Margin = 180° + ∠(Loop Gain at 0dB crossing)</div>
+<p>For a stable system, phase margin should be > 45° (60° is a common target). Phase margin < 0° means the system oscillates.</p>
+
+<h3>Dominant Pole Compensation</h3>
+<p>Most op-amps use <strong>Miller compensation</strong> - a small capacitor (C<sub>c</sub>) across the high-gain stage creates a dominant low-frequency pole, pushing the gain below 0 dB before higher-frequency poles can accumulate enough phase shift to cause instability.</p>
+
+<div class="t-warn"><strong>Gain-bandwidth product (GBW):</strong> For a single-pole system, GBW = A₀ × f<sub>p</sub> is constant. If you increase the DC gain, the bandwidth decreases proportionally. A 741 op-amp: A₀ = 200,000 (106 dB), f<sub>p</sub> = 5 Hz → GBW = 1 MHz.</div>
+
+<div class="t-example"><strong>Example:</strong> An amplifier with A₀ = 80 dB, poles at 1 kHz and 10 MHz. At unity gain (0 dB), frequency ≈ 10 MHz. Phase from pole 1: −90°, phase from pole 2: −45° → total phase ≈ −135°. Phase margin = 180° − 135° = 45°. Stable, but barely - add a zero or move the poles apart for more margin.</div>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (!theories[lessonIndex]) return;
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeTheory(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory(); });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "fill", "q": "Basic current mirror: Iref=100uA. Mirror transistor has 2x the W/L ratio. What is the output current?", "config": {"unit": "uA", "answer": 200, "tolerance": 5}, "explain_correct": "In a current mirror, Iout = Iref * (W/L)_out / (W/L)_ref. With 2x ratio: Iout = 100 * 2 = 200uA.", "explain_incorrect": "Current mirror scales with W/L ratio: Iout = Iref * (W/L ratio) = 100uA * 2 = 200uA."}, {"type": "mc", "q": "Differential pair, tail current 1mA. What is the approximate maximum differential input before one transistor cuts off? (Vt=26mV at room temperature)", "options": ["About 4-5 Vt (100-130 mV)", "Exactly 1Vt (26mV)", "About 1V", "About 10Vt (260mV)"], "answer": 0, "explain_correct": "The differential pair transfer characteristic has most of its transition within about +/- 4*Vt. Beyond approximately +/-100-130mV of differential input, one transistor carries essentially all the tail current and the other is nearly off.", "explain_incorrect": "The diff pair linear range is approximately +/- 4Vt = +/-104mV. Beyond this, one transistor dominates and the other cuts off."}, {"type": "mc", "q": "A cascode current mirror improves output impedance by approximately what factor?", "options": ["gm * ro (the intrinsic gain of the cascode transistor)", "2x", "(gm * ro)^2", "10x exactly"], "answer": 0, "explain_correct": "A cascode configuration boosts output impedance from ro to approximately gm*ro*ro = (gm*ro)*ro. The improvement factor over a simple mirror is gm*ro, which is the intrinsic gain of the cascode transistor (typically 20-100x).", "explain_incorrect": "Cascode output impedance approximately gm*ro^2. Improvement over simple mirror (ro): factor of gm*ro (intrinsic gain)."}, {"type": "mc", "q": "Read a Bode plot: gain at DC is 60dB, unity-gain frequency is 10MHz, phase at unity-gain is -135 degrees. What is the phase margin?", "options": ["45 degrees", "135 degrees", "90 degrees", "60 degrees"], "answer": 0, "explain_correct": "Phase margin = 180 + phase_at_unity_gain = 180 + (-135) = 45 degrees. This is marginal stability - typically 60+ degrees is preferred for good transient response.", "explain_incorrect": "Phase margin = 180 - |phase at unity gain| = 180 - 135 = 45 degrees."}, {"type": "match", "q": "Match each amplifier topology to its primary benefit.", "pairs": [["Telescopic cascode", "Highest speed (fewest current paths)"], ["Folded cascode", "Wider output voltage swing"], ["Two-stage (Miller)", "Highest DC gain"], ["Regulated cascode", "Best output impedance"]], "explain_correct": "Telescopic: simplest, fastest (one stack). Folded: PMOS fold gives wider swing. Two-stage: gain multiplication. Regulated cascode: feedback boosts Rout to approximately (gm*ro)^2 * ro.", "explain_incorrect": "Telescopic=speed, folded=swing, two-stage=gain, regulated cascode=Rout."}, {"type": "fill", "q": "Op-amp: 60dB open-loop gain, feedback beta=0.1. What is the closed-loop gain in V/V?", "config": {"unit": "V/V", "answer": 9.99, "tolerance": 0.1}, "explain_correct": "Aol = 10^(60/20) = 1000 V/V. Acl = Aol/(1+Aol*beta) = 1000/(1+100) = 1000/101 = 9.9 V/V.", "explain_incorrect": "60dB = 1000 V/V. Acl = 1000/(1+1000*0.1) = 1000/101 = 9.9 V/V."}, {"type": "slider", "q": "A bandgap reference outputs approximately 1.25V. Adjust the PTAT/CTAT resistor ratio to hit 1.25V at 300K.", "config": {"min": 1, "max": 20, "step": 0.5, "unit": "", "answer": 10, "tolerance": 2, "label": "R ratio"}, "explain_correct": "Bandgap voltage: Vbg = Vbe + (kT/q)*ln(N)*R_ratio. At the correct ratio (~10), the positive tempco of the PTAT term cancels the negative tempco of Vbe, giving the magic 1.25V.", "explain_incorrect": "The bandgap reference balances CTAT (Vbe) and PTAT (delta-Vbe * ratio) terms. The correct ratio makes Vbg approximately 1.25V and temperature-independent."}, {"type": "fill", "q": "NMOS cascode: both transistors have Vdsat=0.2V. What is the minimum output voltage to keep both in saturation?", "config": {"unit": "V", "answer": 0.4, "tolerance": 0.05}, "explain_correct": "The bottom transistor needs Vds >= Vdsat = 0.2V. The top transistor needs Vds >= Vdsat = 0.2V. Minimum Vout = 2 * Vdsat = 0.4V.", "explain_incorrect": "Each transistor needs at least Vdsat headroom. Two cascoded: Vout_min = 2 * Vdsat = 2 * 0.2 = 0.4V."}, {"type": "mc", "q": "Differential amplifier needs CMRR > 80dB. Which tail current source achieves this?", "options": ["Cascode current mirror (highest output impedance)", "Simple resistor", "Single MOSFET mirror", "Ideal current source"], "answer": 0, "explain_correct": "CMRR is proportional to tail source impedance. A cascode mirror has extremely high output impedance (gm*ro^2), giving the best CMRR. A simple resistor gives the worst CMRR, and a single mirror is intermediate.", "explain_incorrect": "CMRR depends on tail impedance. Cascode mirror provides the highest impedance (gm*ro^2 >> ro >> R), giving the best CMRR."}, {"type": "order", "q": "Sort noise sources from dominant to least significant in a differential pair at low frequencies.", "items": ["1/f (flicker) noise of input transistors", "Thermal noise of input transistors", "Thermal noise of load devices", "Shot noise"], "answer": [0, 1, 2, 3], "explain_correct": "At low frequencies, 1/f noise dominates (it increases as 1/f). Thermal noise of the input pair is next (referred to input). Load device noise is attenuated by the gain. Shot noise is typically smallest in MOSFETs.", "explain_incorrect": "Low frequency: 1/f dominates > input thermal > load thermal (attenuated by gain) > shot noise."}, {"type": "fill", "q": "Common-source amp: gm=2mS, ro=50k ohm. What is the intrinsic gain?", "config": {"unit": "", "answer": 100, "tolerance": 2}, "explain_correct": "Intrinsic gain = gm * ro = 2e-3 * 50e3 = 100 V/V. This is the maximum voltage gain achievable from a single transistor.", "explain_incorrect": "Av_intrinsic = gm * ro = 2mS * 50k = 100."}, {"type": "mc", "q": "A two-stage op-amp oscillates. You add a Miller compensation capacitor between the stages. What does it do?", "options": ["Creates a dominant low-frequency pole, pushing the second pole to higher frequency (pole splitting)", "Adds a zero to cancel a pole", "Increases the open-loop gain", "Reduces the output impedance"], "answer": 0, "explain_correct": "Miller compensation creates a dominant pole at the first stage output (by multiplying the small capacitor by the second stage gain, the Miller effect). It simultaneously pushes the second-stage pole to higher frequency. This 'pole splitting' ensures adequate phase margin.", "explain_incorrect": "Miller compensation splits the poles: dominant pole moves lower, non-dominant pole moves higher. This creates a single-pole roll-off near unity gain, ensuring stability."}, {"type": "slider", "q": "Wilson current mirror: 0.1% systematic mismatch. Iref=50uA. What is the output current error?", "config": {"min": 0, "max": 500, "step": 5, "unit": "nA", "answer": 50, "tolerance": 10, "label": "Error"}, "explain_correct": "0.1% of 50uA = 0.001 * 50uA = 0.05uA = 50nA error.", "explain_incorrect": "Error = mismatch * Iref = 0.001 * 50uA = 50nA."}, {"type": "mc", "q": "A folded-cascode has wider output swing than telescopic. Why?", "options": ["The folded PMOS branch removes one transistor stack from the output leg", "It uses lower threshold transistors", "The folding adds gain", "Power supply voltage is higher"], "answer": 0, "explain_correct": "In a telescopic cascode, the output node has 4 stacked transistors (2 NMOS + 2 PMOS), each needing Vdsat headroom. The folded cascode has only 2 stacked on each side of the fold, giving more room for output swing.", "explain_incorrect": "Telescopic: 4 stacked transistors limit swing. Folded: the current fold reduces the stack to 2 transistors at the output, giving approximately 2*Vdsat more swing range."}, {"type": "fill", "q": "Differential pair gain: gm=5mS per transistor, Rd=10k ohm load. What is the differential voltage gain?", "config": {"unit": "V/V", "answer": 50, "tolerance": 2}, "explain_correct": "Differential gain = gm * Rd = 5e-3 * 10e3 = 50 V/V. (For a differential pair, the gain is gm*Rd, where gm is the transconductance of each transistor.)", "explain_incorrect": "Av = gm * Rd = 5mS * 10k = 50 V/V."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

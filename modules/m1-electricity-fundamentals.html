@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 1: Electricity Fundamentals - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+
+        /* NAV */
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}
+        .nav-module{color:var(--green);font-weight:500}
+
+        /* LAYOUT */
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}
+        .lesson-panel.active{display:block}
+
+        /* INTERACTIVE CONTAINERS */
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+
+        .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+        @media(max-width:800px){.sim-row{grid-template-columns:1fr}}
+
+        /* SLIDERS */
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 10px rgba(59,130,246,0.4)}
+
+        /* CANVAS */
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+
+        /* FORMULA DISPLAY */
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1.5rem;text-align:center;margin:1.5rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.8rem;font-weight:700;letter-spacing:0.05em}
+        .formula .v-color{color:#ef4444}
+        .formula .i-color{color:#f59e0b}
+        .formula .r-color{color:#3b82f6}
+        .formula .p-color{color:#10b981}
+
+        /* INFO CARDS */
+        .info-card{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+
+        /* GAUGE */
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:120px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:700}
+        .gauge-unit{font-size:0.8rem;color:var(--text3);margin-top:0.25rem}
+        .gauge-name{font-size:0.85rem;color:var(--text2);margin-top:0.25rem}
+
+        /* EXPLANATORY TEXT */
+        .explain{color:var(--text2);font-size:0.95rem;margin:1rem 0;line-height:1.7}
+        .explain strong{color:var(--text)}
+
+        /* MODULE NAVIGATION */
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+
+        /* THEORY BUTTON */
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:var(--blue);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(59,130,246,0.22);border-color:rgba(59,130,246,0.45);box-shadow:0 0 15px rgba(59,130,246,0.15)}
+
+        /* THEORY MODAL OVERLAY */
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:800px;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.75rem;border-bottom:1px solid var(--border);background:var(--bg3);flex-shrink:0}
+        .theory-modal-header h2{font-size:1.15rem;font-weight:700;color:var(--text)}
+        .theory-close{width:34px;height:34px;border-radius:8px;background:var(--bg4);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-family:'Inter',sans-serif}
+        .theory-close:hover{background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.4);color:var(--red)}
+        .theory-body{overflow-y:auto;padding:2rem;flex:1}
+        .theory-body h3{font-size:1.1rem;font-weight:700;color:var(--blue);margin:1.8rem 0 0.8rem;padding-bottom:0.4rem;border-bottom:1px solid var(--border)}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body h4{font-size:0.95rem;font-weight:600;color:var(--cyan);margin:1.2rem 0 0.5rem}
+        .theory-body p{color:var(--text2);font-size:0.92rem;line-height:1.8;margin-bottom:0.8rem}
+        .theory-body .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;text-align:center;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:1.05rem;font-weight:600;color:var(--text);letter-spacing:0.02em}
+        .theory-body .t-formula .hl-v{color:#ef4444}
+        .theory-body .t-formula .hl-i{color:#f59e0b}
+        .theory-body .t-formula .hl-r{color:#3b82f6}
+        .theory-body .t-formula .hl-p{color:#10b981}
+        .theory-body .t-formula .hl-c{color:#06b6d4}
+        .theory-body .t-note{background:rgba(59,130,246,0.08);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:0.8rem 1.2rem;margin:1rem 0;font-size:0.88rem;color:var(--text2)}
+        .theory-body .t-note strong{color:var(--text)}
+        .theory-body .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 10px 10px 0;padding:0.8rem 1.2rem;margin:1rem 0;font-size:0.88rem;color:var(--text2)}
+        .theory-body .t-example strong{color:var(--green)}
+        .theory-body .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:0.8rem 1.2rem;margin:1rem 0;font-size:0.88rem;color:var(--text2)}
+        .theory-body .t-warn strong{color:var(--amber)}
+        .theory-body .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.88rem}
+        .theory-body .t-table th{background:var(--bg3);color:var(--text);font-weight:600;padding:8px 12px;text-align:left;border:1px solid var(--border)}
+        .theory-body .t-table td{padding:8px 12px;border:1px solid var(--border);color:var(--text2)}
+        .theory-body .t-table tr:hover td{background:rgba(59,130,246,0.05)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="../index.html" class="nav-logo">CircuitViz</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-module">Module 01: Electricity Fundamentals</span>
+</nav>
+
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> Electricity Fundamentals</h1>
+    <p>Understand voltage, current, resistance, and power through interactive simulations. Drag sliders, watch animations, and build intuition before equations.</p>
+</div>
+
+<div class="lesson-tabs">
+    <div class="lesson-tab active" data-lesson="ohm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M8 2v3M8 11v3M2 8h3M11 8h3"/><circle cx="8" cy="8" r="4"/></svg> Ohm's Law Explorer</div>
+    <div class="lesson-tab" data-lesson="water"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 6c0 0 1.5-3 4-3s4 3 4 3v5a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M4 9h8"/></svg> Water Analogy</div>
+    <div class="lesson-tab" data-lesson="power"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg> Power Lab</div>
+    <div class="lesson-tab" data-lesson="materials"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M2 8h12"/><circle cx="5" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="11" cy="5" r="1" fill="currentColor" stroke="none"/></svg> Material Explorer</div>
+    <div class="lesson-tab" data-lesson="quiz"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+
+<div class="lesson-content">
+
+<!-- ============ OHM'S LAW ============ -->
+<div class="lesson-panel active" id="lesson-ohm">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Ohm's Law: V = I × R</h2>
+            <div style="display:flex;align-items:center;gap:1rem"><span class="sim-hint">Drag any slider - the others update automatically</span><button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button></div>
+        </div>
+
+        <div class="formula-box">
+            <div class="formula">
+                <span class="v-color" id="ohm-formula-v">12.0V</span> =
+                <span class="i-color" id="ohm-formula-i">0.24A</span> ×
+                <span class="r-color" id="ohm-formula-r">50Ω</span>
+            </div>
+        </div>
+
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><span class="v-color"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg></span> Voltage (V)</span><span class="val" id="ohm-v-val">12.0 V</span></div>
+                    <input type="range" id="ohm-v" min="0" max="24" step="0.1" value="12">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><span class="r-color"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg></span> Resistance (Ω)</span><span class="val" id="ohm-r-val">50 Ω</span></div>
+                    <input type="range" id="ohm-r" min="1" max="200" step="1" value="50">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value v-color" id="ohm-g-v">12.0</div>
+                        <div class="gauge-unit">Volts</div>
+                        <div class="gauge-name">Voltage</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value i-color" id="ohm-g-i">0.240</div>
+                        <div class="gauge-unit">Amps</div>
+                        <div class="gauge-name">Current</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value r-color" id="ohm-g-r">50</div>
+                        <div class="gauge-unit">Ohms</div>
+                        <div class="gauge-name">Resistance</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value p-color" id="ohm-g-p">2.88</div>
+                        <div class="gauge-unit">Watts</div>
+                        <div class="gauge-name">Power</div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <strong>What's happening:</strong> <span id="ohm-explain">Current flows through the resistor. Higher voltage pushes more current. Higher resistance restricts flow.</span>
+                </div>
+            </div>
+            <div>
+                <canvas id="ohm-canvas" width="500" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ WATER ANALOGY ============ -->
+<div class="lesson-panel" id="lesson-water">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Water Pipe Analogy</h2>
+            <div style="display:flex;align-items:center;gap:1rem"><span class="sim-hint">Voltage = water pressure, Current = flow rate, Resistance = pipe narrowness</span><button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button></div>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 6c0 0 1.5-3 4-3s4 3 4 3v5a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M4 9h8"/></svg> Water Height (= Voltage)</span><span class="val" id="water-h-val">60%</span></div>
+                    <input type="range" id="water-h" min="5" max="100" step="1" value="60">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 8h3l1-4h4l1 4h3"/><circle cx="8" cy="6" r="1.5"/></svg> Pipe Width (= 1/Resistance)</span><span class="val" id="water-w-val">50%</span></div>
+                    <input type="range" id="water-w" min="5" max="100" step="1" value="50">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value v-color" id="water-g-v">7.2</div>
+                        <div class="gauge-unit">Volts</div>
+                        <div class="gauge-name">≈ Water Pressure</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value i-color" id="water-g-i">0.14</div>
+                        <div class="gauge-unit">Amps</div>
+                        <div class="gauge-name">≈ Flow Rate</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value r-color" id="water-g-r">50</div>
+                        <div class="gauge-unit">Ohms</div>
+                        <div class="gauge-name">≈ Pipe Narrowness</div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <strong>The Analogy:</strong> Imagine water in a tank. The higher the water (voltage), the more pressure pushes water through the pipe. A narrower pipe (resistance) restricts flow. The flow rate (current) depends on both.
+                </div>
+            </div>
+            <div>
+                <canvas id="water-canvas" width="500" height="420"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ POWER LAB ============ -->
+<div class="lesson-panel" id="lesson-power">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Power Lab: P = V × I</h2>
+            <div style="display:flex;align-items:center;gap:1rem"><span class="sim-hint">Watch the bulb brightness and heat change as you adjust voltage and resistance</span><button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button></div>
+        </div>
+        <div class="formula-box">
+            <div class="formula">
+                <span class="p-color" id="pwr-formula-p">2.88W</span> =
+                <span class="v-color" id="pwr-formula-v">12.0V</span> ×
+                <span class="i-color" id="pwr-formula-i">0.24A</span>
+            </div>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><span class="v-color"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg></span> Voltage (V)</span><span class="val" id="pwr-v-val">12.0 V</span></div>
+                    <input type="range" id="pwr-v" min="0" max="24" step="0.1" value="12">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><span class="r-color"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg></span> Resistance (Ω)</span><span class="val" id="pwr-r-val">50 Ω</span></div>
+                    <input type="range" id="pwr-r" min="5" max="200" step="1" value="50">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value p-color" id="pwr-g-p">2.88</div>
+                        <div class="gauge-unit">Watts</div>
+                        <div class="gauge-name">Power</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value i-color" id="pwr-g-i">0.240</div>
+                        <div class="gauge-unit">Amps</div>
+                        <div class="gauge-name">Current</div>
+                    </div>
+                </div>
+
+                <div class="info-card" id="pwr-info">
+                    <strong>Power</strong> is the rate at which electrical energy is converted to light and heat. More power = brighter bulb and more heat dissipated.
+                </div>
+            </div>
+            <div>
+                <canvas id="power-canvas" width="500" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ MATERIAL EXPLORER ============ -->
+<div class="lesson-panel" id="lesson-materials">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Material Conductivity Explorer</h2>
+            <div style="display:flex;align-items:center;gap:1rem"><span class="sim-hint">Click different materials to see how easily electrons flow through them</span><button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button></div>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div id="material-buttons" style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.5rem"></div>
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="mat-g-cond">5.96×10⁷</div>
+                        <div class="gauge-unit">S/m</div>
+                        <div class="gauge-name">Conductivity</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="mat-g-type">Conductor</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Classification</div>
+                    </div>
+                </div>
+                <div class="info-card" id="mat-info">
+                    <strong>Copper</strong> is an excellent conductor - its outer electrons move freely between atoms, creating easy current flow.
+                </div>
+            </div>
+            <div>
+                <canvas id="material-canvas" width="500" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div><!-- /lesson-content -->
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m2-dc-circuits.html">Next: Module 2 - DC Circuits →</a>
+</div>
+
+<!-- Theory Modal (must be before script so JS can find it) -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+// ===================== TAB SWITCHING =====================
+document.querySelectorAll('.lesson-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.lesson-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('lesson-' + tab.dataset.lesson).classList.add('active');
+    });
+});
+
+// ===================== OHM'S LAW SIMULATOR =====================
+(function() {
+    const canvas = document.getElementById('ohm-canvas');
+    const ctx = canvas.getContext('2d');
+    const vSlider = document.getElementById('ohm-v');
+    const rSlider = document.getElementById('ohm-r');
+    let particles = [];
+    let time = 0;
+
+    function initParticles() {
+        particles = [];
+        for (let i = 0; i < 30; i++) {
+            particles.push({ t: Math.random(), speed: 0 });
+        }
+    }
+    initParticles();
+
+    function getCircuitPath() {
+        // Rectangular circuit path: battery left, resistor right
+        const cx = 250, cy = 200;
+        const w = 160, h = 120;
+        return [
+            { x: cx - w, y: cy - h }, // top-left (battery +)
+            { x: cx + w, y: cy - h }, // top-right
+            { x: cx + w, y: cy + h }, // bottom-right
+            { x: cx - w, y: cy + h }, // bottom-left (battery -)
+        ];
+    }
+
+    function pointOnPath(t) {
+        const path = getCircuitPath();
+        const totalLen = 4; // 4 segments
+        const seg = Math.floor(t * 4) % 4;
+        const segT = (t * 4) % 1;
+        const a = path[seg];
+        const b = path[(seg + 1) % 4];
+        return { x: a.x + (b.x - a.x) * segT, y: a.y + (b.y - a.y) * segT };
+    }
+
+    function update() {
+        const V = parseFloat(vSlider.value);
+        const R = parseFloat(rSlider.value);
+        const I = V / R;
+        const P = V * I;
+
+        document.getElementById('ohm-v-val').textContent = V.toFixed(1) + ' V';
+        document.getElementById('ohm-r-val').textContent = R + ' Ω';
+        document.getElementById('ohm-g-v').textContent = V.toFixed(1);
+        document.getElementById('ohm-g-i').textContent = I.toFixed(3);
+        document.getElementById('ohm-g-r').textContent = R;
+        document.getElementById('ohm-g-p').textContent = P.toFixed(2);
+        document.getElementById('ohm-formula-v').textContent = V.toFixed(1) + 'V';
+        document.getElementById('ohm-formula-i').textContent = I.toFixed(2) + 'A';
+        document.getElementById('ohm-formula-r').textContent = R + 'Ω';
+
+        // Explanation
+        if (V < 1) {
+            document.getElementById('ohm-explain').textContent = 'Almost no voltage - electrons barely move. The circuit is essentially off.';
+        } else if (R > 150) {
+            document.getElementById('ohm-explain').textContent = 'Very high resistance restricts current flow significantly, even with voltage applied.';
+        } else if (I > 0.5) {
+            document.getElementById('ohm-explain').textContent = 'High current! Low resistance allows electrons to flow easily. Watch the fast-moving dots.';
+        } else {
+            document.getElementById('ohm-explain').textContent = 'Current flows through the resistor. Higher voltage pushes more current. Higher resistance restricts flow.';
+        }
+
+        const speed = I * 0.015;
+        particles.forEach(p => { p.speed = speed; });
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const V = parseFloat(vSlider.value);
+        const R = parseFloat(rSlider.value);
+        const I = V / R;
+        const path = getCircuitPath();
+
+        // Draw wires
+        const vNorm = V / 24;
+        ctx.strokeStyle = `rgb(${Math.floor(80 + 175 * vNorm)}, ${Math.floor(80 + 50 * (1-vNorm))}, ${Math.floor(80)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(path[0].x, path[0].y);
+        for (let i = 1; i <= 4; i++) {
+            ctx.lineTo(path[i % 4].x, path[i % 4].y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        // Battery (left side)
+        const bx = path[0].x, by = (path[0].y + path[3].y) / 2;
+        ctx.strokeStyle = _tc().red;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(bx - 15, by - 20); ctx.lineTo(bx - 15, by + 20); ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx - 25, by - 12); ctx.lineTo(bx - 25, by + 12); ctx.stroke();
+        ctx.fillStyle = _tc().red;
+        ctx.font = '600 14px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(V.toFixed(1) + 'V', bx - 50, by + 5);
+        ctx.fillStyle = '#ef444488';
+        ctx.font = '11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Battery', bx - 50, by + 22);
+
+        // Resistor (right side)
+        const rx = path[1].x, ry = (path[1].y + path[2].y) / 2;
+        const rh = 30, rw = 20;
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#d8dce6':'#1a2233');
+        ctx.strokeStyle = _tc().blue;
+        ctx.lineWidth = 2;
+        // Zigzag
+        ctx.beginPath();
+        ctx.moveTo(rx, ry - 40);
+        for (let i = 0; i < 6; i++) {
+            ctx.lineTo(rx + (i % 2 === 0 ? 15 : -15), ry - 40 + (i + 1) * (80 / 7));
+        }
+        ctx.lineTo(rx, ry + 40);
+        ctx.stroke();
+        ctx.fillStyle = _tc().blue;
+        ctx.font = '600 14px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(R + 'Ω', rx + 40, ry + 5);
+        ctx.fillStyle = '#3b82f688';
+        ctx.font = '11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Resistor', rx + 40, ry + 22);
+
+        // Ammeter indicator (bottom)
+        const ax = 250, ay = path[2].y;
+        ctx.strokeStyle = _tc().amber;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ax, ay + 5, 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = _tc().amber;
+        ctx.font = '700 12px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('A', ax, ay + 10);
+        ctx.font = '600 13px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(I.toFixed(3) + 'A', ax, ay + 35);
+
+        // Animated electrons (moving dots)
+        particles.forEach(p => {
+            p.t += p.speed;
+            if (p.t > 1) p.t -= 1;
+            const pos = pointOnPath(p.t);
+            const alpha = V < 0.5 ? 0.2 : 0.9;
+            ctx.fillStyle = `rgba(6,182,212,${alpha})`;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            // Glow
+            ctx.fillStyle = `rgba(6,182,212,${alpha * 0.3})`;
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 8, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // Current direction arrow (top wire)
+        const arrowX = 250, arrowY = path[0].y;
+        ctx.fillStyle = _tc().amber;
+        ctx.beginPath();
+        ctx.moveTo(arrowX + 10, arrowY - 8);
+        ctx.lineTo(arrowX + 20, arrowY);
+        ctx.lineTo(arrowX + 10, arrowY + 8);
+        ctx.fill();
+        ctx.font = '11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Current flow →', arrowX, arrowY - 15);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    vSlider.addEventListener('input', update);
+    rSlider.addEventListener('input', update);
+    update();
+    draw();
+})();
+
+// ===================== WATER ANALOGY =====================
+(function() {
+    const canvas = document.getElementById('water-canvas');
+    const ctx = canvas.getContext('2d');
+    const hSlider = document.getElementById('water-h');
+    const wSlider = document.getElementById('water-w');
+    let waterParticles = [];
+    let time = 0;
+
+    for (let i = 0; i < 60; i++) {
+        waterParticles.push({ x: 0, y: 0, t: Math.random(), active: false });
+    }
+
+    function update() {
+        const h = parseInt(hSlider.value);
+        const w = parseInt(wSlider.value);
+        const V = (h / 100) * 12;
+        const R = (1 - w / 100) * 95 + 5;
+        const I = V / R;
+
+        document.getElementById('water-h-val').textContent = h + '%';
+        document.getElementById('water-w-val').textContent = w + '%';
+        document.getElementById('water-g-v').textContent = V.toFixed(1);
+        document.getElementById('water-g-i').textContent = I.toFixed(2);
+        document.getElementById('water-g-r').textContent = R.toFixed(0);
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const h = parseInt(hSlider.value);
+        const w = parseInt(wSlider.value);
+        const waterLevel = h / 100;
+        const pipeWidth = 8 + (w / 100) * 30;
+        const flow = (h / 100) * (w / 100);
+
+        // Tank
+        const tx = 60, ty = 40, tw = 120, th = 300;
+        ctx.strokeStyle = _tc().text3;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(tx, ty, tw, th);
+
+        // Water in tank
+        const waterH = th * waterLevel;
+        const gradient = ctx.createLinearGradient(tx, ty + th - waterH, tx, ty + th);
+        gradient.addColorStop(0, 'rgba(59,130,246,0.6)');
+        gradient.addColorStop(1, 'rgba(59,130,246,0.9)');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(tx + 2, ty + th - waterH, tw - 4, waterH - 2);
+
+        // Water surface animation
+        ctx.strokeStyle = 'rgba(147,197,253,0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const surfaceY = ty + th - waterH;
+        for (let x = tx + 2; x < tx + tw - 2; x += 2) {
+            const wave = Math.sin((x + time * 2) * 0.08) * 3 * waterLevel;
+            ctx.lineTo(x, surfaceY + wave);
+        }
+        ctx.stroke();
+
+        // Labels
+        ctx.fillStyle = _tc().red;
+        ctx.font = '600 13px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('Height = Voltage', tx + tw/2, ty - 10);
+
+        // Height arrow
+        ctx.strokeStyle = _tc().red;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4,4]);
+        ctx.beginPath();
+        ctx.moveTo(tx + tw + 15, ty + th);
+        ctx.lineTo(tx + tw + 15, surfaceY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = _tc().red;
+        ctx.beginPath();
+        ctx.moveTo(tx + tw + 10, surfaceY);
+        ctx.lineTo(tx + tw + 15, surfaceY - 8);
+        ctx.lineTo(tx + tw + 20, surfaceY);
+        ctx.fill();
+
+        // Pipe from tank
+        const pipeY = ty + th - 30;
+        const pipeStartX = tx + tw;
+        const pipeEndX = 420;
+
+        // Pipe walls
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?(document.documentElement.getAttribute('data-theme')==='light'?(document.documentElement.getAttribute('data-theme')==='light'?'#4a5568':'#6b7280'):'#9ca3af'):'#374151');
+        ctx.fillRect(pipeStartX, pipeY - pipeWidth/2 - 4, pipeEndX - pipeStartX, 4);
+        ctx.fillRect(pipeStartX, pipeY + pipeWidth/2, pipeEndX - pipeStartX, 4);
+
+        // Pipe interior
+        ctx.fillStyle = 'rgba(59,130,246,0.15)';
+        ctx.fillRect(pipeStartX, pipeY - pipeWidth/2, pipeEndX - pipeStartX, pipeWidth);
+
+        // Pipe label
+        ctx.fillStyle = _tc().blue;
+        ctx.font = '600 12px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('Pipe width = 1/R', (pipeStartX + pipeEndX) / 2, pipeY - pipeWidth/2 - 15);
+
+        // Water particles flowing through pipe
+        const speed = flow * 4;
+        const numActive = Math.floor(flow * 40);
+        waterParticles.forEach((p, i) => {
+            if (i < numActive) {
+                p.active = true;
+                p.t += speed * 0.01;
+                if (p.t > 1) {
+                    p.t = 0;
+                    p.y = pipeY + (Math.random() - 0.5) * (pipeWidth - 8);
+                }
+                p.x = pipeStartX + (pipeEndX - pipeStartX) * p.t;
+                if (p.y === 0) p.y = pipeY + (Math.random() - 0.5) * (pipeWidth - 8);
+
+                ctx.fillStyle = `rgba(96,165,250,${0.5 + flow * 0.5})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                p.active = false;
+            }
+        });
+
+        // Output splash
+        if (flow > 0.1) {
+            for (let i = 0; i < Math.floor(flow * 8); i++) {
+                const sx = pipeEndX + Math.random() * 20;
+                const sy = pipeY + (Math.random() - 0.5) * pipeWidth * 1.5;
+                ctx.fillStyle = 'rgba(96,165,250,0.4)';
+                ctx.beginPath();
+                ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Flow rate label
+        ctx.fillStyle = _tc().amber;
+        ctx.font = '600 13px JetBrains Mono';
+        ctx.textAlign = 'left';
+        ctx.fillText('Flow = Current', pipeEndX - 80, pipeY + pipeWidth/2 + 30);
+        ctx.textAlign = 'left';
+        ctx.fillText(( (h/100) * (w/100) * 2.4).toFixed(2) + ' A', pipeEndX - 50, pipeY + pipeWidth/2 + 50);
+
+        // Circuit equivalent (bottom)
+        ctx.fillStyle = _tc().text3;
+        ctx.font = '12px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Circuit Equivalent: V=' + ((h/100)*12).toFixed(1) + 'V  R=' + ((1 - w/100)*95+5).toFixed(0) + 'Ω  I=' + ((h/100)*12 / ((1-w/100)*95+5)).toFixed(3) + 'A', W/2, H - 20);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    hSlider.addEventListener('input', update);
+    wSlider.addEventListener('input', update);
+    update();
+    draw();
+})();
+
+// ===================== POWER LAB =====================
+(function() {
+    const canvas = document.getElementById('power-canvas');
+    const ctx = canvas.getContext('2d');
+    const vSlider = document.getElementById('pwr-v');
+    const rSlider = document.getElementById('pwr-r');
+    let time = 0;
+
+    function update() {
+        const V = parseFloat(vSlider.value);
+        const R = parseFloat(rSlider.value);
+        const I = V / R;
+        const P = V * I;
+
+        document.getElementById('pwr-v-val').textContent = V.toFixed(1) + ' V';
+        document.getElementById('pwr-r-val').textContent = R + ' Ω';
+        document.getElementById('pwr-g-p').textContent = P.toFixed(2);
+        document.getElementById('pwr-g-i').textContent = I.toFixed(3);
+        document.getElementById('pwr-formula-p').textContent = P.toFixed(2) + 'W';
+        document.getElementById('pwr-formula-v').textContent = V.toFixed(1) + 'V';
+        document.getElementById('pwr-formula-i').textContent = I.toFixed(2) + 'A';
+
+        const info = document.getElementById('pwr-info');
+        if (P > 8) {
+            info.innerHTML = '<strong style="color:#ef4444">Warning!</strong> Very high power dissipation. In a real circuit, this component could overheat and burn out!';
+        } else if (P > 4) {
+            info.innerHTML = '<strong>High power.</strong> The bulb is very bright and generating significant heat.';
+        } else if (P < 0.5) {
+            info.innerHTML = '<strong>Low power.</strong> The bulb is barely glowing - not enough energy to produce much light.';
+        } else {
+            info.innerHTML = '<strong>Power</strong> is the rate at which electrical energy is converted to light and heat. More power = brighter bulb.';
+        }
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const V = parseFloat(vSlider.value);
+        const R = parseFloat(rSlider.value);
+        const I = V / R;
+        const P = V * I;
+        const brightness = Math.min(P / 10, 1);
+
+        // Light bulb
+        const bx = W/2, by = 160, br = 60;
+
+        // Glow effect
+        if (brightness > 0.05) {
+            const grad = ctx.createRadialGradient(bx, by, br * 0.3, bx, by, br * 2.5);
+            grad.addColorStop(0, `rgba(255,220,80,${brightness * 0.6})`);
+            grad.addColorStop(0.5, `rgba(255,180,40,${brightness * 0.2})`);
+            grad.addColorStop(1, 'rgba(255,180,40,0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(bx, by, br * 2.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Bulb glass
+        ctx.strokeStyle = `rgba(200,200,220,0.5)`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Filament
+        const filColor = brightness > 0.05 ?
+            `rgb(${Math.floor(255 * brightness)},${Math.floor(200 * brightness)},${Math.floor(50 * brightness)})` : '#444';
+        ctx.strokeStyle = filColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(bx - 15, by + 20);
+        for (let i = 0; i < 8; i++) {
+            ctx.lineTo(bx - 15 + (i + 1) * 3.75, by + (i % 2 === 0 ? 5 : -5));
+        }
+        ctx.lineTo(bx + 15, by + 20);
+        ctx.stroke();
+
+        // Bulb base
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#4a5568':'#6b7280');
+        ctx.fillRect(bx - 20, by + br - 5, 40, 25);
+
+        // Wires
+        ctx.strokeStyle = _tc().text3;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(bx - 10, by + br + 20);
+        ctx.lineTo(bx - 10, by + br + 60);
+        ctx.moveTo(bx + 10, by + br + 20);
+        ctx.lineTo(bx + 10, by + br + 60);
+        ctx.stroke();
+
+        // Temperature bar
+        const tempBarY = 300, tempBarW = 200, tempBarH = 20;
+        const tempX = bx - tempBarW/2;
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#d8dce6':'#1a2233');
+        ctx.fillRect(tempX, tempBarY, tempBarW, tempBarH);
+
+        const tempGrad = ctx.createLinearGradient(tempX, 0, tempX + tempBarW, 0);
+        tempGrad.addColorStop(0, _tc().blue);
+        tempGrad.addColorStop(0.5, _tc().amber);
+        tempGrad.addColorStop(1, _tc().red);
+        ctx.fillStyle = tempGrad;
+        ctx.fillRect(tempX, tempBarY, tempBarW * brightness, tempBarH);
+
+        ctx.strokeStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+        ctx.lineWidth = 1;
+        ctx.strokeRect(tempX, tempBarY, tempBarW, tempBarH);
+
+        ctx.fillStyle = _tc().text2;
+        ctx.font = '12px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Heat Dissipation', bx, tempBarY + 38);
+
+        // Power bar
+        const pwrBarY = 360;
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#d8dce6':'#1a2233');
+        ctx.fillRect(tempX, pwrBarY, tempBarW, tempBarH);
+        ctx.fillStyle = _tc().green;
+        ctx.fillRect(tempX, pwrBarY, tempBarW * Math.min(P / 12, 1), tempBarH);
+        ctx.strokeStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+        ctx.strokeRect(tempX, pwrBarY, tempBarW, tempBarH);
+        ctx.fillStyle = _tc().text2;
+        ctx.font = '12px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Power: ' + P.toFixed(2) + 'W', bx, pwrBarY + 38);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    vSlider.addEventListener('input', update);
+    rSlider.addEventListener('input', update);
+    update();
+    draw();
+})();
+
+// ===================== MATERIAL EXPLORER =====================
+(function() {
+    const canvas = document.getElementById('material-canvas');
+    const ctx = canvas.getContext('2d');
+    const btnContainer = document.getElementById('material-buttons');
+    let time = 0;
+
+    const materials = [
+        { name: 'Copper', cond: 5.96e7, type: 'Conductor', color: '#d97706', speed: 1.0, desc: 'Copper is an excellent conductor - its outer electrons move freely between atoms, creating easy current flow.' },
+        { name: 'Aluminum', cond: 3.5e7, type: 'Conductor', color: (document.documentElement.getAttribute('data-theme')==='light'?(document.documentElement.getAttribute('data-theme')==='light'?'#4a5568':'#6b7280'):'#9ca3af'), speed: 0.7, desc: 'Aluminum conducts well, though not as easily as copper. Widely used in power lines due to its light weight.' },
+        { name: 'Gold', cond: 4.1e7, type: 'Conductor', color: '#fbbf24', speed: 0.85, desc: 'Gold is an excellent conductor and resists corrosion, making it ideal for reliable electrical contacts and connectors.' },
+        { name: 'Silicon (doped)', cond: 1e3, type: 'Semiconductor', color: '#6366f1', speed: 0.15, desc: 'Doped silicon has moderate conductivity - the basis of all modern transistors and integrated circuits.' },
+        { name: 'Silicon (pure)', cond: 1.56e-3, type: 'Semiconductor', color: '#818cf8', speed: 0.03, desc: 'Pure silicon is a poor conductor at room temperature. Its conductivity increases with temperature as electrons gain energy to jump the band gap.' },
+        { name: 'Glass', cond: 1e-12, type: 'Insulator', color: (document.documentElement.getAttribute('data-theme')==='light'?'#0891b2':'#67e8f9'), speed: 0.001, desc: 'Glass is an excellent insulator - electrons are tightly bound and cannot flow. Used for insulating high-voltage equipment.' },
+        { name: 'Rubber', cond: 1e-14, type: 'Insulator', color: (document.documentElement.getAttribute('data-theme')==='light'?(document.documentElement.getAttribute('data-theme')==='light'?(document.documentElement.getAttribute('data-theme')==='light'?'#4a5568':'#6b7280'):'#9ca3af'):'#374151'), speed: 0.0005, desc: 'Rubber\'s electrons are locked in place - virtually zero current can flow. That\'s why it\'s used to coat wires for safety.' },
+        { name: 'Germanium', cond: 2.17, type: 'Semiconductor', color: '#a78bfa', speed: 0.08, desc: 'Germanium was used in the first transistors. Its smaller band gap means it conducts more easily than silicon at room temperature.' },
+    ];
+
+    let currentMat = materials[0];
+
+    // Build buttons
+    materials.forEach((mat, i) => {
+        const btn = document.createElement('button');
+        btn.textContent = mat.name;
+        btn.style.cssText = `padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s`;
+        btn.addEventListener('click', () => {
+            currentMat = mat;
+            document.getElementById('mat-g-cond').textContent = mat.cond >= 1e6 ? (mat.cond / 1e7).toFixed(2) + '×10\u2077' : mat.cond >= 1 ? mat.cond.toFixed(1) : mat.cond.toExponential(1);
+            document.getElementById('mat-g-type').textContent = mat.type;
+            document.getElementById('mat-g-type').style.color = mat.type === 'Conductor' ? _tc().green : mat.type === 'Semiconductor' ? _tc().purple : _tc().red;
+            document.getElementById('mat-info').innerHTML = '<strong>' + mat.name + '</strong> - ' + mat.desc;
+            document.querySelectorAll('#material-buttons button').forEach(b => b.style.borderColor = _tc().border);
+            btn.style.borderColor = 'rgba(59,130,246,0.5)';
+        });
+        if (i === 0) btn.style.borderColor = 'rgba(59,130,246,0.5)';
+        btnContainer.appendChild(btn);
+    });
+
+    let electrons = [];
+    for (let i = 0; i < 40; i++) {
+        electrons.push({ x: Math.random() * 400 + 50, y: Math.random() * 200 + 100, vx: 0, vy: 0 });
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Material block
+        const mx = 50, my = 80, mw = 400, mh = 220;
+        ctx.fillStyle = currentMat.color + '22';
+        ctx.strokeStyle = currentMat.color + '66';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(mx, my, mw, mh, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = currentMat.color;
+        ctx.font = '600 16px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(currentMat.name, mx + mw/2, my - 10);
+
+        // Draw crystal lattice dots
+        for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 9; c++) {
+                const lx = mx + 30 + c * 42;
+                const ly = my + 30 + r * 42;
+                ctx.fillStyle = currentMat.color + '40';
+                ctx.beginPath();
+                ctx.arc(lx, ly, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = currentMat.color + '30';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(lx, ly, 8, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        // Moving electrons
+        const speed = currentMat.speed;
+        const numElectrons = Math.max(2, Math.floor(speed * 35));
+        electrons.forEach((e, i) => {
+            if (i >= numElectrons) return;
+            e.x += speed * (2 + Math.sin(time * 0.05 + i) * 0.5);
+            e.y += Math.sin(time * 0.03 + i * 0.7) * speed * 0.5;
+            if (e.x > mx + mw - 10) e.x = mx + 10;
+            if (e.y < my + 10) e.y = my + 10;
+            if (e.y > my + mh - 10) e.y = my + mh - 10;
+
+            ctx.fillStyle = `rgba(6,182,212,${0.3 + speed * 0.7})`;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Electron trail
+            if (speed > 0.1) {
+                ctx.fillStyle = `rgba(6,182,212,${speed * 0.2})`;
+                ctx.beginPath();
+                ctx.arc(e.x - speed * 5, e.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        });
+
+        // Electrodes
+        ctx.fillStyle = _tc().text3;
+        ctx.fillRect(mx - 5, my, 8, mh);
+        ctx.fillRect(mx + mw - 3, my, 8, mh);
+        ctx.fillStyle = _tc().red;
+        ctx.font = '700 14px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('+', mx + mw + 1, my - 5);
+        ctx.fillStyle = _tc().blue;
+        ctx.textAlign = 'center';
+        ctx.fillText('−', mx - 1, my - 5);
+
+        // Speed indicator
+        ctx.fillStyle = _tc().text2;
+        ctx.font = '12px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Electron Flow Speed', mx + mw/2, my + mh + 30);
+
+        // Speed bar
+        const barW = 200, barH = 10, barX = mx + mw/2 - barW/2, barY = my + mh + 40;
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#d8dce6':'#1a2233');
+        ctx.fillRect(barX, barY, barW, barH);
+        const barFill = Math.min(speed, 1);
+        const barGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+        barGrad.addColorStop(0, _tc().blue);
+        barGrad.addColorStop(1, _tc().cyan);
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(barX, barY, barW * barFill, barH);
+
+        // Classification badge
+        ctx.fillStyle = currentMat.type === 'Conductor' ? _tc().green : currentMat.type === 'Semiconductor' ? _tc().purple : _tc().red;
+        ctx.font = '600 13px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(currentMat.type, mx + mw/2, my + mh + 70);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+})();
+
+// ===================== THEORY MODAL SYSTEM =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const title = document.getElementById('theory-title');
+    const body = document.getElementById('theory-body');
+
+    const theories = [
+        // ===== LESSON 0: OHM'S LAW =====
+        {
+            title: "Ohm's Law - Complete Theory",
+            content: `
+<h3>1. Electric Charge and Current</h3>
+<p>All matter is made of atoms, and atoms contain charged particles: positively charged protons in the nucleus and negatively charged electrons orbiting around it. Electric charge is measured in <strong>coulombs (C)</strong>. A single electron carries a charge of approximately 1.602 × 10⁻¹⁹ C.</p>
+<p>When electrons move through a conductor in a coordinated direction, we call this flow <strong>electric current</strong>. Current is defined as the rate of charge flow past a point in a circuit:</p>
+<div class="t-formula"><span class="hl-i">I</span> = Q / t</div>
+<p>Where <strong>I</strong> is current in amperes (A), <strong>Q</strong> is charge in coulombs (C), and <strong>t</strong> is time in seconds (s). One ampere means one coulomb of charge passes a point every second - that's roughly 6.24 × 10¹⁸ electrons per second.</p>
+<div class="t-note"><strong>Convention:</strong> Conventional current flows from positive (+) to negative (−), which is opposite to the actual electron flow direction. This convention was established before the discovery of electron flow and persists in all circuit analysis today.</div>
+
+<h3>2. Voltage - The Driving Force</h3>
+<p>Voltage (also called electromotive force or potential difference) is the <strong>energy per unit charge</strong> that pushes electrons through a circuit. It is measured in <strong>volts (V)</strong>.</p>
+<div class="t-formula"><span class="hl-v">V</span> = W / Q</div>
+<p>Where <strong>V</strong> is voltage in volts (V), <strong>W</strong> is energy (work) in joules (J), and <strong>Q</strong> is charge in coulombs (C). One volt means one joule of energy is used to move one coulomb of charge.</p>
+<p>A battery creates a voltage by maintaining a chemical potential difference between its terminals. The positive terminal has a deficit of electrons while the negative terminal has an excess, creating an electric field that drives current through any connected circuit.</p>
+<div class="t-note"><strong>Key insight:</strong> Voltage is always measured <em>between two points</em> - it is a relative quantity, not an absolute one. When we say "a 12V battery," we mean there is a 12V potential difference between its two terminals.</div>
+
+<h3>3. Resistance - The Opposition</h3>
+<p>Resistance is a material's opposition to the flow of electric current. It is measured in <strong>ohms (Ω)</strong>. When electrons travel through a material, they collide with atoms in the crystal lattice. These collisions convert electrical energy into heat, slowing down the current flow.</p>
+<p>The resistance of a conductor depends on four physical factors:</p>
+<div class="t-formula"><span class="hl-r">R</span> = ρ × (L / A)</div>
+<p>Where <strong>ρ</strong> (rho) is the material's resistivity in Ω·m, <strong>L</strong> is the length of the conductor in meters, and <strong>A</strong> is the cross-sectional area in m². Longer conductors have more resistance (more collisions), while thicker conductors have less resistance (more parallel paths for electrons).</p>
+<div class="t-example"><strong>Example:</strong> A copper wire (ρ = 1.68 × 10⁻⁸ Ω·m) that is 1 meter long with a cross-section of 1 mm² has a resistance of: R = 1.68 × 10⁻⁸ × (1 / 1 × 10⁻⁶) = 0.0168 Ω - very small, which is why copper is an excellent conductor.</div>
+
+<h3>4. Ohm's Law - The Fundamental Relationship</h3>
+<p>Georg Simon Ohm discovered in 1827 that for many materials, the current through a conductor is <strong>directly proportional</strong> to the voltage across it and <strong>inversely proportional</strong> to its resistance. This is Ohm's Law:</p>
+<div class="t-formula"><span class="hl-v">V</span> = <span class="hl-i">I</span> × <span class="hl-r">R</span></div>
+<p>This can be rearranged into three equivalent forms depending on what you need to find:</p>
+<div class="t-formula"><span class="hl-i">I</span> = <span class="hl-v">V</span> / <span class="hl-r">R</span> &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; <span class="hl-r">R</span> = <span class="hl-v">V</span> / <span class="hl-i">I</span></div>
+<p>Ohm's Law tells us three critical relationships: (1) if voltage increases while resistance stays constant, current increases proportionally; (2) if resistance increases while voltage stays constant, current decreases; (3) for a fixed current, higher resistance requires higher voltage.</p>
+
+<div class="t-example"><strong>Example:</strong> A 9V battery connected to a 180Ω resistor: I = 9V / 180Ω = 0.05A = 50mA. If you replace the resistor with a 90Ω one (half the resistance), current doubles to 100mA.</div>
+
+<h3>5. Ohmic vs Non-Ohmic Materials</h3>
+<p>Materials that obey Ohm's Law (constant resistance regardless of applied voltage) are called <strong>ohmic materials</strong> - most metals at constant temperature behave this way. Their V-I graph is a straight line through the origin.</p>
+<p>However, many real-world components are <strong>non-ohmic</strong>: their resistance changes with voltage, current, or temperature. Examples include diodes (resistance drops dramatically above a threshold voltage), filament light bulbs (resistance increases as the filament heats up), and thermistors (resistance changes with temperature).</p>
+<div class="t-warn"><strong>Important:</strong> Ohm's Law V = IR is always valid as a <em>definition</em> of resistance (R = V/I at any operating point), but the linear relationship (constant R) only applies to ohmic materials. In electronics, many components are deliberately non-ohmic - that's what makes them useful.</div>
+
+<h3>6. Practical Considerations</h3>
+<p><strong>Short circuits</strong> occur when resistance approaches zero: I = V/R → ∞. In reality, current is limited by wire resistance and the battery's internal resistance, but it can still reach destructive levels, generating extreme heat and potentially causing fires.</p>
+<p><strong>Open circuits</strong> occur when resistance is infinite (a break in the wire): I = V/∞ = 0. No current flows even with voltage present - this is the principle behind switches.</p>
+<p><strong>Temperature effects:</strong> For most metals, resistance increases with temperature because atomic vibrations intensify, causing more collisions with electrons. The relationship is approximately: R(T) = R₀ × [1 + α(T − T₀)], where α is the temperature coefficient of resistance.</p>
+<table class="t-table">
+<tr><th>Material</th><th>Resistivity (Ω·m)</th><th>Temp. Coefficient α (/°C)</th></tr>
+<tr><td>Silver</td><td>1.59 × 10⁻⁸</td><td>+0.0038</td></tr>
+<tr><td>Copper</td><td>1.68 × 10⁻⁸</td><td>+0.00393</td></tr>
+<tr><td>Aluminum</td><td>2.65 × 10⁻⁸</td><td>+0.00429</td></tr>
+<tr><td>Tungsten</td><td>5.60 × 10⁻⁸</td><td>+0.0045</td></tr>
+<tr><td>Nichrome</td><td>1.10 × 10⁻⁶</td><td>+0.0004</td></tr>
+</table>
+`
+        },
+
+        // ===== LESSON 1: WATER ANALOGY =====
+        {
+            title: "The Hydraulic Analogy - Complete Theory",
+            content: `
+<h3>1. Why Analogies Matter in Electronics</h3>
+<p>Electricity is invisible - we cannot see electrons moving through wires the way we can see water flowing through pipes. The <strong>hydraulic analogy</strong> (also called the water analogy) maps electrical concepts onto a familiar physical system, building intuition that transfers directly to circuit analysis.</p>
+<p>This analogy was first widely used by Oliver Lodge in the 1880s and remains one of the most effective teaching tools in electronics education. While no analogy is perfect, the hydraulic model accurately captures the key relationships in DC circuits.</p>
+
+<h3>2. The Core Mappings</h3>
+<table class="t-table">
+<tr><th>Electrical Concept</th><th>Hydraulic Equivalent</th><th>Units</th></tr>
+<tr><td>Voltage (V)</td><td>Water pressure / height</td><td>Volts = Pascals</td></tr>
+<tr><td>Current (I)</td><td>Flow rate of water</td><td>Amps = Liters/second</td></tr>
+<tr><td>Resistance (R)</td><td>Pipe narrowness / obstruction</td><td>Ohms = Flow restriction</td></tr>
+<tr><td>Battery</td><td>Water pump / elevated tank</td><td>-</td></tr>
+<tr><td>Wire</td><td>Wide pipe (low resistance)</td><td>-</td></tr>
+<tr><td>Resistor</td><td>Narrow section of pipe</td><td>-</td></tr>
+<tr><td>Capacitor</td><td>Rubber membrane in a pipe</td><td>-</td></tr>
+<tr><td>Ground</td><td>Drain / sea level</td><td>-</td></tr>
+</table>
+
+<h3>3. Voltage as Water Pressure</h3>
+<p>In a water system, <strong>pressure</strong> is what pushes water through pipes. It can come from gravity (an elevated tank) or from a pump. Similarly, voltage is the "electrical pressure" that pushes electrons through a conductor.</p>
+<p>A taller water tank creates more pressure at the bottom - exactly as a higher voltage battery creates more force to push current. The key insight is that <strong>pressure difference</strong> between two points drives the flow, just as <strong>voltage difference</strong> (potential difference) drives current.</p>
+<div class="t-note"><strong>Key insight:</strong> If you connect two tanks at the same height, no water flows between them - there's no pressure difference. Similarly, if two points in a circuit are at the same voltage, no current flows between them.</div>
+
+<h3>4. Current as Flow Rate</h3>
+<p>The <strong>volume of water flowing per second</strong> through a pipe directly maps to current - the amount of charge flowing per second. More pressure (voltage) pushes more water (current). A wider pipe (lower resistance) allows more flow for the same pressure.</p>
+<p>Conservation of flow is critical: water entering a junction must equal water leaving it. This maps directly to <strong>Kirchhoff's Current Law (KCL)</strong> - the sum of currents entering any node equals the sum leaving it. Water cannot accumulate at a pipe junction, and charge cannot accumulate at a circuit node.</p>
+
+<h3>5. Resistance as Pipe Restriction</h3>
+<p>A <strong>narrow section of pipe</strong> restricts water flow, requiring more pressure to maintain the same flow rate. This is resistance. The narrower the pipe (higher R), the less flow (current) you get for a given pressure (voltage).</p>
+<p>When water passes through a narrow restriction, it loses pressure - the water downstream is at a lower pressure than upstream. This pressure drop across the restriction is exactly analogous to the <strong>voltage drop</strong> across a resistor: V = I × R.</p>
+<div class="t-example"><strong>Example:</strong> Imagine a garden hose connected to a faucet. Partially closing the faucet (increasing resistance) reduces the water flow (current) even though the city water pressure (voltage source) hasn't changed. Squeezing the hose partway acts like adding a resistor in the circuit.</div>
+
+<h3>6. Series and Parallel in the Water Model</h3>
+<p><strong>Series connection:</strong> Two narrow pipe sections in a row - water must pass through both. The total resistance is the sum: R_total = R₁ + R₂. The same flow passes through both restrictions, but the total pressure drop increases.</p>
+<p><strong>Parallel connection:</strong> Two pipes side by side - water can take either path. The combined pipe can carry more water (lower total resistance). More parallel paths = less total resistance, just as: 1/R_total = 1/R₁ + 1/R₂.</p>
+
+<h3>7. Limitations of the Analogy</h3>
+<p>No analogy is perfect. The hydraulic model breaks down in several areas:</p>
+<p><strong>Speed of signal propagation:</strong> Electrical signals propagate at near the speed of light (the electromagnetic wave, not the electrons themselves). Water pressure changes propagate at the speed of sound in water (~1,480 m/s), which is much slower but still captures the idea that the "push" travels faster than the individual particles.</p>
+<p><strong>Electron drift velocity:</strong> Individual electrons in a wire actually move very slowly - typically millimeters per second. It's the electromagnetic field that propagates instantly. In the water analogy, the water molecules also don't travel at the speed of the pressure wave.</p>
+<p><strong>AC and high-frequency effects:</strong> The water analogy works best for DC circuits. For AC circuits, inductors (water's inertia), capacitors (elastic membranes), and frequency-dependent effects become harder to visualize with water alone.</p>
+<div class="t-warn"><strong>Remember:</strong> The analogy is a mental model to build intuition - it is not the actual physics. Once you understand the relationships, work directly with electrical quantities (V, I, R) rather than translating through the analogy each time.</div>
+`
+        },
+
+        // ===== LESSON 2: POWER LAB =====
+        {
+            title: "Electrical Power & Energy - Complete Theory",
+            content: `
+<h3>1. What is Electrical Power?</h3>
+<p>Power is the <strong>rate at which energy is transferred or converted</strong>. In an electrical circuit, power measures how quickly electrical energy is being converted into other forms - heat, light, motion, sound, or chemical energy. It is measured in <strong>watts (W)</strong>.</p>
+<div class="t-formula"><span class="hl-p">P</span> = W / t = Energy / Time</div>
+<p>One watt equals one joule of energy converted per second. A 60W light bulb converts 60 joules of electrical energy into light and heat every second.</p>
+
+<h3>2. The Power Equation</h3>
+<p>The fundamental relationship between power, voltage, and current is:</p>
+<div class="t-formula"><span class="hl-p">P</span> = <span class="hl-v">V</span> × <span class="hl-i">I</span></div>
+<p>This makes intuitive sense: voltage is the energy per unit charge (J/C), and current is the charge flow per second (C/s). Their product gives energy per second (J/s = W).</p>
+<p>By substituting Ohm's Law (V = IR), we get three equivalent power formulas:</p>
+<div class="t-formula"><span class="hl-p">P</span> = <span class="hl-v">V</span> × <span class="hl-i">I</span> = <span class="hl-i">I</span>² × <span class="hl-r">R</span> = <span class="hl-v">V</span>² / <span class="hl-r">R</span></div>
+<p>Each form is useful in different situations: use P = VI when you know voltage and current, P = I²R when you know current and resistance (emphasizes that power scales with the <em>square</em> of current), and P = V²/R when you know voltage and resistance.</p>
+
+<div class="t-example"><strong>Example:</strong> A 12V car battery powering headlights that draw 5A: P = 12V × 5A = 60W. If the headlights have a resistance of 2.4Ω, you can verify: P = 12² / 2.4 = 144 / 2.4 = 60W. Both formulas give the same answer.</div>
+
+<h3>3. Power Dissipation in Resistors</h3>
+<p>When current flows through a resistor, electrical energy is converted to <strong>heat</strong>. This is called <strong>Joule heating</strong> or <strong>resistive heating</strong> (discovered by James Prescott Joule in 1841). The heat generated equals P = I²R.</p>
+<p>This is why the I²R form is so important: <strong>doubling the current quadruples the heat</strong>. This nonlinear relationship is why overcurrent is so dangerous - a small increase in current can cause a dramatic increase in heat, potentially melting wires or starting fires.</p>
+<div class="t-warn"><strong>Resistor power ratings:</strong> Every resistor has a maximum power rating (e.g., 1/4W, 1/2W, 1W). Exceeding this rating causes the resistor to overheat and potentially fail. Always check: P = I²R or P = V²/R must be less than the rated power with a safety margin.</div>
+
+<h3>4. Energy vs Power</h3>
+<p>Power is the <em>rate</em> of energy use; energy is the <em>total amount</em> used over time:</p>
+<div class="t-formula">Energy (J) = <span class="hl-p">P</span> × t = <span class="hl-v">V</span> × <span class="hl-i">I</span> × t</div>
+<p>The practical unit for electrical energy is the <strong>kilowatt-hour (kWh)</strong>: 1 kWh = 1,000W × 3,600s = 3,600,000 J = 3.6 MJ. This is what appears on your electricity bill.</p>
+<div class="t-example"><strong>Example:</strong> A 100W bulb running for 10 hours uses: 100W × 10h = 1,000 Wh = 1 kWh. At $0.12/kWh, that costs 12 cents.</div>
+
+<h3>5. Efficiency and Power Loss</h3>
+<p>No energy conversion is 100% efficient. Every real wire has some resistance, causing <strong>I²R losses</strong>. Efficiency is:</p>
+<div class="t-formula">η = P_output / P_input × 100%</div>
+<p>For power transmission, this is why high-voltage lines are used: transmitting 1MW at 1,000V requires 1,000A (huge I²R losses), but at 100,000V it only requires 10A (losses are 10,000× smaller because I is 100× smaller and loss scales with I²).</p>
+
+<h3>6. Maximum Power Transfer Theorem</h3>
+<p>An important result in circuit theory: maximum power is delivered to a load when the load resistance equals the source's internal resistance (R_load = R_source). At this point, exactly 50% of the total power is dissipated in the source's internal resistance.</p>
+<p>While this achieves maximum power <em>transfer</em>, the efficiency is only 50%. For power systems (utility grids), this is unacceptable - they operate with R_load >> R_source for high efficiency. Maximum power transfer is more relevant in communications and signal processing where maximizing delivered signal power matters more than efficiency.</p>
+
+<h3>7. Common Power Levels in Electronics</h3>
+<table class="t-table">
+<tr><th>Device / Context</th><th>Typical Power</th></tr>
+<tr><td>LED indicator</td><td>20 mW</td></tr>
+<tr><td>Arduino microcontroller</td><td>50-200 mW</td></tr>
+<tr><td>USB port (5V, 0.5A)</td><td>2.5 W</td></tr>
+<tr><td>Smartphone charger</td><td>5-25 W</td></tr>
+<tr><td>Laptop charger</td><td>45-100 W</td></tr>
+<tr><td>Incandescent bulb</td><td>60-100 W</td></tr>
+<tr><td>Desktop PC</td><td>200-500 W</td></tr>
+<tr><td>Electric kettle</td><td>1,500-2,000 W</td></tr>
+<tr><td>Electric vehicle charger (Level 2)</td><td>7,000-19,000 W</td></tr>
+</table>
+`
+        },
+
+        // ===== LESSON 3: MATERIAL EXPLORER =====
+        {
+            title: "Conductors, Semiconductors & Insulators - Complete Theory",
+            content: `
+<h3>1. The Band Theory of Solids</h3>
+<p>To understand why some materials conduct electricity and others don't, we need <strong>band theory</strong>. In an isolated atom, electrons occupy discrete energy levels. But when billions of atoms come together in a solid, these discrete levels merge into continuous <strong>energy bands</strong>.</p>
+<p>Two bands are critical: the <strong>valence band</strong> (highest band occupied by electrons at absolute zero) and the <strong>conduction band</strong> (the next band above it, where electrons can move freely). The gap between them is the <strong>band gap (Eg)</strong>.</p>
+<table class="t-table">
+<tr><th>Material Type</th><th>Band Gap</th><th>Behavior</th></tr>
+<tr><td>Conductor (metals)</td><td>0 eV (bands overlap)</td><td>Electrons flow freely</td></tr>
+<tr><td>Semiconductor</td><td>0.1 - 4 eV</td><td>Conducts under certain conditions</td></tr>
+<tr><td>Insulator</td><td>> 4 eV</td><td>Essentially no conduction</td></tr>
+</table>
+
+<h3>2. Conductors - Metals</h3>
+<p>In metals like copper, silver, and aluminum, the valence and conduction bands <strong>overlap</strong>. This means electrons in the outermost shell are not bound to any particular atom - they form a "sea of free electrons" (also called an electron gas) that permeates the entire crystal lattice.</p>
+<p>When a voltage is applied, this electron sea drifts in one direction, constituting electric current. The ease of this drift is quantified by <strong>conductivity (σ)</strong>, measured in siemens per meter (S/m):</p>
+<div class="t-formula">σ = 1 / ρ = n × e × μ</div>
+<p>Where <strong>n</strong> is the free electron density, <strong>e</strong> is the electron charge, and <strong>μ</strong> (mu) is electron mobility (how easily electrons move through the lattice). Copper has very high n (~8.5 × 10²⁸ electrons/m³) and good mobility, making it an excellent conductor.</p>
+<div class="t-note"><strong>Why silver beats copper:</strong> Silver has the highest electrical conductivity of any element (σ = 6.30 × 10⁷ S/m vs copper's 5.96 × 10⁷ S/m). However, copper is used more widely because silver is ~100× more expensive. Aluminum (σ = 3.77 × 10⁷ S/m) is used in overhead power lines due to its low weight.</div>
+
+<h3>3. Insulators - Dielectrics</h3>
+<p>In insulators (glass, rubber, plastic, ceramic), the band gap is very large (>4 eV). At room temperature, virtually no electrons have enough thermal energy to jump from the valence band to the conduction band. With no free charge carriers, no current flows.</p>
+<p>Insulators have conductivities of 10⁻¹⁰ to 10⁻²⁰ S/m - some 25+ orders of magnitude lower than metals. They are used to isolate conductors from each other (wire insulation, PCB substrates) and as dielectrics in capacitors.</p>
+<div class="t-warn"><strong>Breakdown voltage:</strong> Every insulator has a limit. If the applied electric field is strong enough, it can rip electrons from atoms and create a conductive path - this is called <strong>dielectric breakdown</strong>. Air breaks down at ~3 MV/m, causing sparks or lightning. This is why high-voltage systems need thick insulation.</div>
+
+<h3>4. Semiconductors - The Middle Ground</h3>
+<p>Semiconductors (silicon, germanium, gallium arsenide) have moderate band gaps: Si = 1.12 eV, Ge = 0.67 eV, GaAs = 1.42 eV. At absolute zero they are insulators, but at room temperature, thermal energy excites some electrons across the gap into the conduction band.</p>
+<p>What makes semiconductors revolutionary is <strong>doping</strong> - intentionally adding impurity atoms to control conductivity:</p>
+<p><strong>N-type doping:</strong> Adding atoms with 5 valence electrons (phosphorus, arsenic) to silicon (4 valence electrons) donates extra electrons to the conduction band. These "donor" atoms dramatically increase conductivity without requiring thermal excitation.</p>
+<p><strong>P-type doping:</strong> Adding atoms with 3 valence electrons (boron, gallium) creates "holes" - missing electrons that behave as positive charge carriers. Holes can move through the lattice as neighboring electrons fill them, creating apparent positive current flow.</p>
+<div class="t-example"><strong>Example:</strong> Pure silicon has about 1.5 × 10¹⁰ free carriers/cm³ at room temperature. Doping with just 1 phosphorus atom per million silicon atoms increases this to ~5 × 10¹⁶ carriers/cm³ - a factor of over 3 million. This precise control of conductivity is the foundation of all modern electronics.</div>
+
+<h3>5. The P-N Junction - Where It All Begins</h3>
+<p>When P-type and N-type semiconductors are joined, a <strong>P-N junction</strong> forms. At the boundary, electrons from the N-side diffuse into the P-side and recombine with holes, creating a <strong>depletion region</strong> - a zone stripped of free carriers with an internal electric field.</p>
+<p>This junction is the basis of diodes, solar cells, LEDs, and - combined in more complex arrangements - transistors, which are the building blocks of every digital circuit and processor on Earth.</p>
+
+<h3>6. Temperature Effects on Conductivity</h3>
+<p><strong>Metals:</strong> Conductivity <em>decreases</em> with temperature. Higher temperature means more atomic vibration, causing more collisions with free electrons (higher resistivity). This is why metals have a <strong>positive temperature coefficient</strong>.</p>
+<p><strong>Semiconductors:</strong> Conductivity <em>increases</em> with temperature. Higher temperature excites more electrons across the band gap, creating more free carriers. This effect dominates over the increased scattering, giving semiconductors a <strong>negative temperature coefficient</strong>.</p>
+<p><strong>Superconductors:</strong> Certain materials cooled below a critical temperature exhibit <em>zero resistance</em>. Electrons form "Cooper pairs" that travel through the lattice without scattering. Current flows indefinitely without any applied voltage. The highest known superconducting temperature at ambient pressure is around 203K (−70°C) in hydrogen sulfide.</p>
+
+<h3>7. Resistivity Spectrum</h3>
+<table class="t-table">
+<tr><th>Material</th><th>Resistivity (Ω·m)</th><th>Type</th></tr>
+<tr><td>Silver</td><td>1.59 × 10⁻⁸</td><td>Conductor</td></tr>
+<tr><td>Copper</td><td>1.68 × 10⁻⁸</td><td>Conductor</td></tr>
+<tr><td>Aluminum</td><td>2.65 × 10⁻⁸</td><td>Conductor</td></tr>
+<tr><td>Carbon (graphite)</td><td>3-60 × 10⁻⁵</td><td>Semi-metal</td></tr>
+<tr><td>Germanium</td><td>0.46</td><td>Semiconductor</td></tr>
+<tr><td>Silicon (pure)</td><td>640</td><td>Semiconductor</td></tr>
+<tr><td>Glass</td><td>10⁹ - 10¹²</td><td>Insulator</td></tr>
+<tr><td>Rubber</td><td>10¹³</td><td>Insulator</td></tr>
+<tr><td>Teflon</td><td>10²³ - 10²⁵</td><td>Insulator</td></tr>
+</table>
+<p>This table spans over 30 orders of magnitude - one of the widest ranges of any physical property. This enormous range is what makes it possible to build complex circuits: conductors carry signals where we want them, and insulators keep them isolated where we don't.</p>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        title.textContent = theories[lessonIndex].title;
+        body.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) closeTheory();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory();
+    });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "slider", "q": "A 9V battery powers an LED circuit. The LED needs 2V across it and 20mA through it. Set the series resistor value to keep the LED safe.", "config": {"min": 50, "max": 1000, "step": 10, "unit": "ohm", "answer": 350, "tolerance": 10, "label": "Resistance"}, "explain_correct": "With 9V supply and 2V LED drop, the resistor sees 7V. By Ohm's law: R = V/I = 7V / 0.02A = 350 ohm.", "explain_incorrect": "The resistor must drop the remaining voltage (9V - 2V = 7V). Using Ohm's law: R = 7V / 20mA = 350 ohm."}, {"type": "mc", "q": "A space heater draws 12A from a 120V outlet. If you plug in a second identical heater on the same 15A circuit, what happens?", "options": ["Both heaters run at full power", "The circuit breaker trips", "Both heaters run at half power", "The second heater won't turn on"], "answer": 1, "explain_correct": "Two 12A heaters in parallel draw 24A total, far exceeding the 15A breaker rating. The breaker trips to protect the wiring.", "explain_incorrect": "In parallel, currents add: 12A + 12A = 24A. This exceeds the 15A breaker rating, so it trips as a safety measure."}, {"type": "mc", "q": "You measure 0V across a resistor in a series circuit that should have current flowing. What is the most likely fault?", "options": ["The resistor is short-circuited", "The resistor value is too high", "The battery is dead", "The wire before the resistor is broken"], "answer": 0, "explain_correct": "0V across a resistor in a powered circuit means no voltage drop, which means the resistor is short-circuited (bypassed). If the wire were broken, you'd measure source voltage across the break.", "explain_incorrect": "A short circuit across the resistor provides a zero-resistance path, so current bypasses the resistor and it drops 0V. A broken wire would show full source voltage at the break point."}, {"type": "order", "q": "Arrange these materials from BEST to WORST electrical conductor.", "items": ["Silver", "Copper", "Aluminum", "Silicon", "Glass"], "answer": [0, 1, 2, 3, 4], "explain_correct": "Silver has the lowest resistivity (1.59e-8), followed by copper (1.68e-8), aluminum (2.65e-8), silicon (a semiconductor with much higher resistivity), and glass (an insulator).", "explain_incorrect": "The correct order is Silver > Copper > Aluminum > Silicon > Glass, ranked by increasing resistivity from conductors to semiconductor to insulator."}, {"type": "fill", "q": "A phone charger is rated 5V / 2A. Assuming 100% efficiency, how many hours does it take to deliver 10 Wh of energy to the battery?", "config": {"unit": "hours", "answer": 1, "tolerance": 0.05}, "explain_correct": "Power = 5V x 2A = 10W. Time = Energy / Power = 10Wh / 10W = 1 hour.", "explain_incorrect": "The charger delivers P = V x I = 5V x 2A = 10W. To deliver 10Wh at 10W takes t = 10Wh / 10W = 1 hour."}, {"type": "match", "q": "In the water pipe analogy for electricity, match each water concept to its electrical equivalent.", "pairs": [["Water pressure", "Voltage"], ["Water flow rate", "Current"], ["Pipe narrowing", "Resistance"], ["Water pump", "Battery"]], "explain_correct": "Pressure drives flow like voltage drives current. Flow rate is the quantity moving, like current. A narrow pipe restricts flow like resistance. A pump maintains pressure like a battery maintains voltage.", "explain_incorrect": "The analogy maps: pressure = voltage (driving force), flow rate = current (quantity moving), pipe narrowing = resistance (opposition), pump = battery (energy source)."}, {"type": "mc", "q": "Two light bulbs (60W and 100W, both rated for 120V) are connected in SERIES to 120V. Which bulb glows brighter?", "options": ["The 60W bulb glows brighter", "The 100W bulb glows brighter", "Both glow equally bright", "Neither glows - the circuit doesn't work"], "answer": 0, "explain_correct": "In series, both carry the same current. The 60W bulb has HIGHER resistance (R=V^2/P = 240 ohm vs 144 ohm). More resistance means more voltage drop and power dissipation, so the 60W-rated bulb actually glows brighter in series.", "explain_incorrect": "The 60W bulb has higher resistance (R=120^2/60=240 ohm) than the 100W bulb (144 ohm). In series with equal current, the higher-resistance bulb dissipates more power (P=I^2R) and glows brighter."}, {"type": "slider", "q": "A copper wire carries 3A of current. If you double the wire's length while keeping everything else constant, what current will flow? Adjust to find the answer.", "config": {"min": 0.5, "max": 5.0, "step": 0.1, "unit": "A", "answer": 1.5, "tolerance": 0.1, "label": "Current"}, "explain_correct": "Doubling the length doubles the resistance (R is proportional to length). With the same voltage, I = V/R, so current halves to 1.5A.", "explain_incorrect": "Resistance is proportional to wire length (R = rho * L / A). Doubling L doubles R. With constant voltage, current halves: 3A / 2 = 1.5A."}, {"type": "dslider", "q": "You have a 12V source and need exactly 8V across the load (R2). Set R1 and R2 in this voltage divider to achieve the target output.", "config": {"slider1": {"min": 100, "max": 10000, "step": 100, "unit": "ohm", "label": "R1"}, "slider2": {"min": 100, "max": 10000, "step": 100, "unit": "ohm", "label": "R2"}, "check": "(v2/(v1+v2))*12", "target": 8, "tolerance": 0.3}, "explain_correct": "For Vout = 8V from 12V: Vout = Vin * R2/(R1+R2), so R2/(R1+R2) = 8/12 = 2/3. Any ratio where R2 = 2*R1 works, e.g., R1=1k, R2=2k.", "explain_incorrect": "The voltage divider formula: Vout = Vin * R2/(R1+R2). For 8V output from 12V, we need R2/(R1+R2) = 2/3, meaning R2 must be twice R1."}, {"type": "fill", "q": "A circuit has a 1k ohm resistor dissipating 0.25W of power. What is the voltage across it?", "config": {"unit": "V", "answer": 15.81, "tolerance": 0.3}, "explain_correct": "P = V^2/R, so V = sqrt(P*R) = sqrt(0.25 * 1000) = sqrt(250) = 15.81V.", "explain_incorrect": "Using the power formula P = V^2/R, rearrange to V = sqrt(P * R) = sqrt(0.25W * 1000 ohm) = sqrt(250) = 15.81V."}, {"type": "mc", "q": "Which appliance would cost the MOST to run for 24 hours straight? (Assume $0.12/kWh)", "options": ["2000W space heater ($5.76/day)", "100W light bulb ($0.29/day)", "150W gaming PC ($0.43/day)", "50W ceiling fan ($0.14/day)"], "answer": 0, "explain_correct": "Cost = Power x Time x Rate. The 2000W heater: 2kW x 24h x $0.12 = $5.76/day, far more than any other option due to its high wattage.", "explain_incorrect": "The 2000W space heater consumes the most power by far. Daily cost = 2kW x 24h x $0.12/kWh = $5.76, vs $0.29 for the light bulb."}, {"type": "match", "q": "Match each circuit fault to the symptom it would produce.", "pairs": [["Open wire (break)", "No current flows at all"], ["Short circuit", "Excessive current, possible damage"], ["Loose connection", "Intermittent, flickering operation"], ["Wrong resistor value", "Circuit works but readings are off"]], "explain_correct": "An open circuit stops all current flow. A short provides near-zero resistance causing dangerous overcurrent. Loose connections make and break contact randomly. Wrong component values shift operating points.", "explain_incorrect": "Open = no current; short = overcurrent; loose = intermittent; wrong value = shifted operation but still functional."}, {"type": "slider", "q": "A nichrome wire heater element needs to dissipate exactly 500W from a 120V source. What resistance should the wire have?", "config": {"min": 10, "max": 100, "step": 1, "unit": "ohm", "answer": 29, "tolerance": 1, "label": "Resistance"}, "explain_correct": "P = V^2/R, so R = V^2/P = 120^2/500 = 14400/500 = 28.8 ohm, approximately 29 ohm.", "explain_incorrect": "From P = V^2/R: R = V^2/P = (120)^2 / 500 = 14400/500 = 28.8 ohm."}, {"type": "fill", "q": "You are designing a battery pack for a drone. It needs 22.2V nominal. How many 3.7V Li-Po cells must be connected in series?", "config": {"unit": "cells", "answer": 6, "tolerance": 0}, "explain_correct": "22.2V / 3.7V = 6 cells. This is a standard 6S Li-Po configuration (6 Series).", "explain_incorrect": "Series voltages add: 22.2V / 3.7V per cell = 6 cells in series (known as a 6S configuration)."}, {"type": "mc", "q": "A material's electrical resistivity DECREASES as its temperature rises. What type of material is it?", "options": ["Semiconductor", "Pure metal conductor", "Insulator", "Superconductor"], "answer": 0, "explain_correct": "Semiconductors have a negative temperature coefficient of resistivity. As temperature increases, more electron-hole pairs are generated thermally, increasing carrier concentration and decreasing resistivity.", "explain_incorrect": "Semiconductors show decreasing resistivity with temperature because thermal energy promotes more electrons to the conduction band. Metals behave oppositely (resistivity increases with temperature)."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

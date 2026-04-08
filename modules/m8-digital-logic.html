@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 8: Digital Logic - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--green);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+        @media(max-width:800px){.sim-row{grid-template-columns:1fr}}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .toggle-row{display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;font-family:'Inter',sans-serif}
+        .toggle-btn:hover{background:var(--bg4);color:var(--text)}
+        .toggle-btn.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .toggle-btn.on{background:rgba(16,185,129,0.2);border-color:rgba(16,185,129,0.4);color:var(--green)}
+        .input-btn{width:48px;height:48px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700;cursor:pointer;border:2px solid var(--border);transition:all 0.15s;display:flex;align-items:center;justify-content:center}
+        .input-btn.off{background:var(--bg3);color:var(--red)}
+        .input-btn.on-state{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1rem 1.5rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700;letter-spacing:0.03em}
+        .truth-table{width:100%;border-collapse:collapse;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.85rem}
+        .truth-table th{background:var(--bg3);padding:8px 12px;text-align:center;font-weight:600;border-bottom:2px solid var(--border)}
+        .truth-table td{padding:8px 12px;text-align:center;border-bottom:1px solid rgba(30,41,59,0.5)}
+        .truth-table tr.highlight{background:rgba(59,130,246,0.1)}
+        .truth-table td.out-1{color:var(--green);font-weight:700}
+        .truth-table td.out-0{color:var(--text3)}
+        .explain{color:var(--text2);font-size:0.95rem;margin:1rem 0;line-height:1.7}
+        .explain strong{color:var(--text)}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.8rem;font-weight:700}
+        .gauge-name{font-size:0.85rem;color:var(--text2);margin-top:0.25rem}
+
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+        .kmap-grid{display:inline-grid;gap:2px;margin:1rem 0}
+        .kmap-cell{width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;transition:all 0.15s;border:2px solid transparent}
+        .kmap-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .kmap-cell.val-1{background:rgba(16,185,129,0.2);color:var(--green);border-color:rgba(16,185,129,0.3)}
+        .kmap-cell.grouped{box-shadow:inset 0 0 0 2px var(--amber)}
+        .kmap-header{width:52px;height:30px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--text3)}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 10px rgba(59,130,246,0.4)}
+
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:var(--blue);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(59,130,246,0.22);border-color:rgba(59,130,246,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(59,130,246,0.08);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+<nav>
+    <a href="../index.html" class="nav-logo"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> CircuitViz</a>
+    <span class="nav-sep">›</span>
+    <a href="../index.html">Modules</a>
+    <span class="nav-sep">›</span>
+    <span class="nav-module">Module 8: Digital Logic</span>
+</nav>
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h4a5 5 0 010 10H2z"/><line x1="12" y1="8" x2="15" y2="8"/><line x1="0" y1="5" x2="2" y2="5"/><line x1="0" y1="11" x2="2" y2="11"/></svg> Module 8: Digital Logic</h1>
+    <p>Build logic circuits, explore Boolean algebra with interactive truth tables, Karnaugh maps, flip-flops, and counters. Click, toggle, and watch signals propagate.</p>
+</div>
+<div class="lesson-tabs">
+    <div class="lesson-tab active" onclick="showLesson(0)">1. Truth Table Builder</div>
+    <div class="lesson-tab" onclick="showLesson(1)">2. K-Map Interactive</div>
+    <div class="lesson-tab" onclick="showLesson(2)">3. Circuit Composer</div>
+    <div class="lesson-tab" onclick="showLesson(3)">4. Flip-Flop Timing Lab</div>
+    <div class="lesson-tab" onclick="showLesson(4)">5. Counter Visualizer</div>
+    <div class="lesson-tab" onclick="showLesson(5)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+<div class="lesson-content">
+
+<!-- ==================== LESSON 1: TRUTH TABLE BUILDER ==================== -->
+<div class="lesson-panel active" id="lesson0">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h4a5 5 0 010 10H2z"/><line x1="12" y1="8" x2="15" y2="8"/><line x1="0" y1="5" x2="2" y2="5"/><line x1="0" y1="11" x2="2" y2="11"/></svg> Truth Table Builder</h2>
+        <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Select a gate, click inputs to toggle</span>
+    </div>
+    <div class="toggle-row" id="gate-select">
+        <button class="toggle-btn active" onclick="selectGate('AND')">AND</button>
+        <button class="toggle-btn" onclick="selectGate('OR')">OR</button>
+        <button class="toggle-btn" onclick="selectGate('NOT')">NOT</button>
+        <button class="toggle-btn" onclick="selectGate('NAND')">NAND</button>
+        <button class="toggle-btn" onclick="selectGate('NOR')">NOR</button>
+        <button class="toggle-btn" onclick="selectGate('XOR')">XOR</button>
+        <button class="toggle-btn" onclick="selectGate('XNOR')">XNOR</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="explain"><strong>Toggle inputs:</strong></div>
+            <div style="display:flex;gap:1.5rem;align-items:center;margin:1rem 0">
+                <div style="text-align:center">
+                    <div style="font-size:0.85rem;color:var(--text2);margin-bottom:0.5rem">Input A</div>
+                    <button class="input-btn off" id="gate-inA" onclick="toggleGateInput('A')">0</button>
+                </div>
+                <div style="text-align:center" id="gate-inB-wrap">
+                    <div style="font-size:0.85rem;color:var(--text2);margin-bottom:0.5rem">Input B</div>
+                    <button class="input-btn off" id="gate-inB" onclick="toggleGateInput('B')">0</button>
+                </div>
+                <div style="font-size:2rem;color:var(--text3)">→</div>
+                <div style="text-align:center">
+                    <div style="font-size:0.85rem;color:var(--text2);margin-bottom:0.5rem">Output</div>
+                    <div id="gate-output" style="width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700;background:var(--bg3);color:var(--text3);border:2px solid var(--border)">0</div>
+                </div>
+            </div>
+            <div class="formula-box">
+                <div class="formula" id="gate-expr">Y = A · B</div>
+            </div>
+            <div id="gate-truth-table"></div>
+            <div class="info-card">
+                <strong>Logic gates</strong> are the building blocks of digital circuits. Each gate implements a Boolean function. AND outputs 1 only when all inputs are 1. OR outputs 1 when any input is 1. NOT inverts. NAND/NOR are universal gates - you can build any circuit using only one type!
+            </div>
+        </div>
+        <div>
+            <canvas id="gate-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 2: K-MAP INTERACTIVE ==================== -->
+<div class="lesson-panel" id="lesson1">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 14V2h12v12H2z"/><path d="M5 5h6M5 8h6M5 11h6" stroke-dasharray="1 1"/><path d="M10 5l2 2-2 2"/></svg> Karnaugh Map Interactive</h2>
+        <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Click cells to toggle, see simplified expression</span>
+    </div>
+    <div class="toggle-row">
+        <button class="toggle-btn active" id="kmap-2var-btn" onclick="setKmapVars(2)">2 Variables</button>
+        <button class="toggle-btn" id="kmap-3var-btn" onclick="setKmapVars(3)">3 Variables</button>
+        <button class="toggle-btn" id="kmap-4var-btn" onclick="setKmapVars(4)">4 Variables</button>
+        <span style="margin-left:1rem"><button class="toggle-btn" onclick="clearKmap()">Clear All</button></span>
+        <span><button class="toggle-btn" onclick="fillKmapRandom()">Random</button></span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div id="kmap-container" style="margin:1rem 0"></div>
+            <div class="formula-box">
+                <div style="font-size:0.85rem;color:var(--text3);margin-bottom:0.5rem">Simplified Boolean Expression (SOP):</div>
+                <div class="formula" id="kmap-result" style="color:var(--green);font-size:1.1rem">F = 0</div>
+            </div>
+            <div id="kmap-truth-table-container"></div>
+            <div class="info-card">
+                <strong>Karnaugh Maps</strong> provide a visual method for simplifying Boolean expressions. Adjacent cells differ by only one variable (Gray code order). Group 1s in powers of 2 (1, 2, 4, 8) - each group eliminates one variable. The map wraps around edges!
+            </div>
+        </div>
+        <div>
+            <canvas id="kmap-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 3: CIRCUIT COMPOSER ==================== -->
+<div class="lesson-panel" id="lesson2">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="4" width="12" height="8" rx="2"/><circle cx="5" cy="8" r="1.5"/><path d="M8 5v6"/></svg> Circuit Composer</h2>
+        <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Select a circuit, toggle inputs to test</span>
+    </div>
+    <div class="toggle-row" id="circuit-select">
+        <button class="toggle-btn active" onclick="selectCircuit('halfadder')">Half Adder</button>
+        <button class="toggle-btn" onclick="selectCircuit('fulladder')">Full Adder</button>
+        <button class="toggle-btn" onclick="selectCircuit('mux2')">2:1 MUX</button>
+        <button class="toggle-btn" onclick="selectCircuit('decoder')">2-to-4 Decoder</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div id="circuit-inputs" style="margin:1rem 0"></div>
+            <div id="circuit-outputs" style="margin:1rem 0"></div>
+            <div id="circuit-truth-table"></div>
+            <div class="info-card" id="circuit-info"></div>
+        </div>
+        <div>
+            <canvas id="circuit-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 4: FLIP-FLOP TIMING LAB ==================== -->
+<div class="lesson-panel" id="lesson3">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 12h2v-8h3v8h3v-8h3v8h2"/></svg> Flip-Flop Timing Diagram Lab</h2>
+        <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Watch how Q responds to clock and data inputs</span>
+    </div>
+    <div class="toggle-row" id="ff-select">
+        <button class="toggle-btn active" onclick="selectFF('SR')">SR Latch</button>
+        <button class="toggle-btn" onclick="selectFF('D')">D Flip-Flop</button>
+        <button class="toggle-btn" onclick="selectFF('JK')">JK Flip-Flop</button>
+        <button class="toggle-btn" onclick="selectFF('T')">T Flip-Flop</button>
+    </div>
+    <div style="display:flex;gap:1rem;margin:1rem 0;flex-wrap:wrap;align-items:center">
+        <div style="font-size:0.9rem;color:var(--text2)">Toggle inputs at any time:</div>
+        <button class="input-btn off" id="ff-in1" onclick="toggleFFInput(0)">0</button>
+        <span id="ff-in1-label" style="font-size:0.85rem;color:var(--text2)">S</span>
+        <button class="input-btn off" id="ff-in2" onclick="toggleFFInput(1)" style="display:flex">0</button>
+        <span id="ff-in2-label" style="font-size:0.85rem;color:var(--text2)">R</span>
+        <button class="toggle-btn" id="ff-run-btn" onclick="toggleFFRun()" style="margin-left:auto"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Run</button>
+        <button class="toggle-btn" onclick="resetFF()">↺ Reset</button>
+    </div>
+    <canvas id="ff-canvas" width="1120" height="400" style="height:400px"></canvas>
+    <div class="info-card" id="ff-info">
+        <strong>SR Latch:</strong> Set (S=1) makes Q=1, Reset (R=1) makes Q=0. Both S=R=1 is an invalid/forbidden state. This is the most basic memory element - it can store one bit.
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 5: COUNTER VISUALIZER ==================== -->
+<div class="lesson-panel" id="lesson4">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="3" width="14" height="10" rx="2"/><path d="M5 6v4M8 6v4l-2-2M11 6c1.5 0 1.5 2 0 2s-1.5 2 0 2"/></svg> Counter Visualizer</h2>
+        <button class="theory-btn" onclick="openTheory(4)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Step through clock cycles, watch binary count</span>
+    </div>
+    <div class="toggle-row" id="counter-select">
+        <button class="toggle-btn active" onclick="selectCounter('up4')">4-bit Up Counter</button>
+        <button class="toggle-btn" onclick="selectCounter('down4')">4-bit Down Counter</button>
+        <button class="toggle-btn" onclick="selectCounter('ring')">Ring Counter</button>
+        <button class="toggle-btn" onclick="selectCounter('johnson')">Johnson Counter</button>
+    </div>
+    <div style="display:flex;gap:1rem;margin:1rem 0;align-items:center;flex-wrap:wrap">
+        <button class="toggle-btn" onclick="counterStep()" id="counter-step-btn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12h7a3 3 0 000-6H6M8 3l3 3-3 3"/></svg> Clock Pulse</button>
+        <button class="toggle-btn" id="counter-run-btn" onclick="toggleCounterRun()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Auto Run</button>
+        <button class="toggle-btn" onclick="resetCounter()">↺ Reset</button>
+        <div class="slider-group" style="flex:1;min-width:150px;margin:0">
+            <div class="slider-label"><span>Speed</span><span class="val" id="counter-speed-val">2 Hz</span></div>
+            <input type="range" id="counter-speed" min="1" max="10" step="1" value="2">
+        </div>
+    </div>
+    <div class="gauge-row" id="counter-bits"></div>
+    <div style="text-align:center;margin:1rem 0">
+        <span style="font-size:0.9rem;color:var(--text2)">Decimal: </span>
+        <span id="counter-decimal" style="font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:700;color:var(--cyan)">0</span>
+        <span style="font-size:0.9rem;color:var(--text2);margin-left:1.5rem">Clock: </span>
+        <span id="counter-clock-count" style="font-family:'JetBrains Mono',monospace;font-size:1.2rem;color:var(--text3)">0</span>
+    </div>
+    <canvas id="counter-canvas" width="1120" height="300" style="height:300px"></canvas>
+    <div class="info-card" id="counter-info">
+        <strong>4-bit Up Counter:</strong> Counts from 0000 (0) to 1111 (15) and wraps around. Each clock pulse increments the count by 1. This is the basis for timers, frequency dividers, and address generators in digital systems.
+    </div>
+</div>
+</div>
+
+</div><!-- end lesson-content -->
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m7-opamps.html">← Module 7: Op-Amps</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m9-data-converters.html">Next: Module 9 - Data Converters →</a>
+</div>
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+// ===== TAB NAVIGATION =====
+function showLesson(n){
+    document.querySelectorAll('.lesson-panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+    document.querySelectorAll('.lesson-tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+}
+
+// ===== UTILITY =====
+const $=id=>document.getElementById(id);
+const PI=Math.PI, TWO_PI=2*PI;
+
+// ========================================================
+// LESSON 1: TRUTH TABLE BUILDER
+// ========================================================
+let currentGate='AND', gateA=0, gateB=0;
+const gateInfo={
+    AND:{expr:'Y = A · B',fn:(a,b)=>a&b,inputs:2,symbol:'&'},
+    OR:{expr:'Y = A + B',fn:(a,b)=>a|b,inputs:2,symbol:'≥1'},
+    NOT:{expr:'Y = Ā',fn:(a)=>a?0:1,inputs:1,symbol:'1'},
+    NAND:{expr:'Y = (A · B)\'',fn:(a,b)=>(a&b)?0:1,inputs:2,symbol:'&',bubble:true},
+    NOR:{expr:'Y = (A + B)\'',fn:(a,b)=>(a|b)?0:1,inputs:2,symbol:'≥1',bubble:true},
+    XOR:{expr:'Y = A ⊕ B',fn:(a,b)=>a^b,inputs:2,symbol:'=1'},
+    XNOR:{expr:'Y = (A ⊕ B)\'',fn:(a,b)=>(a^b)?0:1,inputs:2,symbol:'=1',bubble:true}
+};
+
+function selectGate(g){
+    currentGate=g;
+    document.querySelectorAll('#gate-select .toggle-btn').forEach(b=>b.classList.toggle('active',b.textContent===g));
+    $('gate-inB-wrap').style.display=gateInfo[g].inputs===1?'none':'';
+    $('gate-expr').textContent=gateInfo[g].expr;
+    updateGate();
+}
+
+function toggleGateInput(which){
+    if(which==='A'){gateA=gateA?0:1;const b=$('gate-inA');b.textContent=gateA;b.className='input-btn '+(gateA?'on-state':'off')}
+    else{gateB=gateB?0:1;const b=$('gate-inB');b.textContent=gateB;b.className='input-btn '+(gateB?'on-state':'off')}
+    updateGate();
+}
+
+function updateGate(){
+    const g=gateInfo[currentGate];
+    const out=g.inputs===1?g.fn(gateA):g.fn(gateA,gateB);
+    const od=$('gate-output');
+    od.textContent=out;
+    od.style.background=out?'rgba(16,185,129,0.2)':_tc().bg3;
+    od.style.color=out?_tc().green:_tc().text3;
+    od.style.borderColor=out?'rgba(16,185,129,0.4)':_tc().border;
+    buildGateTruthTable();
+}
+
+function buildGateTruthTable(){
+    const g=gateInfo[currentGate];
+    let html='<table class="truth-table"><tr>';
+    if(g.inputs===2) html+='<th>A</th><th>B</th><th>Y</th></tr>';
+    else html+='<th>A</th><th>Y</th></tr>';
+    const rows=g.inputs===1?2:4;
+    for(let i=0;i<rows;i++){
+        const a=g.inputs===2?(i>>1)&1:i&1;
+        const b=i&1;
+        const y=g.inputs===1?g.fn(a):g.fn(a,b);
+        const hl=(g.inputs===1?(a===gateA):(a===gateA&&b===gateB));
+        html+='<tr class="'+(hl?'highlight':'')+'">';
+        html+='<td>'+ a +'</td>';
+        if(g.inputs===2) html+='<td>'+b+'</td>';
+        html+='<td class="'+(y?'out-1':'out-0')+'">'+y+'</td></tr>';
+    }
+    html+='</table>';
+    $('gate-truth-table').innerHTML=html;
+}
+
+// Gate canvas animation
+(function(){
+    const canvas=$('gate-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+    let particles=[];
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){time++;requestAnimationFrame(draw);return}
+        ctx.clearRect(0,0,W,H);
+        const g=gateInfo[currentGate];
+        const out=g.inputs===1?g.fn(gateA):g.fn(gateA,gateB);
+        const cx=W/2,cy=H/2;
+        const gw=80,gh=60;
+
+        // Input wires
+        ctx.lineWidth=3;
+        if(g.inputs===2){
+            ctx.strokeStyle=gateA?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(cx-140,cy-20);ctx.lineTo(cx-gw/2,cy-20);ctx.stroke();
+            ctx.strokeStyle=gateB?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(cx-140,cy+20);ctx.lineTo(cx-gw/2,cy+20);ctx.stroke();
+            // Labels
+            ctx.font='bold 14px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillStyle=gateA?_tc().green:_tc().text3;ctx.fillText('A='+gateA,cx-145,cy-16);
+            ctx.fillStyle=gateB?_tc().green:_tc().text3;ctx.fillText('B='+gateB,cx-145,cy+24);
+        } else {
+            ctx.strokeStyle=gateA?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(cx-140,cy);ctx.lineTo(cx-gw/2,cy);ctx.stroke();
+            ctx.font='bold 14px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillStyle=gateA?_tc().green:_tc().text3;ctx.fillText('A='+gateA,cx-145,cy+5);
+        }
+
+        // Output wire
+        const outStart=cx+gw/2+(g.bubble?12:0);
+        ctx.strokeStyle=out?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(outStart,cy);ctx.lineTo(cx+140,cy);ctx.stroke();
+        ctx.font='bold 14px JetBrains Mono';ctx.textAlign='left';
+        ctx.fillStyle=out?_tc().green:_tc().text3;ctx.fillText('Y='+out,cx+145,cy+5);
+
+        // Gate body
+        ctx.fillStyle=out?'rgba(16,185,129,0.1)':'rgba(30,41,59,0.5)';
+        ctx.strokeStyle=out?_tc().green:_tc().text3;ctx.lineWidth=2.5;
+        ctx.beginPath();
+        ctx.roundRect(cx-gw/2,cy-gh/2,gw,gh,8);
+        ctx.fill();ctx.stroke();
+
+        // Gate symbol text
+        ctx.fillStyle=out?_tc().green:_tc().text2;ctx.font='bold 16px JetBrains Mono';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(g.symbol,cx,cy);
+        ctx.textBaseline='alphabetic';
+
+        // Bubble for inverted gates
+        if(g.bubble){
+            ctx.beginPath();ctx.arc(cx+gw/2+7,cy,6,0,TWO_PI);
+            ctx.fillStyle=out?'rgba(16,185,129,0.2)':_tc().bg;ctx.fill();
+            ctx.strokeStyle=out?_tc().green:_tc().text3;ctx.lineWidth=2;ctx.stroke();
+        }
+
+        // Gate name
+        ctx.fillStyle=_tc().text3;ctx.font='12px Inter';ctx.textAlign='center';
+        ctx.fillText(currentGate+' Gate',cx,cy+gh/2+20);
+
+        // Signal particles on wires
+        if(gateA && g.inputs>=1){
+            const px=cx-140+((time*3)%100)*1.0;
+            if(px<cx-gw/2){ctx.beginPath();ctx.arc(px,g.inputs===1?cy:cy-20,4,0,TWO_PI);ctx.fillStyle=_tc().green;ctx.fill()}
+        }
+        if(gateB && g.inputs===2){
+            const px=cx-140+((time*3+30)%100)*1.0;
+            if(px<cx-gw/2){ctx.beginPath();ctx.arc(px,cy+20,4,0,TWO_PI);ctx.fillStyle=_tc().green;ctx.fill()}
+        }
+        if(out){
+            const px=outStart+((time*3)%100)*1.0;
+            if(px<cx+140){ctx.beginPath();ctx.arc(px,cy,4,0,TWO_PI);ctx.fillStyle=_tc().green;ctx.fill()}
+        }
+
+        // Signal glow
+        if(out){
+            const grad=ctx.createRadialGradient(cx+140,cy,0,cx+140,cy,30);
+            grad.addColorStop(0,'rgba(16,185,129,0.3)');grad.addColorStop(1,'rgba(16,185,129,0)');
+            ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx+140,cy,30,0,TWO_PI);ctx.fill();
+        }
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+    updateGate();
+})();
+
+// ========================================================
+// LESSON 2: K-MAP INTERACTIVE
+// ========================================================
+let kmapVars=2, kmapCells=[];
+
+function setKmapVars(n){
+    kmapVars=n;
+    document.querySelectorAll('#lesson1 .toggle-row:first-child .toggle-btn').forEach(b=>{
+        b.classList.remove('active');
+        if(b.id==='kmap-'+n+'var-btn') b.classList.add('active');
+    });
+    kmapCells=new Array(1<<n).fill(0);
+    buildKmap();
+}
+
+function clearKmap(){kmapCells.fill(0);buildKmap()}
+function fillKmapRandom(){kmapCells=kmapCells.map(()=>Math.random()>0.5?1:0);buildKmap()}
+
+function buildKmap(){
+    const container=$('kmap-container');
+    let html='';
+    if(kmapVars===2){
+        // 2x2: rows=A, cols=B
+        html+='<div class="kmap-grid" style="grid-template-columns:52px repeat(2,52px)">';
+        html+='<div class="kmap-header">A\\B</div><div class="kmap-header">0</div><div class="kmap-header">1</div>';
+        for(let a=0;a<2;a++){
+            html+='<div class="kmap-header">'+a+'</div>';
+            for(let b=0;b<2;b++){
+                const idx=a*2+b;
+                html+='<div class="kmap-cell val-'+kmapCells[idx]+'" onclick="toggleKmapCell('+idx+')" id="kc'+idx+'">'+kmapCells[idx]+'</div>';
+            }
+        }
+        html+='</div>';
+    } else if(kmapVars===3){
+        // 2x4: rows=A, cols=BC (gray: 00,01,11,10)
+        const colOrder=[0,1,3,2];
+        html+='<div class="kmap-grid" style="grid-template-columns:52px repeat(4,52px)">';
+        html+='<div class="kmap-header">A\\BC</div>';
+        ['00','01','11','10'].forEach(c=>html+='<div class="kmap-header">'+c+'</div>');
+        for(let a=0;a<2;a++){
+            html+='<div class="kmap-header">'+a+'</div>';
+            for(let ci=0;ci<4;ci++){
+                const bc=colOrder[ci];
+                const idx=a*4+bc;
+                html+='<div class="kmap-cell val-'+kmapCells[idx]+'" onclick="toggleKmapCell('+idx+')" id="kc'+idx+'">'+kmapCells[idx]+'</div>';
+            }
+        }
+        html+='</div>';
+    } else {
+        // 4x4: rows=AB (gray), cols=CD (gray)
+        const rowOrder=[0,1,3,2], colOrder=[0,1,3,2];
+        html+='<div class="kmap-grid" style="grid-template-columns:52px repeat(4,52px)">';
+        html+='<div class="kmap-header">AB\\CD</div>';
+        ['00','01','11','10'].forEach(c=>html+='<div class="kmap-header">'+c+'</div>');
+        for(let ri=0;ri<4;ri++){
+            const ab=rowOrder[ri];
+            html+='<div class="kmap-header">'+((ab>>1)&1)+''+( ab&1)+'</div>';
+            for(let ci=0;ci<4;ci++){
+                const cd=colOrder[ci];
+                const idx=ab*4+cd;
+                html+='<div class="kmap-cell val-'+kmapCells[idx]+'" onclick="toggleKmapCell('+idx+')" id="kc'+idx+'">'+kmapCells[idx]+'</div>';
+            }
+        }
+        html+='</div>';
+    }
+    container.innerHTML=html;
+    simplifyKmap();
+}
+
+function toggleKmapCell(idx){
+    kmapCells[idx]=kmapCells[idx]?0:1;
+    const el=$('kc'+idx);
+    if(el){el.textContent=kmapCells[idx];el.className='kmap-cell val-'+kmapCells[idx]}
+    simplifyKmap();
+}
+
+function simplifyKmap(){
+    // Simple minterm-based SOP (not fully optimized Quine-McCluskey, but good for learning)
+    const vars=kmapVars===2?['A','B']:kmapVars===3?['A','B','C']:['A','B','C','D'];
+    const n=kmapVars;
+    let minterms=[];
+    for(let i=0;i<kmapCells.length;i++){if(kmapCells[i])minterms.push(i)}
+    if(minterms.length===0){$('kmap-result').textContent='F = 0';return}
+    if(minterms.length===(1<<n)){$('kmap-result').textContent='F = 1';return}
+
+    // Generate prime implicants by grouping
+    let terms=minterms.map(m=>({minterms:[m],mask:0,value:m}));
+    let primes=[];
+    for(let size=0;size<n;size++){
+        let next=[],used=new Set();
+        for(let i=0;i<terms.length;i++){
+            let matched=false;
+            for(let j=i+1;j<terms.length;j++){
+                const diff=terms[i].value^terms[j].value;
+                const combinedMask=terms[i].mask|terms[j].mask;
+                if(terms[i].mask===terms[j].mask && (diff&(diff-1))===0 && diff!==0){
+                    const newMask=combinedMask|diff;
+                    const newVal=terms[i].value&~diff;
+                    const merged=[...new Set([...terms[i].minterms,...terms[j].minterms])];
+                    const key=newVal+'/'+newMask;
+                    if(!next.find(t=>t.key===key)){
+                        next.push({minterms:merged,mask:newMask,value:newVal,key});
+                    }
+                    used.add(i);used.add(j);matched=true;
+                }
+            }
+            if(!used.has(i)) primes.push(terms[i]);
+        }
+        terms=next;
+    }
+    primes=primes.concat(terms);
+
+    // Build SOP expression from prime implicants
+    // Greedy essential prime implicant cover
+    let uncovered=new Set(minterms);
+    let selected=[];
+    // Essential: primes that uniquely cover a minterm
+    for(const m of minterms){
+        const covering=primes.filter(p=>p.minterms.includes(m));
+        if(covering.length===1 && !selected.includes(covering[0])){
+            selected.push(covering[0]);
+            covering[0].minterms.forEach(mt=>uncovered.delete(mt));
+        }
+    }
+    // Greedy cover remaining
+    while(uncovered.size>0){
+        let best=null,bestCount=0;
+        for(const p of primes){
+            if(selected.includes(p)) continue;
+            const count=p.minterms.filter(m=>uncovered.has(m)).length;
+            if(count>bestCount){bestCount=count;best=p}
+        }
+        if(!best) break;
+        selected.push(best);
+        best.minterms.forEach(m=>uncovered.delete(m));
+    }
+
+    // Convert to expression
+    const sopTerms=selected.map(p=>{
+        let term='';
+        for(let bit=n-1;bit>=0;bit--){
+            if(!(p.mask&(1<<bit))){
+                term+=((p.value>>bit)&1)?vars[n-1-bit]:vars[n-1-bit]+"'";
+            }
+        }
+        return term||'1';
+    });
+    $('kmap-result').textContent='F = '+sopTerms.join(' + ');
+}
+
+// K-Map canvas visualization
+(function(){
+    const canvas=$('kmap-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){requestAnimationFrame(draw);return}
+        ctx.clearRect(0,0,W,H);
+
+        // Draw a visual representation of the K-map as a circuit output
+        const n=kmapVars;
+        const vars=n===2?['A','B']:n===3?['A','B','C']:['A','B','C','D'];
+        const cx=W/2,cy=H/2;
+
+        // Title
+        ctx.fillStyle=_tc().text3;ctx.font='12px Inter';ctx.textAlign='center';
+        ctx.fillText(n+'-Variable K-Map Visualization',cx,25);
+
+        // Draw gate network from simplified expression
+        const ones=kmapCells.filter(c=>c===1).length;
+        const total=kmapCells.length;
+
+        // Visual: show minterms as dots in a grid
+        const rows=n<=2?2:n===3?2:4;
+        const cols=n<=2?2:4;
+        const cellW=50,cellH=50;
+        const gridW=cols*cellW, gridH=rows*cellH;
+        const startX=cx-gridW/2, startY=cy-gridH/2;
+
+        const grayOrder2=[0,1,3,2];
+        const grayOrder1=[0,1];
+
+        for(let r=0;r<rows;r++){
+            for(let c=0;c<cols;c++){
+                let idx;
+                if(n===2) idx=r*2+c;
+                else if(n===3) idx=r*4+grayOrder2[c];
+                else idx=grayOrder2[r]*4+grayOrder2[c];
+
+                const x=startX+c*cellW, y=startY+r*cellH;
+                const val=kmapCells[idx];
+
+                // Cell
+                ctx.fillStyle=val?'rgba(16,185,129,0.15)':'rgba(30,41,59,0.3)';
+                ctx.strokeStyle=val?'rgba(16,185,129,0.3)':'rgba(100,116,139,0.2)';
+                ctx.lineWidth=1.5;
+                ctx.beginPath();ctx.roundRect(x+2,y+2,cellW-4,cellH-4,6);ctx.fill();ctx.stroke();
+
+                // Value
+                ctx.fillStyle=val?_tc().green:_tc().text3;
+                ctx.font='bold 18px JetBrains Mono';ctx.textAlign='center';ctx.textBaseline='middle';
+                ctx.fillText(val,x+cellW/2,y+cellH/2);
+
+                // Minterm number
+                ctx.fillStyle=_tc().text3;ctx.font='9px JetBrains Mono';
+                ctx.fillText('m'+idx,x+cellW/2,y+cellH-8);
+
+                // Animated glow for 1-cells
+                if(val){
+                    const glow=0.1+0.1*Math.sin(time*0.05+idx);
+                    ctx.fillStyle=`rgba(16,185,129,${glow})`;
+                    ctx.beginPath();ctx.roundRect(x+2,y+2,cellW-4,cellH-4,6);ctx.fill();
+                }
+            }
+        }
+        ctx.textBaseline='alphabetic';
+
+        // Column headers
+        ctx.fillStyle=_tc().text2;ctx.font='11px JetBrains Mono';ctx.textAlign='center';
+        if(n===2){
+            ctx.fillText('B=0',startX+cellW/2,startY-8);
+            ctx.fillText('B=1',startX+cellW*1.5,startY-8);
+            ctx.fillText('A=0',startX-25,startY+cellH/2+4);
+            ctx.fillText('A=1',startX-25,startY+cellH*1.5+4);
+        } else {
+            const colLabels=['00','01','11','10'];
+            for(let c=0;c<4;c++) ctx.fillText(colLabels[c],startX+c*cellW+cellW/2,startY-8);
+            ctx.fillText(n===3?'BC':'CD',cx,startY-22);
+            const rowLabels=n===3?['0','1']:['00','01','11','10'];
+            for(let r=0;r<rows;r++) ctx.fillText(rowLabels[r],startX-22,startY+r*cellH+cellH/2+4);
+            ctx.save();ctx.translate(startX-35,cy);ctx.rotate(-PI/2);ctx.fillText(n===3?'A':'AB',0,0);ctx.restore();
+        }
+
+        // Stats
+        ctx.fillStyle=_tc().text2;ctx.font='12px Inter';ctx.textAlign='center';
+        ctx.fillText(`${ones} of ${total} minterms active`,cx,startY+gridH+30);
+        ctx.fillStyle=_tc().green;ctx.font='bold 13px JetBrains Mono';
+        const expr=$('kmap-result').textContent;
+        // Word wrap if too long
+        if(expr.length<40) ctx.fillText(expr,cx,startY+gridH+50);
+        else {
+            const mid=expr.lastIndexOf('+',expr.length/2);
+            ctx.font='bold 11px JetBrains Mono';
+            ctx.fillText(expr.substring(0,mid+1),cx,startY+gridH+48);
+            ctx.fillText(expr.substring(mid+1).trim(),cx,startY+gridH+64);
+        }
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+    setKmapVars(2);
+})();
+
+// ========================================================
+// LESSON 3: CIRCUIT COMPOSER
+// ========================================================
+let currentCircuit='halfadder', circuitInputs={};
+
+const circuits={
+    halfadder:{
+        name:'Half Adder',
+        inputs:['A','B'],outputs:['Sum','Carry'],
+        fn:(i)=>({Sum:i.A^i.B, Carry:i.A&i.B}),
+        info:'<strong>Half Adder:</strong> Adds two single bits. Sum = A⊕B (XOR), Carry = A·B (AND). Cannot handle a carry-in from a previous stage - for that you need a Full Adder.',
+        draw:(ctx,W,H,inputs,outputs)=>{
+            const cx=W/2,cy=H/2;
+            // XOR gate for Sum
+            drawGateBox(ctx,cx-30,cy-50,50,36,'=1',inputs.A,inputs.B,outputs.Sum);
+            // AND gate for Carry
+            drawGateBox(ctx,cx-30,cy+30,50,36,'&',inputs.A,inputs.B,outputs.Carry);
+            // Input wires
+            ctx.lineWidth=2.5;
+            ctx.strokeStyle=inputs.A?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(30,cy-40);ctx.lineTo(cx-55,cy-40);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(cx-55,cy-40);ctx.lineTo(cx-55,cy-60);ctx.lineTo(cx-30,cy-60);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(cx-55,cy-40);ctx.lineTo(cx-55,cy+20);ctx.lineTo(cx-30,cy+20);ctx.stroke();
+
+            ctx.strokeStyle=inputs.B?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(30,cy+10);ctx.lineTo(cx-70,cy+10);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(cx-70,cy+10);ctx.lineTo(cx-70,cy-40);ctx.lineTo(cx-30,cy-40);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(cx-70,cy+10);ctx.lineTo(cx-70,cy+40);ctx.lineTo(cx-30,cy+40);ctx.stroke();
+
+            // Output wires
+            ctx.strokeStyle=outputs.Sum?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(cx+20,cy-50);ctx.lineTo(W-30,cy-50);ctx.stroke();
+            ctx.strokeStyle=outputs.Carry?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(cx+20,cy+30);ctx.lineTo(W-30,cy+30);ctx.stroke();
+
+            // Labels
+            ctx.font='bold 13px JetBrains Mono';ctx.textAlign='left';
+            ctx.fillStyle=inputs.A?_tc().green:_tc().text3;ctx.fillText('A='+inputs.A,10,cy-36);
+            ctx.fillStyle=inputs.B?_tc().green:_tc().text3;ctx.fillText('B='+inputs.B,10,cy+14);
+            ctx.textAlign='right';
+            ctx.fillStyle=outputs.Sum?_tc().green:_tc().text3;ctx.fillText('Sum='+outputs.Sum,W-10,cy-46);
+            ctx.fillStyle=outputs.Carry?_tc().green:_tc().text3;ctx.fillText('Carry='+outputs.Carry,W-10,cy+34);
+        }
+    },
+    fulladder:{
+        name:'Full Adder',
+        inputs:['A','B','Cin'],outputs:['Sum','Cout'],
+        fn:(i)=>{const s=i.A^i.B^i.Cin;const c=(i.A&i.B)|((i.A^i.B)&i.Cin);return{Sum:s,Cout:c}},
+        info:'<strong>Full Adder:</strong> Adds two bits plus a carry-in. Sum = A⊕B⊕Cin, Cout = AB + (A⊕B)Cin. Chain multiple full adders to build a ripple-carry adder for multi-bit addition.',
+        draw:(ctx,W,H,inputs,outputs)=>{
+            const cx=W/2,cy=H/2;
+            // Big box representing full adder
+            ctx.fillStyle=outputs.Sum||outputs.Cout?'rgba(16,185,129,0.08)':'rgba(30,41,59,0.3)';
+            ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+            ctx.beginPath();ctx.roundRect(cx-60,cy-60,120,120,10);ctx.fill();ctx.stroke();
+            ctx.fillStyle=_tc().text2;ctx.font='bold 14px Inter';ctx.textAlign='center';
+            ctx.fillText('Full',cx,cy-8);ctx.fillText('Adder',cx,cy+12);
+
+            // Input wires
+            const inNames=['A','B','Cin'];
+            const inY=[cy-40,cy,cy+40];
+            inNames.forEach((name,idx)=>{
+                ctx.strokeStyle=inputs[name]?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');ctx.lineWidth=2.5;
+                ctx.beginPath();ctx.moveTo(30,inY[idx]);ctx.lineTo(cx-60,inY[idx]);ctx.stroke();
+                ctx.font='bold 12px JetBrains Mono';ctx.textAlign='left';
+                ctx.fillStyle=inputs[name]?_tc().green:_tc().text3;
+                ctx.fillText(name+'='+inputs[name],10,inY[idx]-8);
+            });
+            // Output wires
+            ctx.strokeStyle=outputs.Sum?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');ctx.lineWidth=2.5;
+            ctx.beginPath();ctx.moveTo(cx+60,cy-30);ctx.lineTo(W-30,cy-30);ctx.stroke();
+            ctx.strokeStyle=outputs.Cout?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(cx+60,cy+30);ctx.lineTo(W-30,cy+30);ctx.stroke();
+
+            ctx.font='bold 12px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillStyle=outputs.Sum?_tc().green:_tc().text3;ctx.fillText('Sum='+outputs.Sum,W-10,cy-34);
+            ctx.fillStyle=outputs.Cout?_tc().green:_tc().text3;ctx.fillText('Cout='+outputs.Cout,W-10,cy+26);
+        }
+    },
+    mux2:{
+        name:'2:1 Multiplexer',
+        inputs:['D0','D1','Sel'],outputs:['Y'],
+        fn:(i)=>({Y:i.Sel?i.D1:i.D0}),
+        info:'<strong>2:1 MUX:</strong> Selects one of two data inputs based on a select line. Y = Sel\'·D0 + Sel·D1. Think of it as a digital switch - Sel chooses which input passes through to the output.',
+        draw:(ctx,W,H,inputs,outputs)=>{
+            const cx=W/2,cy=H/2;
+            // Trapezoid shape
+            ctx.fillStyle=outputs.Y?'rgba(16,185,129,0.08)':'rgba(30,41,59,0.3)';
+            ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+            ctx.beginPath();ctx.moveTo(cx-40,cy-60);ctx.lineTo(cx+40,cy-35);ctx.lineTo(cx+40,cy+35);ctx.lineTo(cx-40,cy+60);ctx.closePath();
+            ctx.fill();ctx.stroke();
+            ctx.fillStyle=_tc().text2;ctx.font='bold 13px Inter';ctx.textAlign='center';ctx.fillText('MUX',cx,cy+5);
+
+            // Inputs
+            ctx.strokeStyle=inputs.D0?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');ctx.lineWidth=2.5;
+            ctx.beginPath();ctx.moveTo(30,cy-35);ctx.lineTo(cx-40,cy-35);ctx.stroke();
+            ctx.strokeStyle=inputs.D1?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(30,cy+35);ctx.lineTo(cx-40,cy+35);ctx.stroke();
+            ctx.strokeStyle=inputs.Sel?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(cx,cy+80);ctx.lineTo(cx,cy+60);ctx.stroke();
+
+            ctx.font='bold 12px JetBrains Mono';ctx.textAlign='left';
+            ctx.fillStyle=inputs.D0?_tc().green:_tc().text3;ctx.fillText('D0='+inputs.D0,10,cy-31);
+            ctx.fillStyle=inputs.D1?_tc().green:_tc().text3;ctx.fillText('D1='+inputs.D1,10,cy+39);
+            ctx.textAlign='center';
+            ctx.fillStyle=inputs.Sel?_tc().green:_tc().text3;ctx.fillText('Sel='+inputs.Sel,cx,cy+95);
+
+            // Selected highlight
+            const selY=inputs.Sel?cy+35:cy-35;
+            ctx.strokeStyle='rgba(245,158,11,0.5)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+            ctx.beginPath();ctx.moveTo(cx-45,selY);ctx.lineTo(cx+45,cy);ctx.stroke();ctx.setLineDash([]);
+
+            // Output
+            ctx.strokeStyle=outputs.Y?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');ctx.lineWidth=2.5;
+            ctx.beginPath();ctx.moveTo(cx+40,cy);ctx.lineTo(W-30,cy);ctx.stroke();
+            ctx.font='bold 12px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillStyle=outputs.Y?_tc().green:_tc().text3;ctx.fillText('Y='+outputs.Y,W-10,cy-8);
+        }
+    },
+    decoder:{
+        name:'2-to-4 Decoder',
+        inputs:['A','B'],outputs:['Y0','Y1','Y2','Y3'],
+        fn:(i)=>{const s=i.A*2+i.B;return{Y0:s===0?1:0,Y1:s===1?1:0,Y2:s===2?1:0,Y3:s===3?1:0}},
+        info:'<strong>2-to-4 Decoder:</strong> Activates exactly one of 4 outputs based on 2-bit input. Input AB selects output Y(AB). Used for memory addressing, instruction decoding, and demultiplexing.',
+        draw:(ctx,W,H,inputs,outputs)=>{
+            const cx=W/2,cy=H/2;
+            ctx.fillStyle='rgba(30,41,59,0.3)';ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+            ctx.beginPath();ctx.roundRect(cx-40,cy-70,80,140,10);ctx.fill();ctx.stroke();
+            ctx.fillStyle=_tc().text2;ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillText('2:4',cx,cy-5);ctx.fillText('DEC',cx,cy+12);
+
+            ctx.strokeStyle=inputs.A?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');ctx.lineWidth=2.5;
+            ctx.beginPath();ctx.moveTo(30,cy-20);ctx.lineTo(cx-40,cy-20);ctx.stroke();
+            ctx.strokeStyle=inputs.B?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.beginPath();ctx.moveTo(30,cy+20);ctx.lineTo(cx-40,cy+20);ctx.stroke();
+
+            ctx.font='bold 12px JetBrains Mono';ctx.textAlign='left';
+            ctx.fillStyle=inputs.A?_tc().green:_tc().text3;ctx.fillText('A='+inputs.A,10,cy-24);
+            ctx.fillStyle=inputs.B?_tc().green:_tc().text3;ctx.fillText('B='+inputs.B,10,cy+16);
+
+            const outNames=['Y0','Y1','Y2','Y3'];
+            const outYs=[cy-50,cy-17,cy+17,cy+50];
+            outNames.forEach((name,idx)=>{
+                const v=outputs[name];
+                ctx.strokeStyle=v?_tc().green:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');ctx.lineWidth=2.5;
+                ctx.beginPath();ctx.moveTo(cx+40,outYs[idx]);ctx.lineTo(W-30,outYs[idx]);ctx.stroke();
+                if(v){
+                    const g=ctx.createRadialGradient(W-30,outYs[idx],0,W-30,outYs[idx],15);
+                    g.addColorStop(0,'rgba(16,185,129,0.4)');g.addColorStop(1,'rgba(16,185,129,0)');
+                    ctx.fillStyle=g;ctx.beginPath();ctx.arc(W-30,outYs[idx],15,0,TWO_PI);ctx.fill();
+                }
+                ctx.font='bold 11px JetBrains Mono';ctx.textAlign='right';
+                ctx.fillStyle=v?_tc().green:_tc().text3;ctx.fillText(name+'='+v,W-10,outYs[idx]-6);
+            });
+        }
+    }
+};
+
+function drawGateBox(ctx,x,y,w,h,sym,in1,in2,out){
+    ctx.fillStyle=out?'rgba(16,185,129,0.1)':'rgba(30,41,59,0.3)';
+    ctx.strokeStyle=out?_tc().green:_tc().text3;ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(x,y-h/2,w,h,6);ctx.fill();ctx.stroke();
+    ctx.fillStyle=out?_tc().green:_tc().text2;ctx.font='bold 13px JetBrains Mono';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(sym,x+w/2,y);ctx.textBaseline='alphabetic';
+}
+
+function selectCircuit(id){
+    currentCircuit=id;
+    const c=circuits[id];
+    document.querySelectorAll('#circuit-select .toggle-btn').forEach(b=>b.classList.toggle('active',b.textContent===c.name));
+    circuitInputs={};
+    c.inputs.forEach(i=>circuitInputs[i]=0);
+    buildCircuitUI();
+}
+
+function buildCircuitUI(){
+    const c=circuits[currentCircuit];
+    let html='<div class="explain"><strong>Inputs:</strong></div><div style="display:flex;gap:1rem;flex-wrap:wrap;margin:0.5rem 0">';
+    c.inputs.forEach(name=>{
+        html+=`<div style="text-align:center"><div style="font-size:0.8rem;color:var(--text2);margin-bottom:0.3rem">${name}</div>
+        <button class="input-btn off" id="ci-${name}" onclick="toggleCircuitInput('${name}')">${circuitInputs[name]}</button></div>`;
+    });
+    html+='</div>';
+    $('circuit-inputs').innerHTML=html;
+
+    const outputs=c.fn(circuitInputs);
+    let ohtml='<div class="explain"><strong>Outputs:</strong></div><div style="display:flex;gap:1rem;flex-wrap:wrap;margin:0.5rem 0">';
+    for(const[name,val] of Object.entries(outputs)){
+        ohtml+=`<div style="text-align:center"><div style="font-size:0.8rem;color:var(--text2);margin-bottom:0.3rem">${name}</div>
+        <div style="width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700;background:${val?'rgba(16,185,129,0.2)':_tc().bg3};color:${val?_tc().green:_tc().text3};border:2px solid ${val?'rgba(16,185,129,0.4)':_tc().border}">${val}</div></div>`;
+    }
+    ohtml+='</div>';
+    $('circuit-outputs').innerHTML=ohtml;
+
+    // Truth table
+    let thtml='<table class="truth-table"><tr>';
+    c.inputs.forEach(i=>thtml+=`<th>${i}</th>`);
+    c.outputs.forEach(o=>thtml+=`<th>${o}</th>`);
+    thtml+='</tr>';
+    const numRows=1<<c.inputs.length;
+    for(let r=0;r<numRows;r++){
+        const inp={};
+        c.inputs.forEach((name,idx)=>{inp[name]=(r>>(c.inputs.length-1-idx))&1});
+        const out=c.fn(inp);
+        const hl=c.inputs.every(name=>inp[name]===circuitInputs[name]);
+        thtml+=`<tr class="${hl?'highlight':''}">`;
+        c.inputs.forEach(name=>thtml+=`<td>${inp[name]}</td>`);
+        c.outputs.forEach(name=>thtml+=`<td class="${out[name]?'out-1':'out-0'}">${out[name]}</td>`);
+        thtml+='</tr>';
+    }
+    thtml+='</table>';
+    $('circuit-truth-table').innerHTML=thtml;
+    $('circuit-info').innerHTML=c.info;
+}
+
+function toggleCircuitInput(name){
+    circuitInputs[name]=circuitInputs[name]?0:1;
+    buildCircuitUI();
+}
+
+// Circuit canvas
+(function(){
+    const canvas=$('circuit-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){time++;requestAnimationFrame(draw);return}
+        ctx.clearRect(0,0,W,H);
+        const c=circuits[currentCircuit];
+        const outputs=c.fn(circuitInputs);
+        c.draw(ctx,W,H,circuitInputs,outputs);
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+    selectCircuit('halfadder');
+})();
+
+// ========================================================
+// LESSON 4: FLIP-FLOP TIMING DIAGRAM LAB
+// ========================================================
+let ffType='SR', ffInputs=[0,0], ffQ=0, ffRunning=false, ffHistory=[], ffClockCount=0, ffTimer=null;
+
+const ffTypes={
+    SR:{inputs:['S','R'],
+        next:(s,r,q)=>{if(s&&r)return q;if(s)return 1;if(r)return 0;return q},
+        info:'<strong>SR Latch:</strong> Set (S=1) makes Q=1, Reset (R=1) makes Q=0. Both S=R=1 is an invalid/forbidden state. This is the most basic memory element - it can store one bit.'},
+    D:{inputs:['D','-'],
+        next:(d,_,q)=>d,
+        info:'<strong>D Flip-Flop:</strong> On the rising clock edge, Q copies D. The simplest and most commonly used flip-flop. Used in registers, pipelines, and synchronous designs.'},
+    JK:{inputs:['J','K'],
+        next:(j,k,q)=>{if(j&&k)return q?0:1;if(j)return 1;if(k)return 0;return q},
+        info:'<strong>JK Flip-Flop:</strong> Like SR but J=K=1 toggles the output instead of being invalid. J sets, K resets, both toggle. The most versatile flip-flop type.'},
+    T:{inputs:['T','-'],
+        next:(t,_,q)=>t?(q?0:1):q,
+        info:'<strong>T Flip-Flop:</strong> When T=1, output toggles on each clock edge. When T=0, output holds. Great for building counters - a chain of T flip-flops makes a binary counter.'}
+};
+
+function selectFF(type){
+    ffType=type;
+    document.querySelectorAll('#ff-select .toggle-btn').forEach(b=>b.classList.toggle('active',b.textContent===type+' '||b.textContent.startsWith(type)));
+    const ff=ffTypes[type];
+    $('ff-in1-label').textContent=ff.inputs[0];
+    $('ff-in2-label').textContent=ff.inputs[1];
+    $('ff-in2').style.display=ff.inputs[1]==='-'?'none':'flex';
+    $('ff-in2-label').style.display=ff.inputs[1]==='-'?'none':'';
+    $('ff-info').innerHTML=ff.info;
+    resetFF();
+}
+
+function toggleFFInput(idx){
+    ffInputs[idx]=ffInputs[idx]?0:1;
+    const btn=$('ff-in'+(idx+1));
+    btn.textContent=ffInputs[idx];
+    btn.className='input-btn '+(ffInputs[idx]?'on-state':'off');
+}
+
+function ffClockTick(){
+    const ff=ffTypes[ffType];
+    const newQ=ff.next(ffInputs[0],ffInputs[1],ffQ);
+    ffHistory.push({in1:ffInputs[0],in2:ffInputs[1],q:ffQ,qNext:newQ,clk:1});
+    ffQ=newQ;
+    ffClockCount++;
+}
+
+function toggleFFRun(){
+    ffRunning=!ffRunning;
+    $('ff-run-btn').textContent=ffRunning?'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" stroke="none"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" stroke="none"/></svg> Pause':'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Run';
+    $('ff-run-btn').classList.toggle('active',ffRunning);
+    if(ffRunning){ffTimer=setInterval(ffClockTick,500)}
+    else{clearInterval(ffTimer)}
+}
+
+function resetFF(){
+    ffRunning=false;clearInterval(ffTimer);
+    $('ff-run-btn').textContent='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Run';
+    $('ff-run-btn').classList.remove('active');
+    ffQ=0;ffHistory=[];ffClockCount=0;
+    ffInputs=[0,0];
+    $('ff-in1').textContent='0';$('ff-in1').className='input-btn off';
+    $('ff-in2').textContent='0';$('ff-in2').className='input-btn off';
+}
+
+// FF canvas
+(function(){
+    const canvas=$('ff-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=400*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2,H=200;
+        if(W===0){requestAnimationFrame(draw);return}
+        ctx.clearRect(0,0,W,400);
+
+        const pad=60,gW=W-pad*2;
+        const maxSteps=20;
+        const stepW=gW/maxSteps;
+        const histStart=Math.max(0,ffHistory.length-maxSteps);
+        const traces=ffTypes[ffType].inputs[1]==='-'?3:4;
+        const traceH=80;
+        const traceNames=ffTypes[ffType].inputs[1]==='-'?['CLK',ffTypes[ffType].inputs[0],'Q']:['CLK',ffTypes[ffType].inputs[0],ffTypes[ffType].inputs[1],'Q'];
+        const colors=[_tc().text3,_tc().blue,_tc().purple,_tc().green];
+        if(traces===3){colors[2]=_tc().green}
+
+        traceNames.forEach((name,ti)=>{
+            const baseY=20+ti*(traceH+5);
+            ctx.fillStyle=colors[ti];ctx.font='bold 11px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText(name,pad-8,baseY+traceH*0.3);
+
+            // Horizontal baseline
+            ctx.strokeStyle='rgba(148,163,184,0.1)';ctx.lineWidth=1;
+            ctx.beginPath();ctx.moveTo(pad,baseY+traceH*0.8);ctx.lineTo(W-10,baseY+traceH*0.8);ctx.stroke();
+
+            // Draw waveform
+            ctx.strokeStyle=colors[ti];ctx.lineWidth=2.5;ctx.beginPath();
+            let started=false;
+            for(let s=0;s<maxSteps;s++){
+                const hi=histStart+s;
+                if(hi>=ffHistory.length) break;
+                const h=ffHistory[hi];
+                let val;
+                if(ti===0) val=1; // CLK pulse
+                else if(traces===4){
+                    if(ti===1) val=h.in1;
+                    else if(ti===2) val=h.in2;
+                    else val=h.qNext;
+                } else {
+                    if(ti===1) val=h.in1;
+                    else val=h.qNext;
+                }
+
+                const x1=pad+s*stepW, x2=pad+(s+1)*stepW;
+                const yHi=baseY+traceH*0.1, yLo=baseY+traceH*0.8;
+
+                if(ti===0){
+                    // Clock: brief pulse
+                    if(!started){ctx.moveTo(x1,yLo);started=true}
+                    ctx.lineTo(x1,yHi);ctx.lineTo(x1+stepW*0.4,yHi);ctx.lineTo(x1+stepW*0.4,yLo);ctx.lineTo(x2,yLo);
+                } else {
+                    const y=val?yHi:yLo;
+                    if(!started){ctx.moveTo(x1,y);started=true}
+                    else ctx.lineTo(x1,y);
+                    ctx.lineTo(x2,y);
+                }
+            }
+            ctx.stroke();
+        });
+
+        // Current state indicator
+        ctx.fillStyle=_tc().amber;ctx.font='bold 16px JetBrains Mono';ctx.textAlign='left';
+        ctx.fillText('Q = '+ffQ,W-80,30);
+        ctx.fillStyle=_tc().text3;ctx.font='11px Inter';
+        ctx.fillText('Clock #'+ffClockCount,W-80,50);
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+    selectFF('SR');
+})();
+
+// ========================================================
+// LESSON 5: COUNTER VISUALIZER
+// ========================================================
+let counterType='up4', counterVal=0, counterClock=0, counterRunning=false, counterTimer=null, counterHistory=[];
+
+const counterTypes={
+    up4:{name:'4-bit Up',bits:4,
+        next:(v)=>(v+1)%16,
+        info:'<strong>4-bit Up Counter:</strong> Counts from 0000 (0) to 1111 (15) and wraps around. Each clock pulse increments the count by 1. This is the basis for timers, frequency dividers, and address generators in digital systems.'},
+    down4:{name:'4-bit Down',bits:4,
+        next:(v)=>(v-1+16)%16,
+        info:'<strong>4-bit Down Counter:</strong> Counts from 1111 (15) down to 0000 (0) and wraps. Used in countdown timers, watchdog circuits, and event counters.'},
+    ring:{name:'Ring',bits:4,
+        next:(v)=>{if(v===0)return 1;return((v<<1)&0xF)|((v>>3)&1)},
+        info:'<strong>Ring Counter:</strong> A single 1 circulates through the register: 0001→0010→0100→1000→0001. Only one bit is high at a time - great for sequencing, one-hot state machines, and LED chasers.'},
+    johnson:{name:'Johnson',bits:4,
+        next:(v)=>{const inv=(~v>>3)&1;return((v<<1)&0xF)|inv},
+        info:'<strong>Johnson Counter:</strong> The inverted MSB feeds back to LSB: 0000→0001→0011→0111→1111→1110→1100→1000→0000. Creates 2N unique states from N bits - used for glitch-free decoding and phase generation.'}
+};
+
+function selectCounter(type){
+    counterType=type;
+    const c=counterTypes[type];
+    document.querySelectorAll('#counter-select .toggle-btn').forEach(b=>b.classList.toggle('active',b.textContent.includes(c.name.split(' ').pop())));
+    $('counter-info').innerHTML=c.info;
+    resetCounter();
+}
+
+function counterStep(){
+    const c=counterTypes[counterType];
+    counterHistory.push(counterVal);
+    counterVal=c.next(counterVal);
+    counterClock++;
+    updateCounterDisplay();
+}
+
+function toggleCounterRun(){
+    counterRunning=!counterRunning;
+    $('counter-run-btn').textContent=counterRunning?'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" stroke="none"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" stroke="none"/></svg> Stop':'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Auto Run';
+    $('counter-run-btn').classList.toggle('active',counterRunning);
+    if(counterRunning){
+        const speed=parseInt($('counter-speed').value);
+        counterTimer=setInterval(counterStep,1000/speed);
+    } else clearInterval(counterTimer);
+}
+
+function resetCounter(){
+    counterRunning=false;clearInterval(counterTimer);
+    $('counter-run-btn').textContent='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Auto Run';$('counter-run-btn').classList.remove('active');
+    counterVal=counterType==='ring'?1:0;counterClock=0;counterHistory=[];
+    updateCounterDisplay();
+}
+
+function updateCounterDisplay(){
+    const c=counterTypes[counterType];
+    let bitsHtml='';
+    for(let i=c.bits-1;i>=0;i--){
+        const bit=(counterVal>>i)&1;
+        bitsHtml+=`<div class="gauge"><div class="gauge-value" style="color:${bit?_tc().green:_tc().text3}">${bit}</div><div class="gauge-name">Q${i}</div></div>`;
+    }
+    $('counter-bits').innerHTML=bitsHtml;
+    $('counter-decimal').textContent=counterVal;
+    $('counter-clock-count').textContent=counterClock;
+}
+
+$('counter-speed').addEventListener('input',function(){
+    $('counter-speed-val').textContent=this.value+' Hz';
+    if(counterRunning){
+        clearInterval(counterTimer);
+        counterTimer=setInterval(counterStep,1000/parseInt(this.value));
+    }
+});
+
+// Counter canvas
+(function(){
+    const canvas=$('counter-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=300*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2,H=300;
+        if(W===0){requestAnimationFrame(draw);return}
+        ctx.clearRect(0,0,W,H);
+
+        const pad=60,gW=W-pad*2;
+        const c=counterTypes[counterType];
+        const maxSteps=24;
+        const stepW=gW/maxSteps;
+        const histStart=Math.max(0,counterHistory.length-maxSteps+1);
+
+        // Draw bit traces
+        const traceH=50;
+        for(let bit=c.bits-1;bit>=0;bit--){
+            const ti=c.bits-1-bit;
+            const baseY=20+ti*(traceH+8);
+            const colors=[_tc().red,_tc().amber,_tc().blue,_tc().green];
+
+            ctx.fillStyle=colors[ti%4];ctx.font='bold 11px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText('Q'+bit,pad-8,baseY+traceH*0.4);
+
+            ctx.strokeStyle='rgba(148,163,184,0.08)';ctx.lineWidth=1;
+            ctx.beginPath();ctx.moveTo(pad,baseY+traceH*0.85);ctx.lineTo(W-10,baseY+traceH*0.85);ctx.stroke();
+
+            ctx.strokeStyle=colors[ti%4];ctx.lineWidth=2.5;ctx.beginPath();
+            let started=false;
+            for(let s=0;s<=maxSteps;s++){
+                const hi=histStart+s;
+                const val=hi<counterHistory.length?(counterHistory[hi]>>bit)&1:
+                          (hi===counterHistory.length?(counterVal>>bit)&1:-1);
+                if(val===-1) break;
+
+                const x=pad+s*stepW;
+                const yHi=baseY+traceH*0.1, yLo=baseY+traceH*0.85;
+                const y=val?yHi:yLo;
+                if(!started){ctx.moveTo(x,y);started=true}
+                else ctx.lineTo(x,y);
+                if(s<maxSteps) ctx.lineTo(x+stepW,y);
+            }
+            ctx.stroke();
+        }
+
+        // Decimal value bar at bottom
+        const barY=20+c.bits*(traceH+8);
+        ctx.fillStyle=_tc().text3;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='right';
+        ctx.fillText('Dec',pad-8,barY+12);
+        for(let s=0;s<=maxSteps;s++){
+            const hi=histStart+s;
+            const val=hi<counterHistory.length?counterHistory[hi]:
+                      (hi===counterHistory.length?counterVal:-1);
+            if(val===-1) break;
+            const x=pad+s*stepW+stepW/2;
+            ctx.fillStyle=_tc().text2;ctx.font='10px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText(val,x,barY+12);
+        }
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+    selectCounter('up4');
+    updateCounterDisplay();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // 0 - Truth Table Builder
+        {
+            title: 'Boolean Algebra & Logic Gates',
+            content: `
+<h3>Boolean Algebra Fundamentals</h3>
+<p>Digital systems use <strong>Boolean algebra</strong> - a mathematical system where variables can only be 0 (false) or 1 (true). George Boole formalized this in the 1850s, and Claude Shannon showed in 1937 that it could be implemented with electrical switching circuits - launching the digital age.</p>
+
+<h3>The Seven Fundamental Gates</h3>
+<table class="t-table">
+<tr><th>Gate</th><th>Expression</th><th>Output = 1 when...</th><th>Transistor Count (CMOS)</th></tr>
+<tr><td>NOT (Inverter)</td><td>Y = A'</td><td>Input is 0</td><td>2</td></tr>
+<tr><td>AND</td><td>Y = A · B</td><td>Both inputs are 1</td><td>6</td></tr>
+<tr><td>OR</td><td>Y = A + B</td><td>At least one input is 1</td><td>6</td></tr>
+<tr><td>NAND</td><td>Y = (A · B)'</td><td>NOT both 1 (any input is 0)</td><td>4</td></tr>
+<tr><td>NOR</td><td>Y = (A + B)'</td><td>Both inputs are 0</td><td>4</td></tr>
+<tr><td>XOR</td><td>Y = A ⊕ B</td><td>Inputs differ</td><td>8-12</td></tr>
+<tr><td>XNOR</td><td>Y = (A ⊕ B)'</td><td>Inputs are the same</td><td>8-12</td></tr>
+</table>
+
+<h3>Key Boolean Laws</h3>
+<div class="t-formula">De Morgan's: (A·B)' = A'+B' &nbsp;&nbsp;and&nbsp;&nbsp; (A+B)' = A'·B'</div>
+<p>De Morgan's theorems are the bridge between AND/OR operations and are essential for gate-level optimization. Other important laws include: idempotent (A·A=A), complement (A·A'=0), absorption (A+A·B=A), and consensus.</p>
+
+<div class="t-note"><strong>Universal gates:</strong> NAND and NOR are each "universal" - you can build any other gate from copies of just one type. In practice, NAND is preferred because NMOS in series (NAND pull-down) is faster than PMOS in series (NOR pull-up).</div>
+
+<div class="t-example"><strong>Example:</strong> To build an AND from NANDs: Y = ((A·B)')' = A·B. Wire a NAND gate, then pass its output through a second NAND with both inputs tied together (making it an inverter). Two NAND gates = one AND gate.</div>
+`
+        },
+        // 1 - Karnaugh Map
+        {
+            title: 'Karnaugh Maps & Simplification',
+            content: `
+<h3>Why Simplify?</h3>
+<p>A Boolean function can have many equivalent expressions. Simpler expressions use fewer gates, less silicon area, less power, and switch faster. <strong>Karnaugh maps (K-maps)</strong> provide a visual method to find the minimum sum-of-products (SOP) or product-of-sums (POS) expression.</p>
+
+<h3>How K-Maps Work</h3>
+<p>A K-map arranges truth table outputs in a grid where <strong>adjacent cells differ by exactly one variable</strong> (Gray code ordering). This means adjacent 1-cells can be grouped, and each group eliminates one variable from the expression.</p>
+
+<table class="t-table">
+<tr><th>Variables</th><th>K-Map Size</th><th>Max Groups</th></tr>
+<tr><td>2</td><td>2×2 (4 cells)</td><td>4</td></tr>
+<tr><td>3</td><td>2×4 (8 cells)</td><td>8</td></tr>
+<tr><td>4</td><td>4×4 (16 cells)</td><td>16</td></tr>
+<tr><td>5+</td><td>Unwieldy - use algorithmic methods</td><td>-</td></tr>
+</table>
+
+<h3>Grouping Rules</h3>
+<p>1. Groups must be rectangular and contain 1, 2, 4, 8, or 16 cells (powers of 2).</p>
+<p>2. Groups can wrap around edges (the map is toroidal - left connects to right, top to bottom).</p>
+<p>3. Every 1-cell must be covered by at least one group.</p>
+<p>4. Larger groups produce simpler terms (a group of 2 eliminates 1 variable, a group of 4 eliminates 2, etc.).</p>
+<p>5. Overlapping is allowed and encouraged - use the fewest, largest groups possible.</p>
+
+<h3>Don't-Care Conditions</h3>
+<p>Sometimes certain input combinations can never occur (e.g., BCD codes 1010-1111 for a decimal system). These are marked as "don't care" (X) and can be treated as either 0 or 1 - whichever produces larger groups and simpler logic.</p>
+
+<div class="t-example"><strong>Example:</strong> For F(A,B,C,D) with minterms {1,3,5,7,9,11,13,15}: all cells where D=1 are 1. The entire bottom row groups into one term: F = D. K-map makes this obvious visually, while algebraic simplification would require many steps.</div>
+
+<div class="t-warn"><strong>Beyond K-maps:</strong> For 5+ variables, use the <strong>Quine-McCluskey algorithm</strong> or <strong>Espresso heuristic</strong> - computer-based minimization tools used in real EDA software. K-maps remain invaluable for learning and for quick 2-4 variable problems.</div>
+`
+        },
+        // 2 - Circuit Composer
+        {
+            title: 'Combinational Circuit Design',
+            content: `
+<h3>Combinational vs. Sequential</h3>
+<p><strong>Combinational circuits</strong> have outputs that depend only on the current inputs - no memory, no history. Given the same inputs, they always produce the same outputs. Examples: adders, multiplexers, decoders, encoders. <strong>Sequential circuits</strong> (covered in the flip-flop lesson) have memory and outputs depend on both current inputs and past state.</p>
+
+<h3>Design Procedure</h3>
+<p>1. Define the problem - identify inputs and desired outputs.</p>
+<p>2. Write the truth table for all input combinations.</p>
+<p>3. Simplify using K-maps or Boolean algebra.</p>
+<p>4. Draw the gate-level schematic.</p>
+<p>5. Verify by tracing all input combinations through the circuit.</p>
+
+<h3>Common Combinational Blocks</h3>
+<table class="t-table">
+<tr><th>Block</th><th>Function</th><th>Inputs → Outputs</th></tr>
+<tr><td>Half Adder</td><td>Adds 2 bits</td><td>A, B → Sum, Carry</td></tr>
+<tr><td>Full Adder</td><td>Adds 2 bits + carry-in</td><td>A, B, C<sub>in</sub> → Sum, C<sub>out</sub></td></tr>
+<tr><td>Multiplexer (MUX)</td><td>Selects one of N inputs</td><td>Data + Select → Output</td></tr>
+<tr><td>Decoder</td><td>Activates one of 2<sup>N</sup> outputs</td><td>N select → 2<sup>N</sup> outputs</td></tr>
+<tr><td>Encoder</td><td>Encodes active input to binary</td><td>2<sup>N</sup> inputs → N outputs</td></tr>
+<tr><td>Comparator</td><td>Compares two numbers</td><td>A, B → (A>B, A=B, A<B)</td></tr>
+</table>
+
+<h3>The Ripple-Carry Adder</h3>
+<p>Chain N full adders together: each carry-out connects to the next stage's carry-in. An N-bit adder needs N full adders. The delay is proportional to N (carry ripples through all stages) - this limits speed for wide adders.</p>
+<div class="t-formula">Half Adder: Sum = A ⊕ B, &nbsp;Carry = A · B</div>
+<div class="t-formula">Full Adder: Sum = A ⊕ B ⊕ C<sub>in</sub>, &nbsp;C<sub>out</sub> = A·B + C<sub>in</sub>·(A ⊕ B)</div>
+
+<div class="t-note"><strong>Speed optimization:</strong> Carry-lookahead adders (CLA) compute all carries in parallel using generate (G=A·B) and propagate (P=A⊕B) signals. This reduces the delay from O(N) to O(log N), at the cost of more hardware. Modern CPUs use hybrid approaches.</div>
+`
+        },
+        // 3 - Flip-Flop Timing Lab
+        {
+            title: 'Flip-Flops & Sequential Logic',
+            content: `
+<h3>The Need for Memory</h3>
+<p>Combinational circuits have no memory - their outputs change instantly with inputs. To build computers, we need circuits that can <strong>store state</strong> - remember a bit value and hold it until told to change. This is the role of <strong>flip-flops</strong>, the fundamental memory element of digital systems.</p>
+
+<h3>Latch vs. Flip-Flop</h3>
+<p>A <strong>latch</strong> is level-sensitive - it's transparent (passes input to output) when the enable signal is HIGH, and holds the last value when enable goes LOW. A <strong>flip-flop</strong> is edge-triggered - it captures the input value only at the rising (or falling) edge of the clock signal and holds it until the next active edge. Flip-flops are preferred in synchronous design because they have a well-defined sampling instant.</p>
+
+<h3>Common Flip-Flop Types</h3>
+<table class="t-table">
+<tr><th>Type</th><th>Inputs</th><th>Behavior at Clock Edge</th><th>Use</th></tr>
+<tr><td>SR (Set-Reset)</td><td>S, R</td><td>S=1: Q→1, R=1: Q→0, S=R=1: forbidden</td><td>Basic memory, debouncing</td></tr>
+<tr><td>D (Data)</td><td>D</td><td>Q follows D at clock edge</td><td>Registers, pipelines (most common)</td></tr>
+<tr><td>JK</td><td>J, K</td><td>Like SR but J=K=1: Q toggles</td><td>Counters, legacy designs</td></tr>
+<tr><td>T (Toggle)</td><td>T</td><td>T=1: Q toggles, T=0: Q holds</td><td>Counters, frequency dividers</td></tr>
+</table>
+
+<h3>Timing Parameters</h3>
+<div class="t-formula">t<sub>setup</sub>: D must be stable BEFORE the clock edge</div>
+<div class="t-formula">t<sub>hold</sub>: D must remain stable AFTER the clock edge</div>
+<div class="t-formula">t<sub>clk-to-q</sub>: Delay from clock edge to Q output changing</div>
+<p>Violating setup time causes <strong>metastability</strong> - the flip-flop output oscillates unpredictably between 0 and 1 before eventually settling. This is a critical concern when crossing clock domains.</p>
+
+<div class="t-formula">f<sub>max</sub> = 1 / (t<sub>clk-to-q</sub> + t<sub>comb</sub> + t<sub>setup</sub>)</div>
+<p>The maximum clock frequency is limited by the slowest path between any two flip-flops (the <strong>critical path</strong>).</p>
+
+<div class="t-warn"><strong>Metastability:</strong> When a flip-flop's setup/hold times are violated (common when sampling asynchronous signals), the output can enter an unstable state for an unpredictable duration. Synchronizer chains (2-3 flip-flops in series) reduce the probability of metastability propagating, though they can never eliminate it entirely.</div>
+`
+        },
+        // 4 - Counter Visualizer
+        {
+            title: 'Digital Counters',
+            content: `
+<h3>What Is a Counter?</h3>
+<p>A <strong>counter</strong> is a sequential circuit that cycles through a predetermined sequence of states, advancing one step per clock edge. Counters are fundamental building blocks used for counting events, generating timing sequences, dividing clock frequencies, and creating addresses for memory access.</p>
+
+<h3>Counter Types</h3>
+<table class="t-table">
+<tr><th>Type</th><th>Sequence</th><th>Example (3-bit)</th><th>Application</th></tr>
+<tr><td>Up counter</td><td>0, 1, 2, ... 2<sup>N</sup>−1, 0, ...</td><td>000→001→010→...→111→000</td><td>Event counting, address generation</td></tr>
+<tr><td>Down counter</td><td>2<sup>N</sup>−1, ... 2, 1, 0, 2<sup>N</sup>−1, ...</td><td>111→110→101→...→000→111</td><td>Timers, countdown sequences</td></tr>
+<tr><td>Up/Down</td><td>Either direction</td><td>Controlled by direction input</td><td>Position encoders, volume control</td></tr>
+<tr><td>Ring counter</td><td>One-hot rotating</td><td>001→010→100→001</td><td>Sequencers, state machines</td></tr>
+<tr><td>Johnson counter</td><td>Twisted ring</td><td>000→001→011→111→110→100→000</td><td>Glitch-free decoded outputs</td></tr>
+<tr><td>LFSR</td><td>Pseudo-random</td><td>Varies</td><td>Random number generation, CRC</td></tr>
+</table>
+
+<h3>Synchronous vs. Asynchronous (Ripple)</h3>
+<p><strong>Synchronous counters:</strong> All flip-flops share the same clock. State transitions happen simultaneously. Faster and glitch-free, but require more complex logic to determine which flip-flops toggle.</p>
+<p><strong>Asynchronous (ripple) counters:</strong> Each flip-flop's output clocks the next stage. Simpler design - just chain T flip-flops - but the delay accumulates through each stage, causing "ripple" glitches and limiting speed.</p>
+
+<div class="t-formula">Ripple delay = N × t<sub>clk-to-q</sub> &nbsp;&nbsp;(N = number of bits)</div>
+
+<h3>Modulo-N Counters</h3>
+<p>An N-bit binary counter counts from 0 to 2<sup>N</sup>−1 (modulo 2<sup>N</sup>). For arbitrary modulus (e.g., mod-10 for BCD), add a reset condition: when the count reaches the target value, force all flip-flops back to 0. A mod-10 counter (decade counter) counts 0000 through 1001, then resets - this is the basis of BCD counting used in digital clocks and frequency counters.</p>
+
+<div class="t-example"><strong>Example:</strong> A 4-bit synchronous up counter uses 4 D flip-flops. The toggle condition for bit n is: all lower bits (0 through n−1) must be 1. Bit 0 toggles every clock. Bit 1 toggles when bit 0 = 1. Bit 2 toggles when bits 0 AND 1 = 1. This creates the binary counting sequence.</div>
+
+<div class="t-note"><strong>Frequency division:</strong> Each counter stage divides the clock frequency by 2. A 4-bit counter's MSB (bit 3) toggles at f<sub>clk</sub>/16. This is how crystal oscillator frequencies (e.g., 32.768 kHz in watches) are divided down to 1 Hz for seconds counting: 32768 = 2<sup>15</sup>, so 15 stages produce exactly 1 Hz.</div>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (!theories[lessonIndex]) return;
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeTheory(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory(); });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "toggle", "q": "Fill in the output column of this truth table for: Alarm = (Door_Open AND System_Armed) OR Panic_Button.", "config": {"inputs": [["D", "S", "P"], [0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 1, 1], [1, 0, 0], [1, 0, 1], [1, 1, 0], [1, 1, 1]], "answers": [0, 1, 0, 1, 0, 1, 1, 1]}, "explain_correct": "Alarm = (D AND S) OR P. Row by row: 000->0, 001->1, 010->0, 011->1, 100->0, 101->1, 110->1, 111->1.", "explain_incorrect": "Apply (D AND S) OR P to each row: any row with P=1 outputs 1. Without P, only D=1 AND S=1 gives 1."}, {"type": "mc", "q": "A 4-bit ripple counter at 100MHz: each flip-flop has 8ns propagation delay. What's the max safe counting frequency?", "options": ["About 31.25 MHz (1 / (4 * 8ns))", "100 MHz", "50 MHz", "12.5 MHz"], "answer": 0, "explain_correct": "Total propagation delay = 4 stages * 8ns = 32ns. The counter must finish propagating before the next clock edge. Max frequency = 1/32ns = 31.25 MHz.", "explain_incorrect": "4 flip-flops * 8ns = 32ns total delay. Max frequency = 1/32ns = 31.25 MHz. Above this, glitches appear in the count."}, {"type": "mc", "q": "An SR latch has S=1 and R=1 simultaneously. What happens?", "options": ["Both outputs go to 0, creating an invalid/forbidden state", "Both outputs go to 1", "The latch oscillates", "Output depends on which input arrived first"], "answer": 0, "explain_correct": "With NOR-gate SR latch: S=R=1 forces both Q and Q_bar to 0, which contradicts the requirement that they be complements. When both inputs return to 0, the final state is unpredictable (race condition). This is the forbidden state.", "explain_incorrect": "S=R=1 forces both outputs to the same value (both 0 for NOR implementation), violating the Q/Q_bar complementary requirement. The state when inputs release is indeterminate."}, {"type": "match", "q": "Match each flip-flop type to its characteristic equation.", "pairs": [["D Flip-Flop", "Q_next = D"], ["JK Flip-Flop", "Q_next = J*Q_bar + K_bar*Q"], ["T Flip-Flop", "Q_next = T XOR Q"], ["SR Flip-Flop", "Q_next = S + R_bar*Q (S*R=0)"]], "explain_correct": "D: next state = input D. JK: J sets, K resets, both toggles. T: toggle when T=1. SR: set or reset with S*R=0 constraint.", "explain_incorrect": "D: Q_next=D. JK: Q_next=J*Qbar+Kbar*Q. T: Q_next=T^Q. SR: Q_next=S+Rbar*Q."}, {"type": "fill", "q": "A traffic light controller needs states: Green, Yellow, Red, Left-Turn-Green. Minimum number of flip-flops needed?", "config": {"unit": "", "answer": 2, "tolerance": 0}, "explain_correct": "4 states require ceil(log2(4)) = 2 flip-flops. 2 bits can encode 4 states (00, 01, 10, 11).", "explain_incorrect": "4 states need 2 flip-flops (2^2 = 4 possible states)."}, {"type": "order", "q": "Sort these solutions for combinational logic glitches from MOST to LEAST effective.", "items": ["Synchronous design with registered outputs", "Gray code state encoding", "Output glitch filtering with capacitor", "Adding consensus terms to logic"], "answer": [0, 1, 3, 2], "explain_correct": "Registered outputs completely eliminate glitches at the output. Gray code reduces transitions. Consensus terms cover static hazards. Capacitor filtering is a band-aid that may not work at all speeds.", "explain_incorrect": "Synchronous registration > Gray code > consensus terms > capacitor filtering, ranked by reliability and generality."}, {"type": "fill", "q": "A 16-to-1 multiplexer needs how many select lines?", "config": {"unit": "", "answer": 4, "tolerance": 0}, "explain_correct": "A 2^n to 1 MUX needs n select lines. 16 = 2^4, so 4 select lines.", "explain_incorrect": "16-to-1 MUX: log2(16) = 4 select lines."}, {"type": "mc", "q": "A Johnson counter with 4 flip-flops produces how many unique states before repeating?", "options": ["8 states (2N for N flip-flops)", "4 states", "16 states", "32 states"], "answer": 0, "explain_correct": "A Johnson (twisted ring) counter with N flip-flops produces 2N unique states. With 4 flip-flops: 2*4 = 8 unique states before the sequence repeats.", "explain_incorrect": "Johnson counter: 2N states for N flip-flops. 4 flip-flops = 8 states: 0000, 1000, 1100, 1110, 1111, 0111, 0011, 0001, then repeat."}, {"type": "mc", "q": "De Morgan's theorem: NOT(A AND B) equals which expression?", "options": ["NOT(A) OR NOT(B)", "NOT(A) AND NOT(B)", "A OR B", "NOT(A OR B)"], "answer": 0, "explain_correct": "De Morgan's: NOT(A AND B) = NOT(A) OR NOT(B). The complement of an AND is an OR of complements. This is fundamental to converting between gate types.", "explain_incorrect": "De Morgan's theorem: break the bar, change the sign. NOT(A*B) = A_bar + B_bar."}, {"type": "mc", "q": "A D flip-flop has setup time 3ns. Data changes 2ns before the clock edge. Will the output be reliable?", "options": ["No - setup time is violated (need 3ns, only have 2ns)", "Yes - 2ns is sufficient", "Only if hold time is also met", "It depends on the clock frequency"], "answer": 0, "explain_correct": "Setup time requires data to be stable for at least 3ns before the clock edge. Data changing only 2ns before violates this requirement, potentially causing metastability and unreliable output.", "explain_incorrect": "Setup time violation: data must be stable 3ns before clock edge, but it changes only 2ns before. This causes potential metastability."}, {"type": "mc", "q": "You have only NAND gates. What is the minimum number needed to build an XOR gate?", "options": ["4 NAND gates", "3 NAND gates", "5 NAND gates", "2 NAND gates"], "answer": 0, "explain_correct": "XOR from NANDs: A XOR B = NAND(NAND(A, NAND(A,B)), NAND(B, NAND(A,B))). This uses 4 NAND gates total.", "explain_incorrect": "XOR requires 4 NAND gates: one shared NAND(A,B), two NANDs for NAND(A,x) and NAND(B,x), and one final NAND to combine."}, {"type": "mc", "q": "What advantage does a synchronous counter have over a ripple counter?", "options": ["No accumulated propagation delay - all flip-flops clock simultaneously", "Lower power consumption", "Fewer flip-flops needed", "Simpler design"], "answer": 0, "explain_correct": "In a synchronous counter, all flip-flops are clocked simultaneously, so the output is valid after just one flip-flop delay regardless of counter width. Ripple counters accumulate delay through each stage.", "explain_incorrect": "Synchronous: all FF clock together, single FF delay. Ripple: delays accumulate (N * t_pd), limiting speed and causing glitches."}, {"type": "fill", "q": "A 4-bit binary counter counts from 0000 to 1111. How many states does it have?", "config": {"unit": "states", "answer": 16, "tolerance": 0}, "explain_correct": "4 bits can represent 2^4 = 16 different values: 0 through 15, giving 16 states.", "explain_incorrect": "2^4 = 16 states (0000 through 1111)."}, {"type": "mc", "q": "What is the key difference between a latch and a flip-flop?", "options": ["A flip-flop is edge-triggered; a latch is level-sensitive", "A latch is faster than a flip-flop", "A flip-flop can store more bits", "A latch uses more transistors"], "answer": 0, "explain_correct": "A latch is transparent when the enable signal is active (level-sensitive). A flip-flop captures data only on the clock edge (rising or falling) and holds it regardless of subsequent input changes. This edge-triggering makes flip-flops essential for synchronous design.", "explain_incorrect": "Latch: level-sensitive (transparent when enabled). Flip-flop: edge-triggered (captures data only on clock transition). This distinction is fundamental to synchronous digital design."}, {"type": "mc", "q": "An engineer's Verilog 'always' block infers a latch instead of a flip-flop. What's the most likely coding error?", "options": ["Missing 'else' clause in an if-statement (incomplete assignment)", "Wrong sensitivity list", "Using blocking instead of non-blocking assignment", "Missing clock signal"], "answer": 0, "explain_correct": "When a combinational always block has an if-statement without a corresponding else, the synthesis tool must remember the previous value when the condition is false - this creates a latch. Complete if-else chains or default assignments prevent this.", "explain_incorrect": "Incomplete if-else: when the else is missing, the output must hold its value when the condition is false, inferring unwanted latch storage."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

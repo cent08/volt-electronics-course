@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 14: Memory Compilers & SRAM Design - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--rose:#f43f5e;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--rose:#e11d48;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--rose);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(244,63,94,0.15);border-color:rgba(244,63,94,0.3);color:var(--rose)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+        @media(max-width:800px){.sim-row{grid-template-columns:1fr}}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--rose);cursor:pointer;box-shadow:0 0 10px rgba(244,63,94,0.4)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--rose);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1rem 1.5rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;letter-spacing:0.03em}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:700}
+        .gauge-unit{font-size:0.8rem;color:var(--text3);margin-top:0.25rem}
+        .gauge-name{font-size:0.85rem;color:var(--text2);margin-top:0.25rem}
+        .toggle-row{display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;font-family:'Inter',sans-serif}
+        .toggle-btn:hover{background:var(--bg4);color:var(--text)}
+        .toggle-btn.active{background:rgba(244,63,94,0.15);border-color:rgba(244,63,94,0.3);color:var(--rose)}
+        .step-controls{display:flex;gap:0.5rem;align-items:center;margin:1rem 0}
+        .step-btn{padding:8px 20px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text);cursor:pointer;font-size:0.9rem;font-weight:500;font-family:'Inter',sans-serif;transition:all 0.2s}
+        .step-btn:hover{background:var(--bg4);border-color:rgba(244,63,94,0.3)}
+        .step-btn.primary{background:linear-gradient(135deg,var(--rose),var(--amber));border:none;color:#fff}
+        .step-btn.primary:hover{box-shadow:0 4px 15px rgba(244,63,94,0.3)}
+        .step-indicator{font-family:'JetBrains Mono',monospace;color:var(--rose);font-weight:600;font-size:0.95rem;min-width:100px;text-align:center}
+        .select-group{margin-bottom:1.5rem}
+        .select-group label{font-size:0.9rem;display:block;margin-bottom:0.5rem}
+        .select-group select{width:100%;padding:8px 12px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Inter',sans-serif;font-size:0.9rem;cursor:pointer}
+        .select-group select:focus{outline:none;border-color:var(--rose)}
+        .arch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;margin-bottom:1.5rem}
+        @media(max-width:800px){.arch-grid{grid-template-columns:repeat(2,1fr)}}
+        .arch-card{padding:12px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;text-align:center;transition:all 0.2s;font-size:0.85rem;font-weight:600}
+        .arch-card:hover{background:var(--bg4);border-color:rgba(244,63,94,0.3)}
+        .arch-card.active{background:rgba(244,63,94,0.15);border-color:rgba(244,63,94,0.5);color:var(--rose)}
+        .arch-card .sub{font-size:0.75rem;font-weight:400;color:var(--text3);margin-top:2px}
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+        .completion-banner{text-align:center;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;background:linear-gradient(180deg,transparent,rgba(244,63,94,0.05))}
+        .completion-banner h2{font-size:1.8rem;margin-bottom:0.5rem;background:linear-gradient(135deg,var(--rose),var(--amber));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .completion-banner p{color:var(--text2);max-width:500px;margin:0 auto}
+        .completion-banner a{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:10px;background:linear-gradient(135deg,var(--rose),var(--amber));border:none;color:#fff;text-decoration:none;font-weight:600;margin-top:1.5rem;transition:all 0.2s}
+        .completion-banner a:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(244,63,94,0.3)}
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.25);color:var(--rose);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(244,63,94,0.22);border-color:rgba(244,63,94,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(244,63,94,0.08);border-left:3px solid var(--rose);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+<nav>
+    <a href="../index.html" class="nav-logo"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> CircuitViz</a>
+    <span class="nav-sep">›</span>
+    <a href="../index.html">Modules</a>
+    <span class="nav-sep">›</span>
+    <span class="nav-module">Module 14: Memory Compilers & SRAM</span>
+</nav>
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="1"/><line x1="2" y1="6" x2="14" y2="6"/><line x1="2" y1="10" x2="14" y2="10"/><line x1="6" y1="2" x2="6" y2="14"/><line x1="10" y1="2" x2="10" y2="14"/></svg> Module 14: Memory Compilers & SRAM Design</h1>
+    <p>Explore how memory works at every level - from individual SRAM cells to full memory compiler architectures. Interactive simulations reveal how parameters like NW, NB, CM, and BK shape the memory blocks inside modern chips.</p>
+</div>
+<div class="lesson-tabs">
+    <div class="lesson-tab active" onclick="showLesson(0)">1. Memory Types</div>
+    <div class="lesson-tab" onclick="showLesson(1)">2. SRAM Read/Write</div>
+    <div class="lesson-tab" onclick="showLesson(2)">3. Cell Variants</div>
+    <div class="lesson-tab" onclick="showLesson(3)">4. SRAM Architecture</div>
+    <div class="lesson-tab" onclick="showLesson(4)">5. Compiler Classes</div>
+    <div class="lesson-tab" onclick="showLesson(5)">6. Compiler Params</div>
+    <div class="lesson-tab" onclick="showLesson(6)">7. Timing & Power</div>
+    <div class="lesson-tab" onclick="showLesson(7)">8. Output & Integration</div>
+    <div class="lesson-tab" onclick="showLesson(8)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+<div class="lesson-content">
+
+<!-- ==================== LESSON 1: MEMORY TYPE EXPLORER ==================== -->
+<div class="lesson-panel active" id="lesson0">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 5h6M5 8h6M5 11h4"/></svg> Memory Type Explorer</h2>
+        <div>
+            <span class="sim-hint">Click each memory type to see its cell structure, then compare with the radar chart</span>
+            <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        </div>
+    </div>
+    <div class="toggle-row" id="mem-type-btns">
+        <button class="toggle-btn active" onclick="setMemType(0)">SRAM</button>
+        <button class="toggle-btn" onclick="setMemType(1)">DRAM</button>
+        <button class="toggle-btn" onclick="setMemType(2)">Flash</button>
+        <button class="toggle-btn" onclick="setMemType(3)">ROM</button>
+        <button class="toggle-btn" onclick="setMemType(4)">MRAM</button>
+        <button class="toggle-btn" onclick="setMemType(5)">RRAM</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <canvas id="mem-cell-canvas" width="560" height="400"></canvas>
+            <div class="info-card" id="mem-info" style="margin-top:1rem">
+                <strong>SRAM (Static RAM):</strong> Uses 6 transistors in cross-coupled inverter configuration. Data is held as long as power is on - no refresh needed. Fastest volatile memory, used in CPU caches (L1/L2/L3). Cell size ~120 F².
+            </div>
+        </div>
+        <div>
+            <canvas id="mem-radar-canvas" width="560" height="400"></canvas>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="mem-read-t">0.5</div><div class="gauge-unit">ns</div><div class="gauge-name">Read Time</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="mem-write-t">0.5</div><div class="gauge-unit">ns</div><div class="gauge-name">Write Time</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="mem-cell-sz">120</div><div class="gauge-unit">F²</div><div class="gauge-name">Cell Size</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--rose)" id="mem-endurance">∞</div><div class="gauge-unit">cycles</div><div class="gauge-name">Endurance</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 2: SRAM READ & WRITE ==================== -->
+<div class="lesson-panel" id="lesson1">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="1"/><path d="M5 6l3 4 3-4"/><path d="M5 10l3-4 3 4"/></svg> 6T SRAM Cell - Read & Write Operations</h2>
+        <div>
+            <span class="sim-hint">Select an operation mode and step through the animated sequence</span>
+            <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        </div>
+    </div>
+    <div class="toggle-row" id="sram-op-btns">
+        <button class="toggle-btn active" onclick="setSramOp(0)">Hold</button>
+        <button class="toggle-btn" onclick="setSramOp(1)">Read</button>
+        <button class="toggle-btn" onclick="setSramOp(2)">Write 0</button>
+        <button class="toggle-btn" onclick="setSramOp(3)">Write 1</button>
+    </div>
+    <div class="step-controls" id="sram-step-controls" style="display:none">
+        <button class="step-btn" onclick="sramStep(-1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M10 3L5 8l5 5"/></svg> Prev</button>
+        <span class="step-indicator" id="sram-step-label">Step 1 / 4</span>
+        <button class="step-btn" onclick="sramStep(1)">Next <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg></button>
+        <button class="step-btn primary" id="sram-play-btn" onclick="sramTogglePlay()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Play</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <canvas id="sram-cell-canvas" width="560" height="500"></canvas>
+        </div>
+        <div>
+            <canvas id="sram-timing-canvas" width="560" height="300"></canvas>
+            <div class="info-card" id="sram-op-info" style="margin-top:1rem">
+                <strong>Hold Mode:</strong> Wordline (WL) is LOW - access transistors M5, M6 are OFF. The cross-coupled inverters (M1-M4) maintain the stored value indefinitely. Node Q holds the data bit, Q̄ holds its complement.
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 3: CELL VARIANTS ==================== -->
+<div class="lesson-panel" id="lesson2">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="3"/><circle cx="11" cy="5" r="3"/><circle cx="8" cy="11" r="3"/></svg> SRAM Cell Variants - 6T vs 8T vs 10T</h2>
+        <div>
+            <span class="sim-hint">Compare cell structures and see how stability changes with supply voltage</span>
+            <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        </div>
+    </div>
+    <div class="toggle-row" id="cell-var-btns">
+        <button class="toggle-btn active" onclick="setCellVar(0)">6T Cell</button>
+        <button class="toggle-btn" onclick="setCellVar(1)">8T Cell</button>
+        <button class="toggle-btn" onclick="setCellVar(2)">10T Cell</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <canvas id="cell-schematic-canvas" width="560" height="420"></canvas>
+            <div class="info-card" id="cell-var-info" style="margin-top:1rem">
+                <strong>6T SRAM Cell:</strong> The standard - 2 cross-coupled inverters + 2 access transistors. Smallest area (1×), but read operation disturbs the stored value (read disturb). Fails at low VDD (~0.6V) due to poor noise margins.
+            </div>
+        </div>
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Supply Voltage (VDD)</span><span class="val" id="cell-vdd-val">1.0 V</span></div>
+                <input type="range" id="cell-vdd" min="3" max="12" step="1" value="10" oninput="updateCellVar()">
+            </div>
+            <canvas id="cell-snm-canvas" width="560" height="300"></canvas>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="cell-snm">280</div><div class="gauge-unit">mV</div><div class="gauge-name">Read SNM</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="cell-area">1.0</div><div class="gauge-unit">×</div><div class="gauge-name">Rel. Area</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--rose)" id="cell-vmin">0.6</div><div class="gauge-unit">V</div><div class="gauge-name">V<sub>min</sub></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 4: SRAM ARCHITECTURE ==================== -->
+<div class="lesson-panel" id="lesson3">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="1" width="14" height="14" rx="1"/><line x1="1" y1="5" x2="15" y2="5"/><line x1="5" y1="5" x2="5" y2="15"/></svg> SRAM Architecture - Peripheral Circuits</h2>
+        <div>
+            <span class="sim-hint">Click any block to zoom in, or trace the full read/write data path</span>
+            <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        </div>
+    </div>
+    <div class="toggle-row">
+        <button class="toggle-btn active" id="arch-overview-btn" onclick="setArchView('overview')">Overview</button>
+        <button class="toggle-btn" id="arch-read-btn" onclick="setArchView('read')">Trace Read Path</button>
+        <button class="toggle-btn" id="arch-write-btn" onclick="setArchView('write')">Trace Write Path</button>
+    </div>
+    <canvas id="arch-canvas" width="1120" height="550"></canvas>
+    <div class="info-card" id="arch-info" style="margin-top:1rem">
+        <strong>SRAM Architecture Overview:</strong> A complete SRAM macro consists of the bit cell array at the center, surrounded by peripheral circuits: Row Decoder (address → wordline), Column Mux (selects columns), Sense Amplifiers (detect tiny voltage differences), Write Drivers (force bitlines), and Precharge circuits (prepare bitlines before read). Click any block to explore its internal circuit.
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 5: COMPILER CLASSIFICATIONS ==================== -->
+<div class="lesson-panel" id="lesson4">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M3 8c1-3 2-3 3 0s2 3 3 0 2-3 3 0"/></svg> Memory Compiler Classifications & Architectures</h2>
+        <div>
+            <span class="sim-hint">Select architectures to compare their bit cells, ports, and trade-offs</span>
+            <button class="theory-btn" onclick="openTheory(4)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        </div>
+    </div>
+    <div class="arch-grid" id="arch-class-grid">
+        <div class="arch-card active" onclick="setArchClass(0)">ROM<div class="sub">1T-2T, Read-Only</div></div>
+        <div class="arch-card" onclick="setArchClass(1)">HD1P<div class="sub">6T, 1RW</div></div>
+        <div class="arch-card" onclick="setArchClass(2)">HD2P<div class="sub">8T, 1R+1W</div></div>
+        <div class="arch-card" onclick="setArchClass(3)">HD1PRF<div class="sub">8T RF, 1R+1W</div></div>
+        <div class="arch-card" onclick="setArchClass(4)">HD2PRF<div class="sub">10T-12T, 2R+1W</div></div>
+        <div class="arch-card" onclick="setArchClass(5)">HSSP<div class="sub">6T Large, 1RW</div></div>
+        <div class="arch-card" onclick="setArchClass(6)">UHDSP<div class="sub">6T Small, 1RW</div></div>
+        <div class="arch-card" onclick="setArchClass(7)">EHDSP<div class="sub">6T Min, 1RW</div></div>
+    </div>
+    <div class="sim-row">
+        <div>
+            <canvas id="class-cell-canvas" width="560" height="420"></canvas>
+        </div>
+        <div>
+            <canvas id="class-scatter-canvas" width="560" height="420"></canvas>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="class-area">0.3</div><div class="gauge-unit">×</div><div class="gauge-name">Rel. Area</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="class-speed">Med</div><div class="gauge-name">Speed</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="class-power">Low</div><div class="gauge-name">Power</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--rose)" id="class-ports">1R</div><div class="gauge-name">Ports</div></div>
+            </div>
+        </div>
+    </div>
+    <div class="info-card" id="class-info">
+        <strong>ROM - Read-Only Memory:</strong> Stores fixed data using 1T or 2T diffusion-programmed cells - the smallest possible bit cell. Data is mask-programmed during fabrication and cannot change. Used for boot ROM, lookup tables, and constant storage.
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 6: COMPILER PARAMETERS ==================== -->
+<div class="lesson-panel" id="lesson5">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4"/></svg> Memory Compiler Parameters</h2>
+        <div>
+            <span class="sim-hint">Adjust NW, NB, CM, BK, and Center Decode - watch the floorplan reshape in real time</span>
+            <button class="theory-btn" onclick="openTheory(5)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        </div>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>NW (Words / Depth)</span><span class="val" id="cp-nw-val">256</span></div>
+                <input type="range" id="cp-nw" min="0" max="5" step="1" value="1" oninput="updateCompiler()">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>NB (Bits / Width)</span><span class="val" id="cp-nb-val">32</span></div>
+                <input type="range" id="cp-nb" min="0" max="4" step="1" value="2" oninput="updateCompiler()">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>CM (Column Mux)</span><span class="val" id="cp-cm-val">4</span></div>
+                <input type="range" id="cp-cm" min="0" max="4" step="1" value="2" oninput="updateCompiler()">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>BK (Banks)</span><span class="val" id="cp-bk-val">1</span></div>
+                <input type="range" id="cp-bk" min="0" max="2" step="1" value="0" oninput="updateCompiler()">
+            </div>
+            <div class="toggle-row">
+                <button class="toggle-btn" id="cp-cd-btn" onclick="toggleCenterDecode()">Center Decode: OFF</button>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="cp-rows">64</div><div class="gauge-name">Array Rows</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="cp-cols">128</div><div class="gauge-name">Array Cols</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="cp-cells">8192</div><div class="gauge-name">Total Cells</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--rose)" id="cp-sa">32</div><div class="gauge-name">Sense Amps</div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula">Rows = NW/CM = <span id="cp-formula-rows" style="color:var(--cyan)">64</span> &nbsp;|&nbsp; Cols = NB×CM = <span id="cp-formula-cols" style="color:var(--amber)">128</span></div>
+            </div>
+            <div class="info-card" id="cp-info">
+                <strong>Column Mux (CM):</strong> Determines how many columns share one sense amplifier. Higher CM means fewer rows (shorter bitlines) but more columns (wider array). CM=1 is tallest/narrowest, CM=16 is flattest/widest. Trade-off: higher CM reduces area but increases column decoder delay.
+            </div>
+        </div>
+        <div>
+            <canvas id="cp-floorplan-canvas" width="560" height="550"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 7: TIMING & POWER ==================== -->
+<div class="lesson-panel" id="lesson6">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 12h2v-8h3v8h3v-8h3v8h2"/></svg> SRAM Timing & Power Analysis</h2>
+        <div>
+            <span class="sim-hint">Adjust array size and see how timing and power scale</span>
+            <button class="theory-btn" onclick="openTheory(6)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        </div>
+    </div>
+    <div class="toggle-row" id="tp-mode-btns">
+        <button class="toggle-btn active" onclick="setTPMode(0)">Read Timing</button>
+        <button class="toggle-btn" onclick="setTPMode(1)">Write Timing</button>
+        <button class="toggle-btn" onclick="setTPMode(2)">Power Breakdown</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Array Rows</span><span class="val" id="tp-rows-val">256</span></div>
+                <input type="range" id="tp-rows" min="32" max="1024" step="32" value="256" oninput="updateTP()">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Array Columns</span><span class="val" id="tp-cols-val">128</span></div>
+                <input type="range" id="tp-cols" min="32" max="512" step="32" value="128" oninput="updateTP()">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Clock Period</span><span class="val" id="tp-clk-val">2.0 ns</span></div>
+                <input type="range" id="tp-clk" min="5" max="50" step="1" value="20" oninput="updateTP()">
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="tp-access">0.82</div><div class="gauge-unit">ns</div><div class="gauge-name">Access Time</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="tp-cycle">2.0</div><div class="gauge-unit">ns</div><div class="gauge-name">Cycle Time</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--rose)" id="tp-power">1.2</div><div class="gauge-unit">mW</div><div class="gauge-name">Total Power</div></div>
+            </div>
+            <div class="info-card" id="tp-info">
+                <strong>Read Access Time:</strong> Composed of decoder delay + wordline rise time + bitline development + sense amplifier latching + output buffer. Larger arrays have longer bitlines (more capacitance) and longer wordlines (more RC delay), increasing access time.
+            </div>
+        </div>
+        <div>
+            <canvas id="tp-canvas" width="560" height="500"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 8: COMPILER OUTPUT & INTEGRATION ==================== -->
+<div class="lesson-panel" id="lesson7">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><rect x="5" y="5" width="6" height="6" rx="1"/><path d="M8 2v3M8 11v3M2 8h3M11 8h3"/></svg> Memory Compiler Output & SoC Integration</h2>
+        <div>
+            <span class="sim-hint">Explore what the compiler generates - from layout to timing models</span>
+            <button class="theory-btn" onclick="openTheory(7)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        </div>
+    </div>
+    <div class="toggle-row" id="out-view-btns">
+        <button class="toggle-btn active" onclick="setOutView(0)">Layout (GDS)</button>
+        <button class="toggle-btn" onclick="setOutView(1)">Timing (.lib)</button>
+        <button class="toggle-btn" onclick="setOutView(2)">SoC Integration</button>
+        <button class="toggle-btn" onclick="setOutView(3)">Compiler Compare</button>
+    </div>
+    <canvas id="out-canvas" width="1120" height="520"></canvas>
+    <div class="info-card" id="out-info" style="margin-top:1rem">
+        <strong>Layout (GDS):</strong> The memory compiler generates a complete physical layout in GDSII format - the industry standard for IC mask data. The regular array pattern of bit cells is clearly visible, surrounded by peripheral circuits. Each layer (poly, metal1, metal2, via) is assigned a distinct color.
+    </div>
+</div>
+</div>
+
+</div><!-- end lesson-content -->
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m13-vlsi-fabrication.html">← Module 13: VLSI Fabrication</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+</div>
+
+<div class="completion-banner">
+    <h2><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="1"/><line x1="2" y1="6" x2="14" y2="6"/><line x1="2" y1="10" x2="14" y2="10"/><line x1="6" y1="2" x2="6" y2="14"/><line x1="10" y1="2" x2="10" y2="14"/></svg> Module 14 Complete!</h2>
+    <p>You've mastered memory design - from individual SRAM cells to full compiler architectures. You understand how NW, NB, CM, BK, and architecture choices shape every memory block in modern SoCs.</p>
+    <a href="../index.html">← Back to All Modules</a>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim(),rose:s.getPropertyValue('--rose').trim()||'#f43f5e'};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+/* ===== GLOBAL: Lesson Tab Switching ===== */
+function showLesson(n){
+    document.querySelectorAll('.lesson-panel').forEach((p,i)=>{p.classList.toggle('active',i===n)});
+    document.querySelectorAll('.lesson-tab').forEach((t,i)=>{t.classList.toggle('active',i===n)});
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+}
+
+/* ========================================================================
+   LESSON 1: MEMORY TYPE EXPLORER
+   ======================================================================== */
+(function(){
+    const cellCanvas=document.getElementById('mem-cell-canvas');
+    const cellCtx=cellCanvas.getContext('2d');
+    const radarCanvas=document.getElementById('mem-radar-canvas');
+    const radarCtx=radarCanvas.getContext('2d');
+    let currentType=0;
+    const types=[
+        {name:'SRAM',color:_tc().blue,readT:'0.5',writeT:'0.5',cellSz:'120',endurance:'∞',
+         info:'<strong>SRAM (Static RAM):</strong> Uses 6 transistors in cross-coupled inverter configuration. Data is held as long as power is on - no refresh needed. Fastest volatile memory, used in CPU caches (L1/L2/L3). Cell size ~120 F².',
+         radar:[0.95,0.2,0.6,1.0,0.1,0.0]},
+        {name:'DRAM',color:_tc().cyan,readT:'10',writeT:'10',cellSz:'6',endurance:'∞',
+         info:'<strong>DRAM (Dynamic RAM):</strong> Uses 1 transistor + 1 capacitor (1T1C). Charge leaks over milliseconds - requires periodic refresh. Very dense, used for main system memory. Cell size ~6 F².',
+         radar:[0.6,0.85,0.4,1.0,0.05,0.0]},
+        {name:'Flash',color:_tc().amber,readT:'25000',writeT:'250000',cellSz:'4',endurance:'10⁵',
+         info:'<strong>Flash (NAND):</strong> Uses floating-gate transistors that trap electrons. Non-volatile - retains data without power. Very dense but slow writes with limited endurance (~10⁵ cycles). Used in SSDs and storage.',
+         radar:[0.15,0.95,0.3,0.4,0.95,1.0]},
+        {name:'ROM',color:_tc().green,readT:'5',writeT:'-',cellSz:'4',endurance:'∞',
+         info:'<strong>ROM (Read-Only Memory):</strong> Data is mask-programmed during fabrication using 1T or 2T diffusion cells. Cannot be modified after manufacturing. Smallest cell, lowest power. Used for boot code and lookup tables.',
+         radar:[0.7,0.9,0.9,1.0,0.95,1.0]},
+        {name:'MRAM',color:_tc().purple,readT:'3',writeT:'5',cellSz:'20',endurance:'10¹²',
+         info:'<strong>MRAM (Magnetoresistive RAM):</strong> Uses magnetic tunnel junctions (MTJ) to store data via magnetization direction. Non-volatile with SRAM-like speed and unlimited endurance. Emerging technology replacing embedded Flash.',
+         radar:[0.85,0.5,0.5,0.9,0.85,1.0]},
+        {name:'RRAM',color:'#f43f5e',readT:'10',writeT:'50',cellSz:'4',endurance:'10⁶',
+         info:'<strong>RRAM (Resistive RAM):</strong> Uses metal oxide switching between high and low resistance states via conductive filament formation. Very dense, non-volatile, and potentially stackable in 3D. Promising for AI accelerator weight storage.',
+         radar:[0.5,0.9,0.5,0.6,0.9,1.0]}
+    ];
+    const radarLabels=['Speed','Density','Low Power','Endurance','Non-volatile','Retention'];
+
+    window.setMemType=function(i){
+        currentType=i;
+        document.querySelectorAll('#mem-type-btns .toggle-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+        const t=types[i];
+        document.getElementById('mem-read-t').textContent=t.readT;
+        document.getElementById('mem-write-t').textContent=t.writeT;
+        document.getElementById('mem-cell-sz').textContent=t.cellSz;
+        document.getElementById('mem-endurance').textContent=t.endurance;
+        document.getElementById('mem-info').innerHTML=t.info;
+        drawCell();drawRadar();
+    };
+
+    function resize(){
+        if(!cellCanvas.clientWidth)return;
+        cellCanvas.width=cellCanvas.clientWidth*2;cellCanvas.height=cellCanvas.clientHeight*2;cellCtx.setTransform(2,0,0,2,0,0);
+        radarCanvas.width=radarCanvas.clientWidth*2;radarCanvas.height=radarCanvas.clientHeight*2;radarCtx.setTransform(2,0,0,2,0,0);
+        drawCell();drawRadar();
+    }
+
+    function drawCell(){
+        const w=cellCanvas.width/2,h=cellCanvas.height/2;
+        cellCtx.clearRect(0,0,w,h);
+        const t=types[currentType];
+        cellCtx.fillStyle=t.color+'15';cellCtx.fillRect(0,0,w,h);
+        const cx=w/2,cy=h/2;
+
+        if(currentType===0) drawSRAMCell(cellCtx,cx,cy,w,h);
+        else if(currentType===1) drawDRAMCell(cellCtx,cx,cy,w,h);
+        else if(currentType===2) drawFlashCell(cellCtx,cx,cy,w,h);
+        else if(currentType===3) drawROMCell(cellCtx,cx,cy,w,h);
+        else if(currentType===4) drawMRAMCell(cellCtx,cx,cy,w,h);
+        else drawRRAMCell(cellCtx,cx,cy,w,h);
+
+        cellCtx.fillStyle=t.color;cellCtx.font='bold 16px Inter';cellCtx.textAlign='center';
+        cellCtx.fillText(t.name+' Cell',cx,30);
+    }
+
+    function drawMOS(ctx,x,y,sz,type,label){
+        ctx.strokeStyle=_tc().text2;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(x-sz,y);ctx.lineTo(x-sz/3,y);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(x-sz/3,y-sz*0.6);ctx.lineTo(x-sz/3,y+sz*0.6);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(x-sz/6,y-sz*0.6);ctx.lineTo(x-sz/6,y+sz*0.6);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(x-sz/6,y-sz*0.3);ctx.lineTo(x+sz/2,y-sz*0.3);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(x-sz/6,y+sz*0.3);ctx.lineTo(x+sz/2,y+sz*0.3);ctx.stroke();
+        if(type==='p'){ctx.beginPath();ctx.arc(x-sz/4,y,3,0,Math.PI*2);ctx.strokeStyle=_tc().text2;ctx.stroke();}
+        if(label){ctx.fillStyle=_tc().text3;ctx.font='11px JetBrains Mono';ctx.textAlign='center';ctx.fillText(label,x-sz,y-sz*0.8);}
+    }
+
+    function drawSRAMCell(ctx,cx,cy,w,h){
+        ctx.save();
+        const s=Math.min(w,h)*0.15;
+        // Cross-coupled inverters (simplified schematic)
+        ctx.strokeStyle=_tc().blue;ctx.lineWidth=2;
+        // Left inverter
+        ctx.beginPath();ctx.rect(cx-80,cy-40,40,80);ctx.stroke();
+        ctx.fillStyle='#3b82f644';ctx.fillRect(cx-80,cy-40,40,80);
+        ctx.fillStyle=_tc().text;ctx.font='bold 12px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('INV',cx-60,cy+4);
+        // Right inverter
+        ctx.beginPath();ctx.rect(cx+40,cy-40,40,80);ctx.stroke();
+        ctx.fillStyle='#3b82f644';ctx.fillRect(cx+40,cy-40,40,80);
+        ctx.fillText('INV',cx+60,cy+4);
+        // Cross coupling
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(cx-40,cy-20);ctx.lineTo(cx+40,cy+20);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(cx-40,cy+20);ctx.lineTo(cx+40,cy-20);ctx.stroke();
+        // Access transistors
+        ctx.strokeStyle=_tc().cyan;
+        ctx.beginPath();ctx.rect(cx-130,cy-15,30,30);ctx.stroke();
+        ctx.fillStyle='#06b6d444';ctx.fillRect(cx-130,cy-15,30,30);
+        ctx.fillStyle=_tc().text;ctx.font='10px JetBrains Mono';ctx.fillText('M5',cx-115,cy+4);
+        ctx.beginPath();ctx.rect(cx+100,cy-15,30,30);ctx.stroke();
+        ctx.fillStyle='#06b6d444';ctx.fillRect(cx+100,cy-15,30,30);
+        ctx.fillText('M6',cx+115,cy+4);
+        // Labels
+        ctx.fillStyle=_tc().text2;ctx.font='bold 12px JetBrains Mono';
+        ctx.fillText('BL',cx-150,cy-50);ctx.fillText('BL̄',cx+150,cy-50);
+        ctx.fillText('WL',cx,cy-70);
+        // WL line
+        ctx.strokeStyle=_tc().red;ctx.setLineDash([4,4]);
+        ctx.beginPath();ctx.moveTo(cx-130,cy-50);ctx.lineTo(cx+130,cy-50);ctx.stroke();
+        ctx.setLineDash([]);
+        // BL lines
+        ctx.strokeStyle=_tc().green;
+        ctx.beginPath();ctx.moveTo(cx-150,cy-40);ctx.lineTo(cx-150,cy+60);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(cx+150,cy-40);ctx.lineTo(cx+150,cy+60);ctx.stroke();
+        // Node labels
+        ctx.fillStyle=_tc().amber;ctx.font='bold 13px JetBrains Mono';
+        ctx.fillText('Q',cx-20,cy+70);ctx.fillText('Q̄',cx+20,cy+70);
+        // VDD/GND
+        ctx.fillStyle=_tc().red;ctx.fillText('VDD',cx,cy-90);
+        ctx.fillStyle=_tc().blue;ctx.fillText('GND',cx,cy+95);
+        ctx.restore();
+    }
+
+    function drawDRAMCell(ctx,cx,cy,w,h){
+        ctx.save();
+        ctx.strokeStyle=_tc().cyan;ctx.lineWidth=2;
+        // Transistor
+        ctx.beginPath();ctx.rect(cx-30,cy-60,60,40);ctx.stroke();
+        ctx.fillStyle='#06b6d444';ctx.fillRect(cx-30,cy-60,60,40);
+        ctx.fillStyle=_tc().text;ctx.font='bold 12px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('1T',cx,cy-36);
+        // Capacitor
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(cx-25,cy+20);ctx.lineTo(cx+25,cy+20);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(cx-25,cy+30);ctx.lineTo(cx+25,cy+30);ctx.stroke();
+        ctx.strokeStyle=_tc().cyan;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(cx,cy-20);ctx.lineTo(cx,cy+20);ctx.stroke();
+        // Charge animation
+        const t=Date.now()/1000;
+        const charge=Math.max(0,(Math.sin(t*0.5)+1)/2);
+        ctx.fillStyle=`rgba(249,115,22,${charge*0.6})`;
+        ctx.beginPath();ctx.arc(cx,cy+25,12,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=_tc().text;ctx.font='10px JetBrains Mono';ctx.fillText(Math.round(charge*100)+'%',cx,cy+28);
+        // Labels
+        ctx.fillStyle=_tc().text2;ctx.font='bold 12px JetBrains Mono';
+        ctx.fillText('BL',cx-60,cy-70);ctx.fillText('WL',cx+60,cy-70);
+        ctx.fillText('1T1C',cx,cy+65);
+        ctx.fillStyle=_tc().amber;ctx.font='11px Inter';ctx.fillText('Charge leaks...',cx,cy+85);ctx.fillText('needs refresh!',cx,cy+100);
+        ctx.restore();
+    }
+
+    function drawFlashCell(ctx,cx,cy,w,h){
+        ctx.save();
+        // Floating gate
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=2;
+        ctx.beginPath();ctx.rect(cx-40,cy-30,80,25);ctx.stroke();
+        ctx.fillStyle='#f59e0b33';ctx.fillRect(cx-40,cy-30,80,25);
+        ctx.fillStyle=_tc().text;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Floating Gate',cx,cy-14);
+        // Control gate
+        ctx.strokeStyle=_tc().purple;
+        ctx.beginPath();ctx.rect(cx-40,cy-65,80,25);ctx.stroke();
+        ctx.fillStyle='#8b5cf633';ctx.fillRect(cx-40,cy-65,80,25);
+        ctx.fillStyle=_tc().text;ctx.fillText('Control Gate',cx,cy-49);
+        // Oxide layers
+        ctx.strokeStyle=_tc().text3;ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.moveTo(cx-40,cy-5);ctx.lineTo(cx+40,cy-5);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(cx-40,cy-40);ctx.lineTo(cx+40,cy-40);ctx.stroke();
+        ctx.setLineDash([]);
+        // Substrate
+        ctx.fillStyle=_tc().bg3;ctx.fillRect(cx-60,cy+10,120,40);
+        ctx.strokeStyle=_tc().text3;ctx.strokeRect(cx-60,cy+10,120,40);
+        ctx.fillStyle=_tc().text2;ctx.font='10px JetBrains Mono';ctx.fillText('Substrate',cx,cy+34);
+        // Trapped electrons
+        const t=Date.now()/1500;
+        for(let i=0;i<5;i++){
+            const ex=cx-25+i*12+Math.sin(t+i)*3;
+            const ey=cy-22+Math.cos(t+i*0.7)*2;
+            ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(ex,ey,3,0,Math.PI*2);ctx.fill();
+            ctx.fillStyle=_tc().text;ctx.font='bold 7px JetBrains Mono';ctx.fillText('e⁻',ex,ey+2);
+        }
+        ctx.fillStyle=_tc().amber;ctx.font='11px Inter';ctx.fillText('Electrons trapped in floating gate = stored data',cx,cy+80);
+        ctx.restore();
+    }
+
+    function drawROMCell(ctx,cx,cy,w,h){
+        ctx.save();
+        ctx.fillStyle=_tc().green;ctx.font='bold 14px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('1T ROM Cell (Diffusion Programmed)',cx,cy-80);
+        // Bit = 1: transistor present
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=2;
+        ctx.beginPath();ctx.rect(cx-90,cy-40,70,60);ctx.stroke();
+        ctx.fillStyle='#10b98133';ctx.fillRect(cx-90,cy-40,70,60);
+        ctx.fillStyle=_tc().text;ctx.font='bold 11px JetBrains Mono';
+        ctx.fillText('Bit = 1',cx-55,cy-8);ctx.font='10px JetBrains Mono';ctx.fillText('(connected)',cx-55,cy+8);
+        // Bit = 0: no transistor
+        ctx.strokeStyle=_tc().red;ctx.setLineDash([4,4]);
+        ctx.beginPath();ctx.rect(cx+20,cy-40,70,60);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=_tc().text;ctx.font='bold 11px JetBrains Mono';
+        ctx.fillText('Bit = 0',cx+55,cy-8);ctx.font='10px JetBrains Mono';ctx.fillText('(absent)',cx+55,cy+8);
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';ctx.fillText('Presence/absence of transistor encodes data',cx,cy+60);
+        ctx.fillText('Programmed at fabrication time - cannot change',cx,cy+80);
+        ctx.restore();
+    }
+
+    function drawMRAMCell(ctx,cx,cy,w,h){
+        ctx.save();
+        ctx.fillStyle=_tc().purple;ctx.font='bold 14px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Magnetic Tunnel Junction (MTJ)',cx,cy-80);
+        // Free layer
+        ctx.fillStyle='#8b5cf655';ctx.fillRect(cx-40,cy-50,80,25);
+        ctx.strokeStyle=_tc().purple;ctx.lineWidth=2;ctx.strokeRect(cx-40,cy-50,80,25);
+        ctx.fillStyle=_tc().text;ctx.font='11px JetBrains Mono';ctx.fillText('Free Layer',cx,cy-34);
+        // Barrier
+        ctx.fillStyle='#64748b55';ctx.fillRect(cx-40,cy-20,80,12);
+        ctx.strokeStyle=_tc().text3;ctx.strokeRect(cx-40,cy-20,80,12);
+        ctx.fillStyle=_tc().text;ctx.font='9px JetBrains Mono';ctx.fillText('MgO Barrier',cx,cy-11);
+        // Fixed layer
+        ctx.fillStyle='#06b6d455';ctx.fillRect(cx-40,cy-3,80,25);
+        ctx.strokeStyle=_tc().cyan;ctx.strokeRect(cx-40,cy-3,80,25);
+        ctx.fillStyle=_tc().text;ctx.font='11px JetBrains Mono';ctx.fillText('Fixed Layer',cx,cy+12);
+        // Arrows showing magnetization
+        const t=Date.now()/1000;
+        ctx.fillStyle=_tc().amber;ctx.font='bold 18px Inter';
+        ctx.fillText('→',cx+50,cy-34);ctx.fillText('→',cx+50,cy+14);
+        const flip=Math.sin(t)>0;
+        ctx.fillStyle=flip?_tc().green:_tc().red;
+        ctx.fillText(flip?'→':'←',cx-55,cy-34);
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';
+        ctx.fillText(flip?'Parallel = Low R (bit 0)':'Anti-parallel = High R (bit 1)',cx,cy+55);
+        ctx.restore();
+    }
+
+    function drawRRAMCell(ctx,cx,cy,w,h){
+        ctx.save();
+        ctx.fillStyle='#f43f5e';ctx.font='bold 14px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Resistive Switching Cell',cx,cy-80);
+        // Top electrode
+        ctx.fillStyle='#f43f5e55';ctx.fillRect(cx-40,cy-50,80,20);
+        ctx.strokeStyle='#f43f5e';ctx.lineWidth=2;ctx.strokeRect(cx-40,cy-50,80,20);
+        ctx.fillStyle=_tc().text;ctx.font='10px JetBrains Mono';ctx.fillText('Top Electrode',cx,cy-37);
+        // Metal oxide
+        ctx.fillStyle='#f59e0b33';ctx.fillRect(cx-40,cy-25,80,40);
+        ctx.strokeStyle=_tc().amber;ctx.strokeRect(cx-40,cy-25,80,40);
+        ctx.fillStyle=_tc().text;ctx.fillText('Metal Oxide',cx,cy-2);
+        // Bottom electrode
+        ctx.fillStyle='#3b82f655';ctx.fillRect(cx-40,cy+20,80,20);
+        ctx.strokeStyle=_tc().blue;ctx.strokeRect(cx-40,cy+20,80,20);
+        ctx.fillStyle=_tc().text;ctx.fillText('Bottom Electrode',cx,cy+33);
+        // Conductive filament
+        const t=Date.now()/800;
+        const on=Math.sin(t)>0;
+        if(on){
+            ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.setLineDash([]);
+            ctx.beginPath();
+            for(let y=cy-23;y<cy+18;y+=3){ctx.lineTo(cx+Math.sin((y-cy)*0.3)*8,y);}
+            ctx.stroke();
+            ctx.fillStyle='#fbbf24';ctx.font='10px JetBrains Mono';ctx.fillText('Filament ON',cx,cy+60);
+        }else{
+            ctx.fillStyle=_tc().text3;ctx.font='10px JetBrains Mono';ctx.fillText('Filament OFF',cx,cy+60);
+        }
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';
+        ctx.fillText('Conductive filament forms/dissolves in oxide',cx,cy+80);
+        ctx.restore();
+    }
+
+    function drawRadar(){
+        const w=radarCanvas.width/2,h=radarCanvas.height/2;
+        radarCtx.clearRect(0,0,w,h);
+        const cx=w/2,cy=h/2+10,r=Math.min(w,h)*0.35;
+        const n=6;
+        // Grid
+        for(let ring=1;ring<=4;ring++){
+            radarCtx.strokeStyle=_tc().bg3;radarCtx.lineWidth=1;radarCtx.beginPath();
+            for(let i=0;i<=n;i++){
+                const a=-Math.PI/2+i*(2*Math.PI/n);
+                const rr=r*ring/4;
+                if(i===0)radarCtx.moveTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a));
+                else radarCtx.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a));
+            }
+            radarCtx.closePath();radarCtx.stroke();
+        }
+        // Axes
+        for(let i=0;i<n;i++){
+            const a=-Math.PI/2+i*(2*Math.PI/n);
+            radarCtx.strokeStyle=_tc().bg3;radarCtx.beginPath();
+            radarCtx.moveTo(cx,cy);radarCtx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));radarCtx.stroke();
+            radarCtx.fillStyle=_tc().text2;radarCtx.font='11px Inter';radarCtx.textAlign='center';radarCtx.textBaseline='middle';
+            const lx=cx+(r+20)*Math.cos(a),ly=cy+(r+20)*Math.sin(a);
+            radarCtx.fillText(radarLabels[i],lx,ly);
+        }
+        // Data polygon
+        const t=types[currentType];
+        radarCtx.fillStyle=t.color+'33';radarCtx.strokeStyle=t.color;radarCtx.lineWidth=2;
+        radarCtx.beginPath();
+        for(let i=0;i<=n;i++){
+            const idx=i%n;
+            const a=-Math.PI/2+idx*(2*Math.PI/n);
+            const rr=r*t.radar[idx];
+            if(i===0)radarCtx.moveTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a));
+            else radarCtx.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a));
+        }
+        radarCtx.closePath();radarCtx.fill();radarCtx.stroke();
+        // Dots
+        for(let i=0;i<n;i++){
+            const a=-Math.PI/2+i*(2*Math.PI/n);
+            const rr=r*t.radar[i];
+            radarCtx.fillStyle=t.color;radarCtx.beginPath();
+            radarCtx.arc(cx+rr*Math.cos(a),cy+rr*Math.sin(a),4,0,Math.PI*2);radarCtx.fill();
+        }
+        radarCtx.fillStyle=t.color;radarCtx.font='bold 14px Inter';radarCtx.textAlign='center';
+        radarCtx.fillText(t.name+' Profile',cx,25);
+    }
+
+    let animFrame;
+    function animate(){drawCell();drawRadar();animFrame=requestAnimationFrame(animate);}
+    window.addEventListener('resize',resize);resize();animate();
+})();
+
+/* ========================================================================
+   LESSON 2: SRAM READ & WRITE
+   ======================================================================== */
+(function(){
+    const cellCanvas=document.getElementById('sram-cell-canvas');
+    const cellCtx=cellCanvas.getContext('2d');
+    const timCanvas=document.getElementById('sram-timing-canvas');
+    const timCtx=timCanvas.getContext('2d');
+    let opMode=0,stepIdx=0,playing=false,playTimer=null;
+    const ops=[
+        {name:'Hold',steps:['WL LOW - access transistors OFF','Cross-coupled inverters maintain state','Q and Q̄ stable at complementary values','Data held indefinitely (no power loss)']},
+        {name:'Read',steps:['Precharge: BL and BL̄ pulled to VDD','WL goes HIGH - access transistors ON','Cell dumps charge - small ΔV on bitlines','Sense amplifier detects and amplifies ΔV']},
+        {name:'Write 0',steps:['Write driver forces BL=0, BL̄=1','WL goes HIGH - access transistors ON','Driver overpowers cell - node Q flips to 0','WL goes LOW - new state Q=0 latched']},
+        {name:'Write 1',steps:['Write driver forces BL=1, BL̄=0','WL goes HIGH - access transistors ON','Driver overpowers cell - node Q flips to 1','WL goes LOW - new state Q=1 latched']}
+    ];
+    const opInfos=[
+        '<strong>Hold Mode:</strong> Wordline (WL) is LOW - access transistors M5, M6 are OFF. The cross-coupled inverters (M1-M4) maintain the stored value indefinitely. Node Q holds the data bit, Q̄ holds its complement.',
+        '<strong>Read Operation:</strong> First, bitlines are precharged to VDD. Then WL goes HIGH, turning on access transistors. The stored charge creates a small voltage difference (~50-100mV) on the bitlines. The sense amplifier detects this tiny ΔV and amplifies it to full logic levels.',
+        '<strong>Write 0:</strong> The write driver forces BL to 0V and BL̄ to VDD. When WL goes HIGH, the strong driver overpowers the weaker cell inverters, forcing Q to 0 and Q̄ to 1. When WL drops, the new state is latched by the cross-coupled inverters.',
+        '<strong>Write 1:</strong> The write driver forces BL to VDD and BL̄ to 0V. When WL goes HIGH, the driver flips the cell state so Q=1 and Q̄=0. The write driver must be stronger than the cell feedback to succeed - this is the write margin.'
+    ];
+
+    window.setSramOp=function(i){
+        opMode=i;stepIdx=0;playing=false;
+        if(playTimer)clearInterval(playTimer);
+        document.querySelectorAll('#sram-op-btns .toggle-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+        document.getElementById('sram-step-controls').style.display=i>0?'flex':'none';
+        document.getElementById('sram-op-info').innerHTML=opInfos[i];
+        updateStepLabel();draw();
+    };
+    window.sramStep=function(d){stepIdx=Math.max(0,Math.min(3,stepIdx+d));updateStepLabel();draw();};
+    window.sramTogglePlay=function(){
+        playing=!playing;
+        document.getElementById('sram-play-btn').textContent=playing?'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" stroke="none"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" stroke="none"/></svg> Pause':'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Play';
+        if(playing){playTimer=setInterval(()=>{stepIdx=(stepIdx+1)%4;updateStepLabel();draw();},1500);}
+        else if(playTimer){clearInterval(playTimer);playTimer=null;}
+    };
+    function updateStepLabel(){document.getElementById('sram-step-label').textContent='Step '+(stepIdx+1)+' / 4';}
+
+    function resize(){
+        if(!cellCanvas.clientWidth)return;
+        cellCanvas.width=cellCanvas.clientWidth*2;cellCanvas.height=cellCanvas.clientHeight*2;cellCtx.setTransform(2,0,0,2,0,0);
+        timCanvas.width=timCanvas.clientWidth*2;timCanvas.height=timCanvas.clientHeight*2;timCtx.setTransform(2,0,0,2,0,0);
+        draw();
+    }
+
+    function draw(){
+        drawSramCell();drawTiming();
+    }
+
+    function drawSramCell(){
+        const w=cellCanvas.width/2,h=cellCanvas.height/2;
+        cellCtx.clearRect(0,0,w,h);
+        const cx=w/2,cy=h/2;
+        const isRead=opMode===1,isWrite=opMode>=2;
+        const wlHigh=(opMode>0&&stepIdx>=1&&stepIdx<=2)||(opMode===1&&stepIdx===3);
+        const writeQ=opMode===3?1:0;
+
+        // VDD rail
+        cellCtx.strokeStyle=_tc().red;cellCtx.lineWidth=2;
+        cellCtx.beginPath();cellCtx.moveTo(cx-100,cy-120);cellCtx.lineTo(cx+100,cy-120);cellCtx.stroke();
+        cellCtx.fillStyle=_tc().red;cellCtx.font='bold 12px JetBrains Mono';cellCtx.textAlign='center';
+        cellCtx.fillText('VDD',cx,cy-128);
+
+        // GND rail
+        cellCtx.strokeStyle=_tc().blue;
+        cellCtx.beginPath();cellCtx.moveTo(cx-100,cy+120);cellCtx.lineTo(cx+100,cy+120);cellCtx.stroke();
+        cellCtx.fillStyle=_tc().blue;cellCtx.fillText('GND',cx,cy+138);
+
+        // PMOS M1 (left pull-up)
+        drawTransistor(cellCtx,cx-50,cy-70,true,'M1',wlHigh&&isRead);
+        // NMOS M2 (left pull-down)
+        drawTransistor(cellCtx,cx-50,cy+70,false,'M2',wlHigh&&isRead);
+        // PMOS M3 (right pull-up)
+        drawTransistor(cellCtx,cx+50,cy-70,true,'M3',false);
+        // NMOS M4 (right pull-down)
+        drawTransistor(cellCtx,cx+50,cy+70,false,'M4',false);
+
+        // Access transistors
+        const accColor=wlHigh?_tc().green:_tc().text3;
+        drawTransistor(cellCtx,cx-120,cy,false,'M5',wlHigh,accColor);
+        drawTransistor(cellCtx,cx+120,cy,false,'M6',wlHigh,accColor);
+
+        // Wordline
+        cellCtx.strokeStyle=wlHigh?_tc().red:_tc().text3;cellCtx.lineWidth=wlHigh?2.5:1.5;
+        cellCtx.beginPath();cellCtx.moveTo(cx-160,cy-30);cellCtx.lineTo(cx+160,cy-30);cellCtx.stroke();
+        cellCtx.fillStyle=wlHigh?_tc().red:_tc().text3;cellCtx.font='bold 12px JetBrains Mono';
+        cellCtx.fillText('WL'+(wlHigh?' = HIGH':' = LOW'),cx,cy-38);
+
+        // Bitlines
+        const blColor=(isRead&&stepIdx>=2)||(isWrite&&stepIdx>=0)?_tc().green:_tc().text2;
+        cellCtx.strokeStyle=blColor;cellCtx.lineWidth=2;
+        cellCtx.beginPath();cellCtx.moveTo(cx-160,cy-100);cellCtx.lineTo(cx-160,cy+100);cellCtx.stroke();
+        cellCtx.beginPath();cellCtx.moveTo(cx+160,cy-100);cellCtx.lineTo(cx+160,cy+100);cellCtx.stroke();
+        cellCtx.fillStyle=blColor;cellCtx.font='bold 13px JetBrains Mono';
+        cellCtx.fillText('BL',cx-160,cy-108);cellCtx.fillText('BL̄',cx+160,cy-108);
+
+        // Voltage annotations on BL
+        if(opMode===1){
+            if(stepIdx===0){cellCtx.fillStyle=_tc().text2;cellCtx.font='11px JetBrains Mono';cellCtx.fillText('(precharging)',cx-160,cy+115);}
+            if(stepIdx>=2){cellCtx.fillStyle=_tc().amber;cellCtx.font='11px JetBrains Mono';cellCtx.fillText('ΔV',cx,cy+80);}
+        }
+
+        // Node Q and Q-bar
+        const qVal=(opMode<=1)?1:(opMode===3&&stepIdx>=2)?1:(opMode===2&&stepIdx>=2)?0:1;
+        cellCtx.fillStyle=_tc().amber;cellCtx.font='bold 14px JetBrains Mono';
+        cellCtx.fillText('Q='+qVal,cx-50,cy+4);
+        cellCtx.fillText('Q̄='+(1-qVal),cx+50,cy+4);
+
+        // Step description
+        if(opMode>0){
+            cellCtx.fillStyle=_tc().rose;cellCtx.font='bold 13px Inter';
+            cellCtx.fillText(ops[opMode].steps[stepIdx],cx,h-20);
+        }
+    }
+
+    function drawTransistor(ctx,x,y,isPMOS,label,active,colorOverride){
+        const c=colorOverride||(active?_tc().green:_tc().text2);
+        ctx.strokeStyle=c;ctx.lineWidth=active?2:1.5;
+        ctx.beginPath();ctx.rect(x-15,y-12,30,24);ctx.stroke();
+        if(active){ctx.fillStyle=c+'33';ctx.fillRect(x-15,y-12,30,24);}
+        ctx.fillStyle=c;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText(label,x,y+4);
+        if(isPMOS){ctx.beginPath();ctx.arc(x-18,y,3,0,Math.PI*2);ctx.stroke();}
+    }
+
+    function drawTiming(){
+        const w=timCanvas.width/2,h=timCanvas.height/2;
+        timCtx.clearRect(0,0,w,h);
+        timCtx.fillStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#e2e5ed':'#0a0e1a');timCtx.fillRect(0,0,w,h);
+        const signals=['CLK','WL','BL','BL̄','Q','SA_EN'];
+        const colors=[_tc().text2,_tc().red,_tc().green,_tc().cyan,_tc().amber,'#f43f5e'];
+        const rows=signals.length;
+        const rh=h/rows;
+        const lm=60,rm=20;
+        const tw=w-lm-rm;
+
+        for(let i=0;i<rows;i++){
+            const y=i*rh;
+            timCtx.fillStyle=_tc().text2;timCtx.font='11px JetBrains Mono';timCtx.textAlign='right';
+            timCtx.fillText(signals[i],lm-8,y+rh*0.6);
+            timCtx.strokeStyle=_tc().bg3;timCtx.lineWidth=0.5;
+            timCtx.beginPath();timCtx.moveTo(lm,y+rh);timCtx.lineTo(w-rm,y+rh);timCtx.stroke();
+            // Draw waveform
+            timCtx.strokeStyle=colors[i];timCtx.lineWidth=2;
+            timCtx.beginPath();
+            const hi=y+rh*0.2,lo=y+rh*0.8;
+            const progress=opMode===0?0:(stepIdx+1)/4;
+            const steps=4;
+            for(let x=0;x<=tw;x++){
+                const t=x/tw;
+                let v=0;
+                if(i===0){v=Math.sin(t*Math.PI*4)>0?1:0;}// CLK
+                else if(i===1){v=(opMode>0&&t>0.2&&t<0.8)?1:0;}// WL
+                else if(i===2){// BL
+                    if(opMode===0)v=0.5;
+                    else if(opMode===1){v=t<0.15?0.5:t<0.2?1:t<0.5?1-t*0.3:0.7;}
+                    else if(opMode===2){v=t<0.1?0.5:0;}
+                    else{v=t<0.1?0.5:1;}
+                }
+                else if(i===3){// BL-bar
+                    if(opMode===0)v=0.5;
+                    else if(opMode===1){v=t<0.15?0.5:t<0.2?1:1;}
+                    else if(opMode===2){v=t<0.1?0.5:1;}
+                    else{v=t<0.1?0.5:0;}
+                }
+                else if(i===4){// Q
+                    if(opMode<=1)v=1;
+                    else if(opMode===2){v=t<0.5?1:0;}
+                    else{v=t<0.5?0:1;}
+                }
+                else if(i===5){v=(opMode===1&&t>0.6&&t<0.75)?1:0;}// SA_EN
+                const py=lo-(hi-lo<0?0:1)*(lo-hi)*v;
+                if(x===0)timCtx.moveTo(lm+x,lo-v*(lo-hi));else timCtx.lineTo(lm+x,lo-v*(lo-hi));
+            }
+            timCtx.stroke();
+            // Step marker
+            if(opMode>0){
+                const mx=lm+tw*(stepIdx+0.5)/4;
+                timCtx.strokeStyle='#f43f5e33';timCtx.lineWidth=1;timCtx.setLineDash([3,3]);
+                timCtx.beginPath();timCtx.moveTo(mx,0);timCtx.lineTo(mx,h);timCtx.stroke();
+                timCtx.setLineDash([]);
+            }
+        }
+    }
+
+    window.addEventListener('resize',resize);resize();
+})();
+
+/* ========================================================================
+   LESSON 3: CELL VARIANTS 6T/8T/10T
+   ======================================================================== */
+(function(){
+    const schCanvas=document.getElementById('cell-schematic-canvas');
+    const schCtx=schCanvas.getContext('2d');
+    const snmCanvas=document.getElementById('cell-snm-canvas');
+    const snmCtx=snmCanvas.getContext('2d');
+    let cellType=0;
+    const cellData=[
+        {name:'6T SRAM',color:_tc().blue,area:1.0,vmin:0.6,baseSNM:280,transistors:6,
+         info:'<strong>6T SRAM Cell:</strong> The standard - 2 cross-coupled inverters + 2 access transistors. Smallest area (1×), but read operation disturbs the stored value (read disturb). Fails at low VDD (~0.6V) due to poor noise margins.'},
+        {name:'8T SRAM',color:_tc().green,area:1.3,vmin:0.4,baseSNM:350,transistors:8,
+         info:'<strong>8T SRAM Cell:</strong> Adds 2 transistors for a separate read port, completely eliminating read disturb. The storage nodes are never exposed during read. ~30% larger than 6T but works down to ~0.4V. Ideal for low-power designs.'},
+        {name:'10T SRAM',color:_tc().purple,area:1.6,vmin:0.3,baseSNM:400,transistors:10,
+         info:'<strong>10T SRAM Cell:</strong> Adds 4 extra transistors for fully decoupled read and write paths. Best stability and lowest voltage operation (~0.3V). ~60% larger than 6T. Used in ultra-low-power IoT and biomedical applications.'}
+    ];
+
+    window.setCellVar=function(i){
+        cellType=i;
+        document.querySelectorAll('#cell-var-btns .toggle-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+        document.getElementById('cell-var-info').innerHTML=cellData[i].info;
+        updateCellVar();
+    };
+
+    window.updateCellVar=function(){
+        const vdd=parseInt(document.getElementById('cell-vdd').value)/10;
+        document.getElementById('cell-vdd-val').textContent=vdd.toFixed(1)+' V';
+        const d=cellData[cellType];
+        const snm=Math.max(0,d.baseSNM*(vdd-d.vmin+0.2)/(1.2-d.vmin+0.2));
+        document.getElementById('cell-snm').textContent=Math.round(snm);
+        document.getElementById('cell-area').textContent=d.area.toFixed(1);
+        document.getElementById('cell-vmin').textContent=d.vmin.toFixed(1);
+        drawSchematic();drawSNM(vdd);
+    };
+
+    function resize(){
+        if(!schCanvas.clientWidth)return;
+        schCanvas.width=schCanvas.clientWidth*2;schCanvas.height=schCanvas.clientHeight*2;schCtx.setTransform(2,0,0,2,0,0);
+        snmCanvas.width=snmCanvas.clientWidth*2;snmCanvas.height=snmCanvas.clientHeight*2;snmCtx.setTransform(2,0,0,2,0,0);
+        updateCellVar();
+    }
+
+    function drawSchematic(){
+        const w=schCanvas.width/2,h=schCanvas.height/2;
+        schCtx.clearRect(0,0,w,h);
+        const d=cellData[cellType];
+        const cx=w/2,cy=h/2;
+        schCtx.fillStyle=d.color;schCtx.font='bold 15px Inter';schCtx.textAlign='center';
+        schCtx.fillText(d.name+' Cell ('+d.transistors+'T)',cx,25);
+        // Draw 6T base
+        const bw=60,bh=80;
+        schCtx.strokeStyle=_tc().text2;schCtx.lineWidth=1.5;
+        // Left inverter box
+        schCtx.strokeStyle=d.color;schCtx.lineWidth=2;
+        schCtx.beginPath();schCtx.rect(cx-70,cy-35,50,70);schCtx.stroke();
+        schCtx.fillStyle=d.color+'22';schCtx.fillRect(cx-70,cy-35,50,70);
+        schCtx.fillStyle=_tc().text;schCtx.font='bold 11px JetBrains Mono';schCtx.fillText('P1+N1',cx-45,cy-5);
+        // Right inverter box
+        schCtx.strokeStyle=d.color;
+        schCtx.beginPath();schCtx.rect(cx+20,cy-35,50,70);schCtx.stroke();
+        schCtx.fillStyle=d.color+'22';schCtx.fillRect(cx+20,cy-35,50,70);
+        schCtx.fillStyle=_tc().text;schCtx.fillText('P2+N2',cx+45,cy-5);
+        // Cross coupling lines
+        schCtx.strokeStyle=_tc().amber;schCtx.lineWidth=1.5;
+        schCtx.beginPath();schCtx.moveTo(cx-20,cy-15);schCtx.lineTo(cx+20,cy+15);schCtx.stroke();
+        schCtx.beginPath();schCtx.moveTo(cx-20,cy+15);schCtx.lineTo(cx+20,cy-15);schCtx.stroke();
+        // Access transistors (M5, M6)
+        schCtx.strokeStyle=_tc().cyan;
+        schCtx.beginPath();schCtx.rect(cx-120,cy-12,30,24);schCtx.stroke();
+        schCtx.fillStyle='#06b6d422';schCtx.fillRect(cx-120,cy-12,30,24);
+        schCtx.fillStyle=_tc().text;schCtx.font='10px JetBrains Mono';schCtx.fillText('M5',cx-105,cy+4);
+        schCtx.strokeStyle=_tc().cyan;
+        schCtx.beginPath();schCtx.rect(cx+90,cy-12,30,24);schCtx.stroke();
+        schCtx.fillStyle='#06b6d422';schCtx.fillRect(cx+90,cy-12,30,24);
+        schCtx.fillStyle=_tc().text;schCtx.fillText('M6',cx+105,cy+4);
+        // WL
+        schCtx.strokeStyle=_tc().red;schCtx.setLineDash([4,4]);
+        schCtx.beginPath();schCtx.moveTo(cx-120,cy-40);schCtx.lineTo(cx+120,cy-40);schCtx.stroke();
+        schCtx.setLineDash([]);schCtx.fillStyle=_tc().red;schCtx.font='11px JetBrains Mono';schCtx.fillText('WL',cx,cy-48);
+        // BL lines
+        schCtx.strokeStyle=_tc().green;schCtx.lineWidth=2;
+        schCtx.beginPath();schCtx.moveTo(cx-140,cy-60);schCtx.lineTo(cx-140,cy+60);schCtx.stroke();
+        schCtx.beginPath();schCtx.moveTo(cx+140,cy-60);schCtx.lineTo(cx+140,cy+60);schCtx.stroke();
+        schCtx.fillStyle=_tc().green;schCtx.font='bold 12px JetBrains Mono';
+        schCtx.fillText('BL',cx-140,cy-68);schCtx.fillText('BL̄',cx+140,cy-68);
+
+        // Extra transistors for 8T and 10T
+        if(cellType>=1){
+            schCtx.strokeStyle=_tc().green;schCtx.lineWidth=2;
+            schCtx.beginPath();schCtx.rect(cx-30,cy+60,25,24);schCtx.stroke();
+            schCtx.fillStyle='#10b98133';schCtx.fillRect(cx-30,cy+60,25,24);
+            schCtx.fillStyle=_tc().text;schCtx.font='9px JetBrains Mono';schCtx.fillText('M7',cx-18,cy+75);
+            schCtx.strokeStyle=_tc().green;
+            schCtx.beginPath();schCtx.rect(cx+5,cy+60,25,24);schCtx.stroke();
+            schCtx.fillStyle='#10b98133';schCtx.fillRect(cx+5,cy+60,25,24);
+            schCtx.fillStyle=_tc().text;schCtx.fillText('M8',cx+17,cy+75);
+            schCtx.fillStyle=_tc().green;schCtx.font='10px Inter';schCtx.fillText('Read Port (isolated)',cx,cy+100);
+            // Read BL
+            schCtx.strokeStyle=_tc().green;schCtx.setLineDash([3,3]);
+            schCtx.beginPath();schCtx.moveTo(cx+35,cy+72);schCtx.lineTo(cx+70,cy+72);schCtx.stroke();
+            schCtx.setLineDash([]);schCtx.fillStyle=_tc().green;schCtx.font='10px JetBrains Mono';schCtx.fillText('RBL',cx+85,cy+76);
+        }
+        if(cellType>=2){
+            schCtx.strokeStyle=_tc().purple;schCtx.lineWidth=2;
+            schCtx.beginPath();schCtx.rect(cx-30,cy+92,25,24);schCtx.stroke();
+            schCtx.fillStyle='#8b5cf633';schCtx.fillRect(cx-30,cy+92,25,24);
+            schCtx.fillStyle=_tc().text;schCtx.font='9px JetBrains Mono';schCtx.fillText('M9',cx-18,cy+107);
+            schCtx.strokeStyle=_tc().purple;
+            schCtx.beginPath();schCtx.rect(cx+5,cy+92,25,24);schCtx.stroke();
+            schCtx.fillStyle='#8b5cf633';schCtx.fillRect(cx+5,cy+92,25,24);
+            schCtx.fillStyle=_tc().text;schCtx.fillText('M10',cx+17,cy+107);
+            schCtx.fillStyle=_tc().purple;schCtx.font='10px Inter';schCtx.fillText('Write Decouple',cx,cy+130);
+        }
+    }
+
+    function drawSNM(vdd){
+        const w=snmCanvas.width/2,h=snmCanvas.height/2;
+        snmCtx.clearRect(0,0,w,h);
+        const m=40,pw=w-2*m,ph=h-2*m;
+        // Axes
+        snmCtx.strokeStyle=_tc().bg3;snmCtx.lineWidth=1;
+        snmCtx.beginPath();snmCtx.moveTo(m,m);snmCtx.lineTo(m,h-m);snmCtx.lineTo(w-m,h-m);snmCtx.stroke();
+        snmCtx.fillStyle=_tc().text3;snmCtx.font='10px Inter';snmCtx.textAlign='center';
+        snmCtx.fillText('V(Q) →',w/2,h-8);
+        snmCtx.save();snmCtx.translate(12,h/2);snmCtx.rotate(-Math.PI/2);snmCtx.fillText('V(Q̄) →',0,0);snmCtx.restore();
+        // Butterfly curves for each cell type
+        for(let ci=0;ci<3;ci++){
+            const cd=cellData[ci];
+            const gain=1.5+ci*0.3;
+            const shift=(vdd-cd.vmin)/(1.2-cd.vmin);
+            const s=Math.max(0.1,Math.min(1,shift));
+            snmCtx.strokeStyle=cd.color;snmCtx.lineWidth=ci===cellType?2.5:1;
+            snmCtx.globalAlpha=ci===cellType?1:0.3;
+            // Curve 1 (inverter transfer)
+            snmCtx.beginPath();
+            for(let x=0;x<=1;x+=0.01){
+                const y=Math.max(0,Math.min(1,1-Math.pow(x,gain*s)));
+                const px=m+x*pw,py=(h-m)-y*ph;
+                if(x===0)snmCtx.moveTo(px,py);else snmCtx.lineTo(px,py);
+            }
+            snmCtx.stroke();
+            // Curve 2 (mirrored)
+            snmCtx.beginPath();
+            for(let y=0;y<=1;y+=0.01){
+                const x=Math.max(0,Math.min(1,1-Math.pow(y,gain*s)));
+                const px=m+x*pw,py=(h-m)-y*ph;
+                if(y===0)snmCtx.moveTo(px,py);else snmCtx.lineTo(px,py);
+            }
+            snmCtx.stroke();
+            snmCtx.globalAlpha=1;
+        }
+        // SNM label
+        const d=cellData[cellType];
+        const snm=Math.max(0,d.baseSNM*(vdd-d.vmin+0.2)/(1.2-d.vmin+0.2));
+        snmCtx.fillStyle=d.color;snmCtx.font='bold 13px JetBrains Mono';snmCtx.textAlign='center';
+        snmCtx.fillText('SNM = '+Math.round(snm)+' mV',w/2,25);
+        // Legend
+        for(let ci=0;ci<3;ci++){
+            snmCtx.fillStyle=cellData[ci].color;snmCtx.font='11px Inter';
+            snmCtx.fillText(cellData[ci].name,m+50+ci*90,h-m+25);
+        }
+    }
+
+    window.addEventListener('resize',resize);resize();
+})();
+
+/* ========================================================================
+   LESSON 4: SRAM ARCHITECTURE
+   ======================================================================== */
+(function(){
+    const canvas=document.getElementById('arch-canvas');
+    const ctx=canvas.getContext('2d');
+    let view='overview',hoverBlock=null;
+
+    const blocks=[
+        {id:'rowdec',label:'Row\nDecoder',x:0.05,y:0.25,w:0.12,h:0.5,color:_tc().blue,
+         info:'<strong>Row Decoder:</strong> Converts the row address bits into a one-hot wordline activation signal. For N row address bits, it selects 1 out of 2^N wordlines. Uses NAND/NOR gate trees for fast decoding.'},
+        {id:'array',label:'Bit Cell\nArray',x:0.2,y:0.15,w:0.4,h:0.7,color:'#f43f5e',
+         info:'<strong>Bit Cell Array:</strong> The core - a 2D grid of SRAM cells. Each row shares a wordline (WL), each column shares a pair of bitlines (BL, BL̄). This is where data is physically stored.'},
+        {id:'precharge',label:'Precharge\nCircuit',x:0.2,y:0.02,w:0.4,h:0.1,color:_tc().amber,
+         info:'<strong>Precharge Circuit:</strong> Before each read, three PMOS transistors per column pull both BL and BL̄ to VDD and equalize them. This ensures the sense amplifier starts from a balanced state for accurate detection.'},
+        {id:'colmux',label:'Column Mux',x:0.2,y:0.88,w:0.4,h:0.1,color:_tc().green,
+         info:'<strong>Column Mux:</strong> Selects which group of columns connects to the sense amplifiers. A CM=4 mux routes 1 out of every 4 column pairs to one sense amp, reducing the number of sense amps needed by 4×.'},
+        {id:'senseamp',label:'Sense\nAmps',x:0.63,y:0.25,w:0.12,h:0.25,color:_tc().cyan,
+         info:'<strong>Sense Amplifier:</strong> Detects the tiny voltage difference (~50-100mV) between BL and BL̄ during read. Uses a cross-coupled NMOS latch that fires when enabled, amplifying the small ΔV to full logic swing in ~100ps.'},
+        {id:'writedrv',label:'Write\nDrivers',x:0.63,y:0.55,w:0.12,h:0.25,color:_tc().purple,
+         info:'<strong>Write Driver:</strong> During write, forces the bitlines to complementary values (BL=data, BL̄=datā). Must be strong enough to overpower the cell feedback. Typically a tri-state inverter pair controlled by write-enable.'},
+        {id:'iobuf',label:'I/O\nBuffers',x:0.78,y:0.35,w:0.12,h:0.3,color:_tc().text2,
+         info:'<strong>I/O Buffers:</strong> Interface between the SRAM macro and external logic. Output buffers drive data onto the chip bus after read. Input buffers receive write data from the bus and feed it to the write drivers.'}
+    ];
+    const readPath=['rowdec','array','colmux','senseamp','iobuf'];
+    const writePath=['iobuf','writedrv','array','rowdec'];
+
+    window.setArchView=function(v){
+        view=v;
+        document.getElementById('arch-overview-btn').classList.toggle('active',v==='overview');
+        document.getElementById('arch-read-btn').classList.toggle('active',v==='read');
+        document.getElementById('arch-write-btn').classList.toggle('active',v==='write');
+        if(v==='overview')document.getElementById('arch-info').innerHTML='<strong>SRAM Architecture Overview:</strong> A complete SRAM macro consists of the bit cell array at the center, surrounded by peripheral circuits. Click any block to explore. Use "Trace Read Path" or "Trace Write Path" to see data flow.';
+        else if(v==='read')document.getElementById('arch-info').innerHTML='<strong>Read Path:</strong> Address → Row Decoder → Wordline activates row → Bitlines develop ΔV → Column Mux selects columns → Sense Amps amplify → I/O Buffers output data.';
+        else document.getElementById('arch-info').innerHTML='<strong>Write Path:</strong> Write Data → I/O Buffers → Write Drivers force bitlines → Row Decoder activates wordline → Cell state flips → Wordline deasserts, new data latched.';
+        drawArch();
+    };
+
+    canvas.addEventListener('click',function(e){
+        const rect=canvas.getBoundingClientRect();
+        const mx=(e.clientX-rect.left)/rect.width;
+        const my=(e.clientY-rect.top)/rect.height;
+        for(const b of blocks){
+            if(mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h){
+                document.getElementById('arch-info').innerHTML=b.info;break;
+            }
+        }
+    });
+
+    function resize(){
+        if(!canvas.clientWidth)return;
+        canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0);
+        drawArch();
+    }
+
+    function drawArch(){
+        const w=canvas.width/2,h=canvas.height/2;
+        ctx.clearRect(0,0,w,h);
+        const path=view==='read'?readPath:view==='write'?writePath:[];
+        // Draw connections first
+        if(path.length>1){
+            ctx.strokeStyle='#f43f5e';ctx.lineWidth=3;ctx.setLineDash([8,4]);
+            for(let i=0;i<path.length-1;i++){
+                const a=blocks.find(b=>b.id===path[i]);
+                const b=blocks.find(bl=>bl.id===path[i+1]);
+                const ax=a.x*w+a.w*w/2,ay=a.y*h+a.h*h/2;
+                const bx=b.x*w+b.w*w/2,by=b.y*h+b.h*h/2;
+                ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();
+                // Arrow
+                const angle=Math.atan2(by-ay,bx-ax);
+                const aLen=12;
+                ctx.beginPath();
+                ctx.moveTo(bx,by);
+                ctx.lineTo(bx-aLen*Math.cos(angle-0.4),by-aLen*Math.sin(angle-0.4));
+                ctx.moveTo(bx,by);
+                ctx.lineTo(bx-aLen*Math.cos(angle+0.4),by-aLen*Math.sin(angle+0.4));
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+        }
+        // Draw blocks
+        for(const b of blocks){
+            const bx=b.x*w,by=b.y*h,bw=b.w*w,bh=b.h*h;
+            const inPath=path.includes(b.id);
+            const alpha=view==='overview'?1:(inPath?1:0.3);
+            ctx.globalAlpha=alpha;
+            ctx.fillStyle=b.color+'22';ctx.fillRect(bx,by,bw,bh);
+            ctx.strokeStyle=b.color;ctx.lineWidth=inPath?3:1.5;ctx.strokeRect(bx,by,bw,bh);
+            ctx.fillStyle=b.color;ctx.font='bold 13px Inter';ctx.textAlign='center';ctx.textBaseline='middle';
+            const lines=b.label.split('\n');
+            lines.forEach((line,li)=>{
+                ctx.fillText(line,bx+bw/2,by+bh/2+(li-lines.length/2+0.5)*18);
+            });
+            ctx.globalAlpha=1;
+        }
+        // Labels
+        ctx.fillStyle=_tc().text3;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText('Address In →',blocks[0].x*w+blocks[0].w*w/2,blocks[0].y*h-10);
+        ctx.fillText('Data Out →',blocks[6].x*w+blocks[6].w*w/2+60,blocks[6].y*h+blocks[6].h*h/2);
+    }
+
+    window.addEventListener('resize',resize);resize();
+})();
+
+/* ========================================================================
+   LESSON 5: COMPILER CLASSIFICATIONS
+   ======================================================================== */
+(function(){
+    const cellCanvas=document.getElementById('class-cell-canvas');
+    const cellCtx=cellCanvas.getContext('2d');
+    const scatterCanvas=document.getElementById('class-scatter-canvas');
+    const scatterCtx=scatterCanvas.getContext('2d');
+    let selectedArch=0;
+    const archs=[
+        {name:'ROM',full:'Read-Only Memory',cell:'1T-2T',ports:'1R',area:0.3,speed:0.5,power:0.1,color:_tc().green,
+         info:'<strong>ROM - Read-Only Memory:</strong> Stores fixed data using 1T or 2T diffusion-programmed cells - the smallest possible bit cell. Data is mask-programmed during fabrication and cannot change. Used for boot ROM, lookup tables, and constant storage.'},
+        {name:'HD1P',full:'High-Density Single-Port',cell:'6T',ports:'1RW',area:1.0,speed:0.5,power:0.5,color:_tc().blue,
+         info:'<strong>HD1P - High-Density Single-Port SRAM:</strong> Area-optimized 6T cell with minimum feature sizes. Single shared read/write port (1RW) - cannot read and write simultaneously. Best area efficiency for general-purpose SRAM. Used for L2/L3 caches and data buffers.'},
+        {name:'HD2P',full:'High-Density Two-Port',cell:'8T',ports:'1R+1W',area:1.4,speed:0.5,power:0.6,color:_tc().cyan,
+         info:'<strong>HD2P - High-Density Two-Port SRAM:</strong> 8T cell with separate read and write ports (1R+1W). Can read from one address while writing to another simultaneously. Note: "two-port" (1R+1W) is distinct from "true dual-port" (2RW). Used for FIFOs and clock-domain crossings.'},
+        {name:'HD1PRF',full:'High-Density 1-Port Register File',cell:'8T RF',ports:'1R+1W',area:1.8,speed:0.75,power:0.7,color:_tc().amber,
+         info:'<strong>HD1PRF - High-Density Single-Port Register File:</strong> 8T register file cell with dedicated read/write paths (no shared bitlines). Optimized for speed over density - fewer words, faster decode. Small capacity (32-256 words) but very fast. Used for CPU register files.'},
+        {name:'HD2PRF',full:'High-Density 2-Port Register File',cell:'10T-12T',ports:'2R+1W',area:2.5,speed:0.85,power:0.9,color:'#f43f5e',
+         info:'<strong>HD2PRF - High-Density Two-Port Register File:</strong> 10T-12T cell with 2 independent read ports + 1 write port. Largest cell but enables pipelined processors to fetch two operands per cycle. Used in superscalar CPUs and GPU register files.'},
+        {name:'HSSP',full:'High-Speed Single-Port',cell:'6T (large)',ports:'1RW',area:1.5,speed:0.95,power:0.8,color:_tc().red,
+         info:'<strong>HSSP - High-Speed Single-Port SRAM:</strong> 6T cell with upsized transistors for maximum switching speed and drive strength. Fastest SRAM architecture - minimum access time at the cost of area. Often uses low column mux (CM=1 or 2). Used for L1 cache and TLBs.'},
+        {name:'UHDSP',full:'Ultra-High-Density Single-Port',cell:'6T (small)',ports:'1RW',area:0.7,speed:0.3,power:0.3,color:_tc().purple,
+         info:'<strong>UHDSP - Ultra-High-Density Single-Port SRAM:</strong> Aggressively shrunk 6T cell with minimum-size transistors. Slower access but smallest standard SRAM cell. May use high column mux (CM=8 or 16). Used for large L2/L3 caches and embedded frame buffers.'},
+        {name:'EHDSP',full:'Extreme-High-Density Single-Port',cell:'6T (min)',ports:'1RW',area:0.6,speed:0.15,power:0.2,color:_tc().text3,
+         info:'<strong>EHDSP - Extreme-High-Density Single-Port SRAM:</strong> Smallest allowed 6T cell, pushing process design rules to their limits. Slowest but densest SRAM. Often requires read/write assist circuits due to marginal cell stability. Used for massive AI weight buffers and very large L3 caches.'}
+    ];
+
+    window.setArchClass=function(i){
+        selectedArch=i;
+        document.querySelectorAll('#arch-class-grid .arch-card').forEach((c,j)=>c.classList.toggle('active',j===i));
+        const a=archs[i];
+        document.getElementById('class-area').textContent=a.area.toFixed(1);
+        document.getElementById('class-speed').textContent=a.speed>0.8?'Fast':a.speed>0.4?'Med':'Slow';
+        document.getElementById('class-power').textContent=a.power>0.7?'High':a.power>0.3?'Med':'Low';
+        document.getElementById('class-ports').textContent=a.ports;
+        document.getElementById('class-info').innerHTML=a.info;
+        drawClassCell();drawScatter();
+    };
+
+    function resize(){
+        if(!cellCanvas.clientWidth)return;
+        cellCanvas.width=cellCanvas.clientWidth*2;cellCanvas.height=cellCanvas.clientHeight*2;cellCtx.setTransform(2,0,0,2,0,0);
+        scatterCanvas.width=scatterCanvas.clientWidth*2;scatterCanvas.height=scatterCanvas.clientHeight*2;scatterCtx.setTransform(2,0,0,2,0,0);
+        drawClassCell();drawScatter();
+    }
+
+    function drawClassCell(){
+        const w=cellCanvas.width/2,h=cellCanvas.height/2;
+        cellCtx.clearRect(0,0,w,h);
+        const a=archs[selectedArch];
+        const cx=w/2,cy=h/2;
+        cellCtx.fillStyle=a.color;cellCtx.font='bold 15px Inter';cellCtx.textAlign='center';
+        cellCtx.fillText(a.name+' - '+a.full,cx,25);
+        cellCtx.fillStyle=_tc().text2;cellCtx.font='12px Inter';
+        cellCtx.fillText('Bit Cell: '+a.cell+' | Ports: '+a.ports,cx,48);
+
+        // Draw cell architecture
+        if(selectedArch===0) drawROMArch(cellCtx,cx,cy,w,h);
+        else if(selectedArch<=2||selectedArch>=5) drawSRAMArch(cellCtx,cx,cy,w,h,a);
+        else drawRFArch(cellCtx,cx,cy,w,h,a);
+
+        // Use cases
+        const useCases={0:'Boot ROM, Lookup Tables',1:'L2/L3 Cache, Data Buffers',2:'FIFOs, Clock-Domain Crossing',
+            3:'CPU Register File, Scratchpad',4:'Superscalar CPU/GPU Registers',5:'L1 Cache, TLBs, Tag Arrays',
+            6:'Large L2/L3, Frame Buffers',7:'AI Weight Buffers, Large L3'};
+        cellCtx.fillStyle=_tc().text3;cellCtx.font='12px Inter';cellCtx.fillText('Use Cases: '+useCases[selectedArch],cx,h-15);
+    }
+
+    function drawROMArch(ctx,cx,cy,w,h){
+        // Simple ROM array visualization
+        const cols=8,rows=4,cellW=30,cellH=25;
+        const startX=cx-cols*cellW/2,startY=cy-rows*cellH/2-20;
+        ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+        // Data pattern
+        const data=[[1,0,1,1,0,1,0,1],[0,1,1,0,1,0,1,0],[1,1,0,0,1,1,0,1],[0,1,0,1,0,0,1,1]];
+        for(let r=0;r<rows;r++){
+            for(let c=0;c<cols;c++){
+                const x=startX+c*cellW,y=startY+r*cellH;
+                const bit=data[r][c];
+                ctx.fillStyle=bit?'#10b98133':_tc().bg3;ctx.fillRect(x+2,y+2,cellW-4,cellH-4);
+                ctx.strokeStyle=bit?_tc().green:_tc().text3;ctx.lineWidth=1;ctx.strokeRect(x+2,y+2,cellW-4,cellH-4);
+                ctx.fillStyle=bit?_tc().green:_tc().text3;ctx.fillText(bit,x+cellW/2,y+cellH/2+3);
+            }
+            ctx.fillStyle=_tc().red;ctx.font='9px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText('WL'+r,startX-5,startY+r*cellH+cellH/2+3);
+        }
+        ctx.fillStyle=_tc().blue;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+        for(let c=0;c<cols;c++){ctx.fillText('BL'+c,startX+c*cellW+cellW/2,startY+rows*cellH+15);}
+        ctx.fillStyle=_tc().green;ctx.font='12px Inter';ctx.textAlign='center';
+        ctx.fillText('1 = transistor present (connected)',cx,startY+rows*cellH+40);
+        ctx.fillText('0 = transistor absent (no connection)',cx,startY+rows*cellH+58);
+    }
+
+    function drawSRAMArch(ctx,cx,cy,w,h,arch){
+        const isHS=selectedArch===5;
+        const isUHD=selectedArch===6;
+        const isEHD=selectedArch===7;
+        const is8T=selectedArch===2;
+        const scale=isHS?1.3:isEHD?0.7:isUHD?0.8:1.0;
+        const bw=40*scale,bh=35*scale;
+        // Draw a small array of cells
+        const cols=4,rows=3;
+        const startX=cx-cols*bw/2,startY=cy-rows*bh/2;
+        for(let r=0;r<rows;r++){
+            for(let c=0;c<cols;c++){
+                const x=startX+c*bw,y=startY+r*bh;
+                ctx.fillStyle=arch.color+'22';ctx.fillRect(x+1,y+1,bw-2,bh-2);
+                ctx.strokeStyle=arch.color;ctx.lineWidth=1;ctx.strokeRect(x+1,y+1,bw-2,bh-2);
+                ctx.fillStyle=arch.color;ctx.font=(8*Math.min(scale,1))+'px JetBrains Mono';ctx.textAlign='center';
+                ctx.fillText(is8T?'8T':'6T',x+bw/2,y+bh/2+3);
+            }
+        }
+        // Port indicator
+        ctx.fillStyle=arch.color;ctx.font='bold 13px Inter';ctx.textAlign='center';
+        if(arch.ports==='1RW'){
+            ctx.fillText('← 1RW Port →',cx,startY+rows*bh+25);
+            ctx.fillText('(shared read/write)',cx,startY+rows*bh+42);
+        }else{
+            ctx.fillText('← 1R Port | 1W Port →',cx,startY+rows*bh+25);
+            ctx.fillText('(simultaneous read + write)',cx,startY+rows*bh+42);
+        }
+        // Size indicator
+        if(isHS){ctx.fillStyle=_tc().red;ctx.fillText('[UP] Upsized transistors for speed',cx,startY-25);}
+        if(isUHD){ctx.fillStyle=_tc().purple;ctx.fillText('[DN] Shrunk transistors for density',cx,startY-25);}
+        if(isEHD){ctx.fillStyle=_tc().text3;ctx.fillText('[DN2] Minimum-size transistors + assist circuits',cx,startY-25);}
+    }
+
+    function drawRFArch(ctx,cx,cy,w,h,arch){
+        const is2P=selectedArch===4;
+        const cellW=is2P?55:45,cellH=35;
+        const cols=3,rows=3;
+        const startX=cx-cols*cellW/2,startY=cy-rows*cellH/2;
+        for(let r=0;r<rows;r++){
+            for(let c=0;c<cols;c++){
+                const x=startX+c*cellW,y=startY+r*cellH;
+                ctx.fillStyle=arch.color+'22';ctx.fillRect(x+1,y+1,cellW-2,cellH-2);
+                ctx.strokeStyle=arch.color;ctx.lineWidth=1;ctx.strokeRect(x+1,y+1,cellW-2,cellH-2);
+                ctx.fillStyle=arch.color;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+                ctx.fillText(is2P?'10-12T':'8T RF',x+cellW/2,y+cellH/2+3);
+            }
+        }
+        // Port arrows
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(startX-20,startY+10);ctx.lineTo(startX-5,startY+10);ctx.stroke();
+        ctx.fillStyle=_tc().green;ctx.font='10px JetBrains Mono';ctx.textAlign='right';ctx.fillText('R1',startX-25,startY+14);
+        if(is2P){
+            ctx.beginPath();ctx.moveTo(startX-20,startY+25);ctx.lineTo(startX-5,startY+25);ctx.stroke();
+            ctx.fillText('R2',startX-25,startY+29);
+        }
+        ctx.strokeStyle=_tc().red;
+        ctx.beginPath();ctx.moveTo(startX+cols*cellW+5,startY+10);ctx.lineTo(startX+cols*cellW+20,startY+10);ctx.stroke();
+        ctx.fillStyle=_tc().red;ctx.textAlign='left';ctx.fillText('W1',startX+cols*cellW+25,startY+14);
+        ctx.fillStyle=arch.color;ctx.font='bold 12px Inter';ctx.textAlign='center';
+        ctx.fillText(is2P?'2 Read + 1 Write ports':'1 Read + 1 Write ports',cx,startY+rows*cellH+25);
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';
+        ctx.fillText('Dedicated read/write paths - no shared bitlines',cx,startY+rows*cellH+45);
+    }
+
+    function drawScatter(){
+        const w=scatterCanvas.width/2,h=scatterCanvas.height/2;
+        scatterCtx.clearRect(0,0,w,h);
+        const m=50,pw=w-2*m,ph=h-2*m;
+        // Axes
+        scatterCtx.strokeStyle=_tc().bg3;scatterCtx.lineWidth=1;
+        scatterCtx.beginPath();scatterCtx.moveTo(m,m);scatterCtx.lineTo(m,h-m);scatterCtx.lineTo(w-m,h-m);scatterCtx.stroke();
+        scatterCtx.fillStyle=_tc().text3;scatterCtx.font='11px Inter';scatterCtx.textAlign='center';
+        scatterCtx.fillText('Relative Area →',w/2,h-10);
+        scatterCtx.fillText('(denser)',m+20,h-10);scatterCtx.fillText('(larger)',w-m-10,h-10);
+        scatterCtx.save();scatterCtx.translate(12,h/2);scatterCtx.rotate(-Math.PI/2);
+        scatterCtx.fillText('← Faster | Slower →',0,0);scatterCtx.restore();
+        // Grid
+        scatterCtx.strokeStyle='#1e293b44';
+        for(let i=1;i<=4;i++){
+            const x=m+pw*i/5;scatterCtx.beginPath();scatterCtx.moveTo(x,m);scatterCtx.lineTo(x,h-m);scatterCtx.stroke();
+            const y=m+ph*i/5;scatterCtx.beginPath();scatterCtx.moveTo(m,y);scatterCtx.lineTo(w-m,y);scatterCtx.stroke();
+        }
+        // Plot each architecture
+        for(let i=0;i<archs.length;i++){
+            const a=archs[i];
+            const x=m+pw*(a.area/3);
+            const y=m+ph*(1-a.speed);
+            const r=i===selectedArch?10:6;
+            scatterCtx.fillStyle=a.color+(i===selectedArch?'':'88');
+            scatterCtx.beginPath();scatterCtx.arc(x,y,r,0,Math.PI*2);scatterCtx.fill();
+            if(i===selectedArch){
+                scatterCtx.strokeStyle=a.color;scatterCtx.lineWidth=2;
+                scatterCtx.beginPath();scatterCtx.arc(x,y,r+4,0,Math.PI*2);scatterCtx.stroke();
+            }
+            scatterCtx.fillStyle=a.color;scatterCtx.font=(i===selectedArch?'bold ':'')+' 10px Inter';
+            scatterCtx.textAlign='center';scatterCtx.fillText(a.name,x,y-r-6);
+        }
+        scatterCtx.fillStyle='#f43f5e';scatterCtx.font='bold 13px Inter';scatterCtx.textAlign='center';
+        scatterCtx.fillText('Density vs Speed Trade-off',w/2,25);
+    }
+
+    window.addEventListener('resize',resize);resize();
+})();
+
+/* ========================================================================
+   LESSON 6: COMPILER PARAMETERS
+   ======================================================================== */
+(function(){
+    const canvas=document.getElementById('cp-floorplan-canvas');
+    const ctx=canvas.getContext('2d');
+    const nwSteps=[128,256,512,1024,2048,4096];
+    const nbSteps=[8,16,32,64,128];
+    const cmSteps=[1,2,4,8,16];
+    const bkSteps=[1,2,4];
+    let centerDecode=false;
+
+    window.toggleCenterDecode=function(){
+        centerDecode=!centerDecode;
+        document.getElementById('cp-cd-btn').textContent='Center Decode: '+(centerDecode?'ON':'OFF');
+        document.getElementById('cp-cd-btn').classList.toggle('active',centerDecode);
+        updateCompiler();
+    };
+
+    window.updateCompiler=function(){
+        const nwIdx=parseInt(document.getElementById('cp-nw').value);
+        const nbIdx=parseInt(document.getElementById('cp-nb').value);
+        const cmIdx=parseInt(document.getElementById('cp-cm').value);
+        const bkIdx=parseInt(document.getElementById('cp-bk').value);
+        const nw=nwSteps[nwIdx],nb=nbSteps[nbIdx],cm=cmSteps[cmIdx],bk=bkSteps[bkIdx];
+        document.getElementById('cp-nw-val').textContent=nw;
+        document.getElementById('cp-nb-val').textContent=nb;
+        document.getElementById('cp-cm-val').textContent=cm;
+        document.getElementById('cp-bk-val').textContent=bk;
+        const rows=Math.round(nw/cm);
+        const cols=nb*cm;
+        const cells=nw*nb;
+        const sa=nb;
+        document.getElementById('cp-rows').textContent=rows;
+        document.getElementById('cp-cols').textContent=cols;
+        document.getElementById('cp-cells').textContent=cells>=1e6?(cells/1e6).toFixed(1)+'M':cells>=1e3?(cells/1e3).toFixed(0)+'K':cells;
+        document.getElementById('cp-sa').textContent=sa;
+        document.getElementById('cp-formula-rows').textContent=rows;
+        document.getElementById('cp-formula-cols').textContent=cols;
+        // Update info based on CM
+        if(cm<=2)document.getElementById('cp-info').innerHTML='<strong>Low Column Mux (CM='+cm+'):</strong> Tall, narrow array with short wordlines but long bitlines. Fewer columns per sense amp = faster bitline development. Best for speed-critical memories (HSSP). Trade-off: more sense amps needed.';
+        else if(cm<=8)document.getElementById('cp-info').innerHTML='<strong>Medium Column Mux (CM='+cm+'):</strong> Balanced aspect ratio. Reasonable wordline and bitline lengths. Good trade-off between area and speed. Most common configuration for general-purpose SRAM (HD1P).';
+        else document.getElementById('cp-info').innerHTML='<strong>High Column Mux (CM='+cm+'):</strong> Flat, wide array with long wordlines but short bitlines. Maximum area reduction - fewer rows means shorter bitlines and less capacitance. Best for density-optimized memories (UHDSP/EHDSP). Trade-off: longer wordline RC delay.';
+        drawFloorplan(nw,nb,cm,bk);
+    };
+
+    function resize(){
+        if(!canvas.clientWidth)return;
+        canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0);
+        updateCompiler();
+    }
+
+    function drawFloorplan(nw,nb,cm,bk){
+        const w=canvas.width/2,h=canvas.height/2;
+        ctx.clearRect(0,0,w,h);
+        const rows=nw/cm,cols=nb*cm;
+        const aspect=cols/rows;
+        const pad=60;
+        const maxW=w-2*pad,maxH=h-2*pad-40;
+        let arrW,arrH;
+        if(aspect>maxW/maxH){arrW=maxW*0.6;arrH=arrW/aspect;}
+        else{arrH=maxH*0.6;arrW=arrH*aspect;}
+        arrW=Math.max(80,Math.min(maxW*0.7,arrW));
+        arrH=Math.max(60,Math.min(maxH*0.7,arrH));
+
+        const banks=bk;
+        const bankGap=banks>1?8:0;
+        const totalBankW=arrW;
+        const singleBankW=(totalBankW-(banks-1)*bankGap)/banks;
+
+        for(let bi=0;bi<banks;bi++){
+            const bx=pad+40+bi*(singleBankW+bankGap);
+            const by=pad+30;
+            // Bit cell array
+            ctx.fillStyle='#f43f5e22';ctx.fillRect(bx,by,singleBankW,arrH);
+            ctx.strokeStyle='#f43f5e';ctx.lineWidth=2;ctx.strokeRect(bx,by,singleBankW,arrH);
+            ctx.fillStyle='#f43f5e';ctx.font='bold 12px Inter';ctx.textAlign='center';
+            ctx.fillText(banks>1?'Bank '+bi:'Bit Cell Array',bx+singleBankW/2,by+arrH/2-8);
+            ctx.fillStyle='#f43f5eaa';ctx.font='11px JetBrains Mono';
+            ctx.fillText(Math.round(rows/banks)+'R × '+cols+'C',bx+singleBankW/2,by+arrH/2+10);
+
+            // Row decoder
+            const decW=25;
+            if(centerDecode){
+                // Split decoder in center
+                ctx.fillStyle='#3b82f622';ctx.fillRect(bx+singleBankW/2-decW/2,by,decW,arrH);
+                ctx.strokeStyle=_tc().blue;ctx.lineWidth=1.5;ctx.strokeRect(bx+singleBankW/2-decW/2,by,decW,arrH);
+                ctx.fillStyle=_tc().blue;ctx.font='9px Inter';ctx.save();
+                ctx.translate(bx+singleBankW/2,by+arrH/2);ctx.rotate(-Math.PI/2);ctx.fillText('Row Dec (Center)',0,4);ctx.restore();
+            }else{
+                ctx.fillStyle='#3b82f622';ctx.fillRect(bx-decW-2,by,decW,arrH);
+                ctx.strokeStyle=_tc().blue;ctx.lineWidth=1.5;ctx.strokeRect(bx-decW-2,by,decW,arrH);
+                ctx.fillStyle=_tc().blue;ctx.font='9px Inter';ctx.save();
+                ctx.translate(bx-decW/2-2,by+arrH/2);ctx.rotate(-Math.PI/2);ctx.fillText('Row Decoder',0,4);ctx.restore();
+            }
+
+            // Column mux
+            const cmH=18;
+            ctx.fillStyle='#10b98122';ctx.fillRect(bx,by+arrH+2,singleBankW,cmH);
+            ctx.strokeStyle=_tc().green;ctx.lineWidth=1.5;ctx.strokeRect(bx,by+arrH+2,singleBankW,cmH);
+            ctx.fillStyle=_tc().green;ctx.font='9px Inter';ctx.textAlign='center';
+            ctx.fillText('Col Mux ('+cm+':1)',bx+singleBankW/2,by+arrH+2+cmH/2+3);
+
+            // Sense amps
+            const saH=14;
+            ctx.fillStyle='#06b6d422';ctx.fillRect(bx,by+arrH+cmH+4,singleBankW,saH);
+            ctx.strokeStyle=_tc().cyan;ctx.lineWidth=1;ctx.strokeRect(bx,by+arrH+cmH+4,singleBankW,saH);
+            ctx.fillStyle=_tc().cyan;ctx.font='8px Inter';ctx.fillText('Sense Amps ('+nb+')',bx+singleBankW/2,by+arrH+cmH+4+saH/2+3);
+
+            // Precharge
+            const pcH=12;
+            ctx.fillStyle='#f59e0b22';ctx.fillRect(bx,by-pcH-2,singleBankW,pcH);
+            ctx.strokeStyle=_tc().amber;ctx.lineWidth=1;ctx.strokeRect(bx,by-pcH-2,singleBankW,pcH);
+            ctx.fillStyle=_tc().amber;ctx.font='8px Inter';ctx.fillText('Precharge',bx+singleBankW/2,by-pcH/2+2);
+        }
+
+        // Title with dimensions
+        ctx.fillStyle=_tc().text;ctx.font='bold 14px Inter';ctx.textAlign='center';
+        ctx.fillText('SRAM Macro Floorplan',w/2,20);
+        ctx.fillStyle=_tc().text2;ctx.font='12px JetBrains Mono';
+        ctx.fillText(nw+' Words × '+nb+' Bits | CM='+cm+' | '+banks+' Bank'+(banks>1?'s':'')+' | CenterDec='+(centerDecode?'ON':'OFF'),w/2,h-10);
+    }
+
+    window.addEventListener('resize',resize);resize();
+})();
+
+/* ========================================================================
+   LESSON 7: TIMING & POWER
+   ======================================================================== */
+(function(){
+    const canvas=document.getElementById('tp-canvas');
+    const ctx=canvas.getContext('2d');
+    let tpMode=0;
+
+    window.setTPMode=function(i){
+        tpMode=i;
+        document.querySelectorAll('#tp-mode-btns .toggle-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+        const infos=[
+            '<strong>Read Access Time:</strong> Composed of decoder delay + wordline rise time + bitline development + sense amplifier latching + output buffer. Larger arrays have longer bitlines (more capacitance) and longer wordlines (more RC delay), increasing access time.',
+            '<strong>Write Timing:</strong> Composed of decoder delay + wordline rise + write driver activation + cell flip time. Write is typically faster than read because the driver forces full-swing bitlines instead of waiting for a small ΔV to develop.',
+            '<strong>Power Breakdown:</strong> Dynamic power from bitline charging (dominant), wordline switching, and decoder activity. Static power from cell leakage (scales with total cell count). Power = activity × C × V² × f + I_leak × V.'
+        ];
+        document.getElementById('tp-info').innerHTML=infos[i];
+        updateTP();
+    };
+
+    window.updateTP=function(){
+        const rows=parseInt(document.getElementById('tp-rows').value);
+        const cols=parseInt(document.getElementById('tp-cols').value);
+        const clkNs=parseInt(document.getElementById('tp-clk').value)/10;
+        document.getElementById('tp-rows-val').textContent=rows;
+        document.getElementById('tp-cols-val').textContent=cols;
+        document.getElementById('tp-clk-val').textContent=clkNs.toFixed(1)+' ns';
+        // Timing model (simplified)
+        const decDelay=0.05+0.02*Math.log2(rows);
+        const wlDelay=0.03+0.0001*cols;
+        const blDelay=0.05+0.001*rows;
+        const saDelay=0.08;
+        const outDelay=0.05;
+        const accessTime=decDelay+wlDelay+blDelay+saDelay+outDelay;
+        const writeTime=decDelay+wlDelay+0.06+0.03;
+        const totalAccess=tpMode===1?writeTime:accessTime;
+        document.getElementById('tp-access').textContent=totalAccess.toFixed(2);
+        document.getElementById('tp-cycle').textContent=clkNs.toFixed(1);
+        // Power model (simplified)
+        const dynPower=0.5*cols*0.01*rows*0.001*1.0+0.1;
+        const leakPower=rows*cols*0.00001;
+        const totalPower=dynPower+leakPower;
+        document.getElementById('tp-power').textContent=totalPower.toFixed(1);
+        drawTP(rows,cols,clkNs,accessTime,writeTime,dynPower,leakPower);
+    };
+
+    function resize(){
+        if(!canvas.clientWidth)return;
+        canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0);
+        updateTP();
+    }
+
+    function drawTP(rows,cols,clkNs,accessTime,writeTime,dynPower,leakPower){
+        const w=canvas.width/2,h=canvas.height/2;
+        ctx.clearRect(0,0,w,h);
+
+        if(tpMode<=1){
+            // Timing breakdown bar
+            const isWrite=tpMode===1;
+            const decDelay=0.05+0.02*Math.log2(rows);
+            const wlDelay=0.03+0.0001*cols;
+            const blDelay=isWrite?0.06:0.05+0.001*rows;
+            const saDelay=isWrite?0.03:0.08;
+            const outDelay=0.05;
+            const segments=[
+                {name:'Decoder',val:decDelay,color:_tc().blue},
+                {name:'Wordline',val:wlDelay,color:_tc().red},
+                {name:isWrite?'Driver':'Bitline',val:blDelay,color:_tc().green},
+                {name:isWrite?'Cell Flip':'Sense Amp',val:saDelay,color:_tc().cyan},
+                {name:'Output',val:outDelay,color:_tc().amber}
+            ];
+            const total=segments.reduce((s,seg)=>s+seg.val,0);
+            const barY=50,barH=40;
+            const barL=40,barW=w-80;
+            let x=barL;
+            ctx.fillStyle=_tc().text;ctx.font='bold 14px Inter';ctx.textAlign='center';
+            ctx.fillText((isWrite?'Write':'Read')+' Access Time Breakdown',w/2,30);
+            for(const seg of segments){
+                const sw=barW*(seg.val/total);
+                ctx.fillStyle=seg.color+'44';ctx.fillRect(x,barY,sw,barH);
+                ctx.strokeStyle=seg.color;ctx.lineWidth=1.5;ctx.strokeRect(x,barY,sw,barH);
+                if(sw>30){
+                    ctx.fillStyle=seg.color;ctx.font='10px Inter';ctx.textAlign='center';
+                    ctx.fillText(seg.name,x+sw/2,barY+barH/2-5);
+                    ctx.font='bold 10px JetBrains Mono';
+                    ctx.fillText((seg.val*1000).toFixed(0)+'ps',x+sw/2,barY+barH/2+10);
+                }
+                x+=sw;
+            }
+            // Timing waveform below
+            const waveY=120,waveH=h-waveY-20;
+            const signals=['CLK','Addr','WL','BL/BL̄',isWrite?'Cell':'SA_EN','Dout'];
+            const sigColors=[_tc().text2,_tc().amber,_tc().red,_tc().green,_tc().cyan,'#f43f5e'];
+            const rh=waveH/signals.length;
+            const lm=60,tw=w-lm-20;
+            for(let i=0;i<signals.length;i++){
+                const y=waveY+i*rh;
+                ctx.fillStyle=_tc().text2;ctx.font='10px JetBrains Mono';ctx.textAlign='right';
+                ctx.fillText(signals[i],lm-5,y+rh*0.6);
+                ctx.strokeStyle=_tc().bg3;ctx.lineWidth=0.5;
+                ctx.beginPath();ctx.moveTo(lm,y+rh);ctx.lineTo(w-20,y+rh);ctx.stroke();
+                // Waveform
+                ctx.strokeStyle=sigColors[i];ctx.lineWidth=2;
+                const hi=y+rh*0.2,lo=y+rh*0.8;
+                ctx.beginPath();
+                for(let px=0;px<=tw;px++){
+                    const t=px/tw;
+                    let v;
+                    if(i===0)v=t<0.5?1:(t<0.52?1-((t-0.5)/0.02):0);
+                    else if(i===1)v=t<0.05?0:1;
+                    else if(i===2)v=(t>0.15&&t<0.7)?1:0;
+                    else if(i===3){v=t<0.1?0.5:t<0.2?1:(isWrite?(t<0.5?0.5:t<0.55?0:0):1-t*0.3);}
+                    else if(i===4)v=(t>0.5&&t<0.65)?1:0;
+                    else v=(t>0.65)?1:0;
+                    const py=lo-v*(lo-hi);
+                    if(px===0)ctx.moveTo(lm+px,py);else ctx.lineTo(lm+px,py);
+                }
+                ctx.stroke();
+            }
+        }else{
+            // Power breakdown pie chart
+            ctx.fillStyle=_tc().text;ctx.font='bold 14px Inter';ctx.textAlign='center';
+            ctx.fillText('Power Breakdown',w/2,30);
+            const total=dynPower+leakPower;
+            const blPct=dynPower*0.45/total;
+            const wlPct=dynPower*0.25/total;
+            const decPct=dynPower*0.15/total;
+            const perPct=dynPower*0.15/total;
+            const leakPct=leakPower/total;
+            const slices=[
+                {name:'Bitline Switching',pct:blPct,color:_tc().green},
+                {name:'Wordline Switching',pct:wlPct,color:_tc().red},
+                {name:'Decoder Logic',pct:decPct,color:_tc().blue},
+                {name:'Periphery',pct:perPct,color:_tc().amber},
+                {name:'Cell Leakage',pct:leakPct,color:_tc().purple}
+            ];
+            const cx=w/2-50,cy=h/2+20,r=Math.min(w,h)*0.28;
+            let startAngle=-Math.PI/2;
+            for(const sl of slices){
+                const endAngle=startAngle+sl.pct*Math.PI*2;
+                ctx.fillStyle=sl.color+'88';ctx.beginPath();
+                ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,startAngle,endAngle);ctx.closePath();ctx.fill();
+                ctx.strokeStyle=sl.color;ctx.lineWidth=2;ctx.beginPath();
+                ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,startAngle,endAngle);ctx.closePath();ctx.stroke();
+                // Label
+                const midAngle=(startAngle+endAngle)/2;
+                const lx=cx+r*0.65*Math.cos(midAngle),ly=cy+r*0.65*Math.sin(midAngle);
+                if(sl.pct>0.08){
+                    ctx.fillStyle=_tc().text;ctx.font='bold 11px Inter';ctx.textAlign='center';
+                    ctx.fillText(Math.round(sl.pct*100)+'%',lx,ly);
+                }
+                startAngle=endAngle;
+            }
+            // Legend
+            let ly=60;
+            for(const sl of slices){
+                ctx.fillStyle=sl.color;ctx.fillRect(w-140,ly,12,12);
+                ctx.fillStyle=_tc().text2;ctx.font='11px Inter';ctx.textAlign='left';
+                ctx.fillText(sl.name,w-122,ly+10);
+                ly+=20;
+            }
+            ctx.fillStyle='#f43f5e';ctx.font='bold 13px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText('Total: '+total.toFixed(1)+' mW',cx,cy+r+30);
+        }
+    }
+
+    window.addEventListener('resize',resize);resize();
+})();
+
+/* ========================================================================
+   LESSON 8: COMPILER OUTPUT & INTEGRATION
+   ======================================================================== */
+(function(){
+    const canvas=document.getElementById('out-canvas');
+    const ctx=canvas.getContext('2d');
+    let outView=0;
+
+    window.setOutView=function(i){
+        outView=i;
+        document.querySelectorAll('#out-view-btns .toggle-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+        const infos=[
+            '<strong>Layout (GDS):</strong> The memory compiler generates a complete physical layout in GDSII format - the industry standard for IC mask data. The regular array pattern of bit cells is clearly visible, surrounded by peripheral circuits. Each layer (poly, metal1, metal2, via) is assigned a distinct color.',
+            '<strong>Timing Model (.lib):</strong> Liberty format timing tables map input slew × output capacitance load to propagation delay. The compiler generates these lookup tables from SPICE simulations across process corners (TT, FF, SS) and temperatures.',
+            '<strong>SoC Integration:</strong> Memory typically occupies 50-70% of modern SoC die area. Multiple SRAM macros of different sizes and types are placed by the floorplanner. Each macro has specific timing, power, and area constraints.',
+            '<strong>Compiler Comparison:</strong> For the same memory configuration (e.g., 1024×32), different compiler types (HSSP, HD1P, UHDSP) produce macros with dramatically different area, speed, and power characteristics.'
+        ];
+        document.getElementById('out-info').innerHTML=infos[i];
+        drawOutput();
+    };
+
+    function resize(){
+        if(!canvas.clientWidth)return;
+        canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0);
+        drawOutput();
+    }
+
+    function drawOutput(){
+        const w=canvas.width/2,h=canvas.height/2;
+        ctx.clearRect(0,0,w,h);
+
+        if(outView===0) drawGDS(w,h);
+        else if(outView===1) drawLib(w,h);
+        else if(outView===2) drawSoC(w,h);
+        else drawCompare(w,h);
+    }
+
+    function drawGDS(w,h){
+        ctx.fillStyle=_tc().text;ctx.font='bold 15px Inter';ctx.textAlign='center';
+        ctx.fillText('GDS Layout View - SRAM Macro',w/2,25);
+        const m=50,aw=w-2*m,ah=h-2*m-20;
+        // Array region
+        ctx.fillStyle=_tc().bg3;ctx.fillRect(m,m,aw,ah);
+        ctx.strokeStyle='#f43f5e';ctx.lineWidth=2;ctx.strokeRect(m,m,aw,ah);
+        // Cell pattern (simplified regular grid)
+        const cols=20,rows=12;
+        const cw=aw/cols,ch=ah/rows;
+        const layerColors=['#f59e0b33','#3b82f633','#10b98133','#8b5cf633'];
+        for(let r=0;r<rows;r++){
+            for(let c=0;c<cols;c++){
+                const x=m+c*cw,y=m+r*ch;
+                // Alternating layers
+                ctx.fillStyle=layerColors[(r+c)%4];ctx.fillRect(x+1,y+1,cw-2,ch-2);
+                ctx.strokeStyle='#ffffff11';ctx.lineWidth=0.5;ctx.strokeRect(x+1,y+1,cw-2,ch-2);
+            }
+        }
+        // Peripheral overlay
+        ctx.fillStyle='#3b82f622';ctx.fillRect(m,m,30,ah);// decoder
+        ctx.fillStyle='#06b6d422';ctx.fillRect(m+30,m+ah-20,aw-30,20);// sense amps
+        ctx.fillStyle='#f59e0b22';ctx.fillRect(m+30,m,aw-30,15);// precharge
+        // Legend
+        const legends=[{c:_tc().amber,n:'Poly'},{c:_tc().blue,n:'Metal1'},{c:_tc().green,n:'Metal2'},{c:_tc().purple,n:'Via'}];
+        let lx=m;
+        for(const l of legends){
+            ctx.fillStyle=l.c;ctx.fillRect(lx,h-20,10,10);
+            ctx.fillStyle=_tc().text2;ctx.font='10px Inter';ctx.textAlign='left';ctx.fillText(l.n,lx+14,h-11);
+            lx+=70;
+        }
+    }
+
+    function drawLib(w,h){
+        ctx.fillStyle=_tc().text;ctx.font='bold 15px Inter';ctx.textAlign='center';
+        ctx.fillText('Liberty (.lib) Timing Lookup Table',w/2,25);
+        // 3D-ish surface plot of delay vs slew vs load
+        const m=80,pw=w-2*m,ph=h-2*m-30;
+        const gridN=8;
+        // Draw as a heatmap
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText('Output Capacitance (fF) →',w/2,h-15);
+        ctx.save();ctx.translate(20,h/2);ctx.rotate(-Math.PI/2);ctx.fillText('Input Slew (ps) →',0,0);ctx.restore();
+        // Header labels
+        const loads=[1,2,5,10,20,50,100,200];
+        const slews=[10,20,50,100,200,500,1000,2000];
+        for(let c=0;c<gridN;c++){
+            ctx.fillStyle=_tc().text3;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText(loads[c],m+c*(pw/gridN)+pw/(2*gridN),m-8);
+        }
+        for(let r=0;r<gridN;r++){
+            ctx.fillStyle=_tc().text3;ctx.font='9px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText(slews[r],m-5,m+r*(ph/gridN)+ph/(2*gridN)+3);
+        }
+        // Heatmap cells
+        for(let r=0;r<gridN;r++){
+            for(let c=0;c<gridN;c++){
+                const delay=0.05+r*0.05+c*0.08+r*c*0.01;
+                const norm=Math.min(1,delay/3);
+                const red=Math.round(norm*255);
+                const blue=Math.round((1-norm)*255);
+                ctx.fillStyle=`rgb(${red},${Math.round(50+norm*50)},${blue})`;
+                const cx=m+c*(pw/gridN),cy=m+r*(ph/gridN);
+                ctx.fillRect(cx+1,cy+1,pw/gridN-2,ph/gridN-2);
+                ctx.fillStyle=_tc().text;ctx.font='bold 9px JetBrains Mono';ctx.textAlign='center';
+                ctx.fillText(delay.toFixed(2),cx+pw/(2*gridN),cy+ph/(2*gridN)+3);
+            }
+        }
+        ctx.fillStyle='#f43f5e';ctx.font='12px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Delay values in nanoseconds',w/2,m-25);
+    }
+
+    function drawSoC(w,h){
+        ctx.fillStyle=_tc().text;ctx.font='bold 15px Inter';ctx.textAlign='center';
+        ctx.fillText('SoC Floorplan - Memory Dominates Area',w/2,25);
+        const m=40;
+        // Chip outline
+        ctx.strokeStyle=_tc().text2;ctx.lineWidth=2;ctx.strokeRect(m,m+10,w-2*m,h-2*m-10);
+        // SRAM macros (50-70% of area)
+        const srams=[
+            {x:0.05,y:0.1,w:0.35,h:0.35,label:'L2 Cache\n(HD1P 512K)',color:_tc().blue},
+            {x:0.05,y:0.5,w:0.35,h:0.3,label:'L3 Cache\n(UHDSP 2MB)',color:_tc().purple},
+            {x:0.45,y:0.1,w:0.15,h:0.2,label:'L1I\n(HSSP)',color:_tc().red},
+            {x:0.62,y:0.1,w:0.15,h:0.2,label:'L1D\n(HSSP)',color:_tc().red},
+            {x:0.8,y:0.1,w:0.15,h:0.12,label:'TLB\n(HSSP)',color:_tc().amber},
+            {x:0.8,y:0.25,w:0.15,h:0.1,label:'RegFile\n(HD1PRF)',color:'#f43f5e'},
+            {x:0.45,y:0.55,w:0.25,h:0.25,label:'Buffer\n(EHDSP 1MB)',color:_tc().text3},
+            {x:0.75,y:0.55,w:0.2,h:0.12,label:'ROM\n(Boot)',color:_tc().green}
+        ];
+        const chipW=w-2*m,chipH=h-2*m-10;
+        for(const s of srams){
+            const sx=m+s.x*chipW,sy=m+10+s.y*chipH,sw=s.w*chipW,sh=s.h*chipH;
+            ctx.fillStyle=s.color+'33';ctx.fillRect(sx,sy,sw,sh);
+            ctx.strokeStyle=s.color;ctx.lineWidth=1.5;ctx.strokeRect(sx,sy,sw,sh);
+            ctx.fillStyle=s.color;ctx.font='bold 10px Inter';ctx.textAlign='center';
+            const lines=s.label.split('\n');
+            lines.forEach((l,i)=>ctx.fillText(l,sx+sw/2,sy+sh/2+(i-0.5)*14));
+        }
+        // CPU core
+        ctx.fillStyle='#f59e0b22';ctx.fillRect(m+0.45*chipW,m+10+0.32*chipH,0.32*chipW,0.18*chipH);
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=1;ctx.strokeRect(m+0.45*chipW,m+10+0.32*chipH,0.32*chipW,0.18*chipH);
+        ctx.fillStyle=_tc().amber;ctx.font='bold 11px Inter';ctx.fillText('CPU Core',m+0.61*chipW,m+10+0.41*chipH);
+        // Area percentage
+        ctx.fillStyle='#f43f5e';ctx.font='bold 13px JetBrains Mono';
+        ctx.fillText('Memory: ~65% of die area',w/2,h-15);
+    }
+
+    function drawCompare(w,h){
+        ctx.fillStyle=_tc().text;ctx.font='bold 15px Inter';ctx.textAlign='center';
+        ctx.fillText('Compiler Comparison: 1024 Words × 32 Bits',w/2,25);
+        const types=[
+            {name:'HSSP',area:1.5,speed:0.3,power:2.1,color:_tc().red},
+            {name:'HD1P',area:1.0,speed:0.8,power:1.2,color:_tc().blue},
+            {name:'UHDSP',area:0.7,speed:1.5,power:0.8,color:_tc().purple},
+            {name:'EHDSP',area:0.6,speed:2.2,power:0.6,color:_tc().text3}
+        ];
+        const metrics=['Area (×)','Access (ns)','Power (mW)'];
+        const barW=(w-120)/types.length;
+        const m=60,bh=h-120;
+        // For each type, draw 3 grouped bars
+        for(let ti=0;ti<types.length;ti++){
+            const t=types[ti];
+            const bx=m+ti*barW;
+            const vals=[t.area,t.speed,t.power];
+            const maxVals=[2,3,3];
+            const barColors=[t.color,t.color+'aa',t.color+'66'];
+            const subW=barW/4;
+            for(let mi=0;mi<3;mi++){
+                const h2=bh*(vals[mi]/maxVals[mi]);
+                const x=bx+mi*subW+5;
+                ctx.fillStyle=barColors[mi];ctx.fillRect(x,50+bh-h2,subW-4,h2);
+                ctx.fillStyle=_tc().text;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+                ctx.fillText(vals[mi].toFixed(1),x+subW/2-2,50+bh-h2-8);
+            }
+            ctx.fillStyle=t.color;ctx.font='bold 12px Inter';ctx.textAlign='center';
+            ctx.fillText(t.name,bx+barW/2-5,50+bh+20);
+        }
+        // Legend
+        const legY=h-25;
+        const legColors=[_tc().text,'#f1f5f9aa','#f1f5f966'];
+        for(let mi=0;mi<3;mi++){
+            const lx=w/2-120+mi*90;
+            ctx.fillStyle=legColors[mi];ctx.fillRect(lx,legY,10,10);
+            ctx.fillStyle=_tc().text2;ctx.font='10px Inter';ctx.textAlign='left';ctx.fillText(metrics[mi],lx+14,legY+9);
+        }
+    }
+
+    window.addEventListener('resize',resize);resize();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        {
+            title: '1. Memory Types & Fundamentals',
+            content: `
+                <h3>Memory Hierarchy Overview</h3>
+                <p>Modern digital systems employ multiple memory technologies, each optimized for different performance, density, and power characteristics. The choice of memory technology directly impacts SoC area, speed, and power consumption.</p>
+
+                <h3>SRAM (Static Random Access Memory)</h3>
+                <p>SRAM stores data using a cross-coupled pair of inverters (latch), which requires 2 additional access transistors to form the standard 6T cell. Key characteristics:</p>
+                <div class="t-note"><strong>Key Properties:</strong> Fastest volatile memory, no refresh required, holds data as long as power is on, typical cell size ~120 F² (where F is the minimum feature size), used in CPU caches and register files.</div>
+                <div class="t-formula">Access Time ≈ 0.5-2 ns (depending on array size)</div>
+
+                <h3>DRAM (Dynamic RAM)</h3>
+                <p>DRAM stores charge on a capacitor with a single access transistor (1T1C architecture). While much denser than SRAM (~6 F² per cell), it requires periodic refresh because charge leaks through the transistor:</p>
+                <div class="t-note"><strong>Refresh Requirement:</strong> Typical refresh cycle ~64-128 ms; missed refreshes lead to data loss.</div>
+
+                <h3>Flash / NAND Memory</h3>
+                <p>Uses floating-gate transistors where electrons are trapped in an insulated polysilicon layer. Non-volatile (data persists without power) but suffers from slow writes and limited endurance due to oxide degradation.</p>
+                <div class="t-warn"><strong>Limited Endurance:</strong> Typical ~10⁵ write cycles per cell; requires wear-leveling algorithms in SSD controllers.</div>
+
+                <h3>ROM (Read-Only Memory)</h3>
+                <p>Data is programmed during chip fabrication using diffusion implants or mask layers. Smallest possible cell (1T-2T), lowest dynamic power, no write capability. Used for boot code and lookup tables.</p>
+
+                <table class="t-table">
+                    <tr>
+                        <th>Technology</th>
+                        <th>Cell Size</th>
+                        <th>Read Time</th>
+                        <th>Write Time</th>
+                        <th>Volatility</th>
+                        <th>Endurance</th>
+                    </tr>
+                    <tr>
+                        <td>SRAM (6T)</td>
+                        <td>~120 F²</td>
+                        <td>0.5-2 ns</td>
+                        <td>0.5-2 ns</td>
+                        <td>Volatile</td>
+                        <td>∞</td>
+                    </tr>
+                    <tr>
+                        <td>DRAM</td>
+                        <td>~6 F²</td>
+                        <td>10-50 ns</td>
+                        <td>10-50 ns</td>
+                        <td>Volatile</td>
+                        <td>∞</td>
+                    </tr>
+                    <tr>
+                        <td>Flash</td>
+                        <td>~4 F²</td>
+                        <td>~25 μs</td>
+                        <td>~250 μs</td>
+                        <td>Non-volatile</td>
+                        <td>10⁵</td>
+                    </tr>
+                    <tr>
+                        <td>ROM</td>
+                        <td>~2-4 F²</td>
+                        <td>~5 ns</td>
+                        <td>N/A</td>
+                        <td>Non-volatile</td>
+                        <td>∞</td>
+                    </tr>
+                </table>
+            `
+        },
+        {
+            title: '2. SRAM Read & Write Operations',
+            content: `
+                <h3>6T SRAM Cell Architecture</h3>
+                <p>The standard 6T cell consists of:</p>
+                <div class="t-note">
+                    <strong>Components:</strong>
+                    <ul style="margin:0.5rem 0 0 1.5rem">
+                        <li>M1-M4: Cross-coupled inverter pair (latch)</li>
+                        <li>M5-M6: Access transistors (connect to bitlines when wordline is asserted)</li>
+                        <li>BL, BL̄: Bitline and complementary bitline</li>
+                        <li>WL: Wordline (selects which row to access)</li>
+                    </ul>
+                </div>
+
+                <h3>Hold Mode (No Access)</h3>
+                <p>When WL is LOW, access transistors M5 and M6 are OFF. The cross-coupled inverters maintain the stored bit indefinitely (as long as power is on). No current flows to bitlines.</p>
+
+                <h3>Read Operation</h3>
+                <p>To read a stored value:</p>
+                <ol style="margin:0.5rem 0 0 1.5rem">
+                    <li><strong>Precharge:</strong> Both BL and BL̄ are precharged to V<sub>DD</sub>/2 or V<sub>DD</sub></li>
+                    <li><strong>Assert WL:</strong> Wordline goes HIGH, turning on M5 and M6</li>
+                    <li><strong>Bitline discharge:</strong> If Q is HIGH and Q̄ is LOW, the access transistor M6 pulls BL̄ toward ground slowly (~50-100 mV voltage difference)</li>
+                    <li><strong>Sense amplifier:</strong> Detects this small voltage difference and amplifies it to V<sub>DD</sub> / GND</li>
+                </ol>
+                <div class="t-warn"><strong>Read Disturbance:</strong> The read operation can flip the stored bit in marginal cells if noise margins are poor. 8T and 10T cells use separate read ports to avoid this.</div>
+
+                <h3>Write Operation</h3>
+                <p>To write a new value:</p>
+                <ol style="margin:0.5rem 0 0 1.5rem">
+                    <li><strong>Drive bitlines:</strong> Write drivers force BL to desired value and BL̄ to complement</li>
+                    <li><strong>Assert WL:</strong> Wordline goes HIGH, turning on M5 and M6</li>
+                    <li><strong>Cell flip:</strong> Strong write drivers (wider M5/M6) overdrive the cross-coupled inverters, forcing the latch to flip</li>
+                    <li><strong>Settle:</strong> Inverters quickly stabilize at new state</li>
+                </ol>
+                <div class="t-note"><strong>Write Margin:</strong> Write drivers must be strong enough to overdrive the hold transistors. Ratio W<sub>driver</sub> / W<sub>inverter</sub> ≥ 2 is typical.</div>
+
+                <h3>Timing Parameters</h3>
+                <div class="t-formula">Read Access Time = tAA ≈ Decoder delay + WL rise time + Bitline development + Sense amp latching + Output buffer</div>
+                <div class="t-formula">Write Cycle Time = tWC ≈ Setup + WL pulse width + Hold + Precharge</div>
+            `
+        },
+        {
+            title: '3. SRAM Cell Variants & Stability',
+            content: `
+                <h3>6T Cell - Standard Configuration</h3>
+                <p>The 6T cell (6 transistors) is the baseline: 4 for the cross-coupled inverters + 2 access transistors. It provides the smallest area but suffers from read disturb due to the shared bitlines.</p>
+                <div class="t-note"><strong>Minimum Supply Voltage (V<sub>min</sub>):</strong> ~0.6 V for typical 28nm CMOS, limited by SRAM noise margins degrading at low V<sub>DD</sub>.</div>
+
+                <h3>Static Noise Margin (SNM)</h3>
+                <p>SNM quantifies how much external noise the cell can tolerate before flipping. It is measured by plotting inverter transfer curves and finding the maximum square that fits inside the "eye" diagram.</p>
+                <div class="t-formula">SNM = max square side length in butterfly curve [typically 100-300 mV]</div>
+                <p>As V<sub>DD</sub> decreases, SNM decreases quadratically. Critical for low-power designs.</p>
+
+                <h3>8T Cell - Separate Read Port</h3>
+                <p>The 8T cell adds 2 dedicated read-only transistors that tap off one node of the latch without disturbing it. This completely eliminates read disturbance.</p>
+                <div class="t-example"><strong>Benefit:</strong> Read SNM is now independent of hold stability; cells can run at much lower V<sub>DD</sub> for reads (~0.4 V).</div>
+                <p>Trade-off: ~33% larger area and more complex wiring.</p>
+
+                <h3>10T Cell - Separated Read & Write Ports</h3>
+                <p>Adds even more isolation with separate write port transistors. Enables independent optimization of read and write paths.</p>
+                <div class="t-note"><strong>Architecture:</strong> Hold inverters, separate read circuitry, separate write circuitry. Used in HD2PRF (dual-port) compilers.</div>
+
+                <h3>Supply Voltage Dependence</h3>
+                <p>SRAM margins degrade significantly at low V<sub>DD</sub>:</p>
+                <div class="t-formula">SNM ∝ (V<sub>DD</sub>)² for constant transistor sizing</div>
+                <p>Modern designs use adaptive biasing or dynamic V<sub>DD</sub> scaling to maintain margins while saving power.</p>
+
+                <table class="t-table">
+                    <tr>
+                        <th>Cell Type</th>
+                        <th>Transistors</th>
+                        <th>Read Disturb</th>
+                        <th>Area (×)</th>
+                        <th>V<sub>min</sub></th>
+                    </tr>
+                    <tr>
+                        <td>6T</td>
+                        <td>6</td>
+                        <td>High</td>
+                        <td>1.0</td>
+                        <td>0.6 V</td>
+                    </tr>
+                    <tr>
+                        <td>8T</td>
+                        <td>8</td>
+                        <td>None</td>
+                        <td>1.33</td>
+                        <td>0.4 V</td>
+                    </tr>
+                    <tr>
+                        <td>10T</td>
+                        <td>10</td>
+                        <td>None</td>
+                        <td>1.67</td>
+                        <td>0.35 V</td>
+                    </tr>
+                </table>
+            `
+        },
+        {
+            title: '4. SRAM Architecture & Peripheral Circuits',
+            content: `
+                <h3>Complete SRAM Macro Structure</h3>
+                <p>An SRAM instance contains:</p>
+                <div class="t-note">
+                    <strong>Main Components:</strong>
+                    <ul style="margin:0.5rem 0 0 1.5rem">
+                        <li><strong>Bit Cell Array:</strong> 2D grid of 6T/8T/10T cells</li>
+                        <li><strong>Row Decoder:</strong> Converts address bits to wordline signals</li>
+                        <li><strong>Column Mux / Decoder:</strong> Selects which columns connect to sense amplifiers</li>
+                        <li><strong>Sense Amplifiers (SA):</strong> Detect and amplify tiny bitline voltage differences (±50 mV → ±1.8 V)</li>
+                        <li><strong>Write Drivers:</strong> Force bitlines to desired logic level during write</li>
+                        <li><strong>Precharge Circuits:</strong> Reset bitlines to midpoint before read operations</li>
+                        <li><strong>I/O Buffers:</strong> Interface between macro and core logic</li>
+                    </ul>
+                </div>
+
+                <h3>Row Decoder</h3>
+                <p>Converts log₂(rows) address bits to one-hot wordline signal. Wordlines are distributed across the height of the array. Decoder delay scales logarithmically with number of rows.</p>
+                <div class="t-formula">Decoder Delay ≈ log₂(N_rows) × gate delay (2-4 inverter stages typical)</div>
+
+                <h3>Sense Amplifier Architecture</h3>
+                <p>Must be sensitive enough to detect ~50-100 mV bitline swing in <1 ns. Uses cross-coupled NMOS or CMOS latch with differential input:</p>
+                <div class="t-note"><strong>Latching Time:</strong> 0.3-0.5 ns for modern sense amps; determines much of the read access time.</div>
+
+                <h3>Column Multiplexer (CM)</h3>
+                <p>Groups multiple columns of cells under one sense amplifier to reduce area. Common CM ratios: 2, 4, 8, 16. Higher CM means fewer sense amps and precharge circuits but more complex column decoder.</p>
+                <div class="t-formula">Number of Sense Amps = (Total Columns) / CM = (NB × CM) / CM = NB</div>
+
+                <h3>Precharge Circuits</h3>
+                <p>Before each read, bitlines must be precharged to a known voltage (typically V<sub>DD</sub>/2) to maximize signal swing. Weak PMOS transistors slowly charge both bitlines to midpoint.</p>
+                <div class="t-note"><strong>Precharge Time:</strong> Must finish before next read; typically 1-2 ns in modern designs.</div>
+
+                <h3>Read Path Timing</h3>
+                <div class="t-formula">t<sub>AA</sub> = t<sub>decoder</sub> + t<sub>WL_rise</sub> + t<sub>bitline_dev</sub> + t<sub>SA_latch</sub> + t<sub>output_buf</sub></div>
+                <p>Larger arrays have longer wordlines and bitlines (more RC delay) → longer access time.</p>
+            `
+        },
+        {
+            title: '5. Memory Compiler Architectures',
+            content: `
+                <h3>Memory Compiler Classification</h3>
+                <p>Memory compilers generate RTL, layout, timing models, and testbenches for different SRAM and ROM configurations. Each architecture optimizes for specific use cases:</p>
+
+                <h3>ROM (Read-Only Memory)</h3>
+                <p>Uses 1T or 2T diffusion cells programmed during fabrication. No write capability. Smallest possible area, lowest power, used for boot ROM and lookup tables.</p>
+                <div class="t-formula">Cell Area ≈ 2-4 F² (smallest memory architecture)</div>
+
+                <h3>HD1P (High-Density 1-Port)</h3>
+                <p>Single read/write port using standard 6T cells. High density, simple peripheral circuits. Used in L1 caches and small SRAMs where bandwidth is not critical.</p>
+                <div class="t-note"><strong>Ports:</strong> 1 RW (shared read/write); <strong>Cell:</strong> 6T; <strong>Use:</strong> Instruction caches, data caches (single-port optimized).</div>
+
+                <h3>HD2P (High-Density 2-Port)</h3>
+                <p>One read port and one independent write port using 8T cells. Allows simultaneous read and write to different addresses.</p>
+                <div class="t-example"><strong>Example:</strong> Register files in CPU pipelines where results are written while previous values are read.</div>
+
+                <h3>HD1PRF (High-Density 1-Port Register File)</h3>
+                <p>Specialized for register files: 1 read and 1 write port with 8T cells, but optimized for narrow bitwidths (8-32 bits) and moderate depths (32-256 locations).</p>
+
+                <h3>HD2PRF (High-Density 2-Port Register File)</h3>
+                <p>Dual-read, single-write configuration using 10T or 12T cells. Enables two simultaneous reads plus one write (3-port total).</p>
+                <div class="t-note"><strong>Typical Use:</strong> CPU register files that need 2 read operands + 1 write result per cycle.</div>
+
+                <h3>HSSP (High-Speed, Standard-Density 6T)</h3>
+                <p>Emphasizes fast access time for larger 6T arrays. Wider transistors, more aggressive bitline precharge, optimized decoder. Higher power and area than HD1P.</p>
+
+                <h3>UHDSP (Ultra-High-Density 6T)</h3>
+                <p>Optimizes for density in 6T cells while maintaining acceptable speed. Smaller transistors, careful noise margin management. Common in L2/L3 caches.</p>
+
+                <h3>EHDSP (Extra-High-Density 6T)</h3>
+                <p>Maximum density variant of 6T cell. Minimal transistor sizes, minimal peripheral circuits. Slowest but smallest. Used in large embedded SRAMs where area matters more than speed.</p>
+
+                <table class="t-table">
+                    <tr>
+                        <th>Compiler</th>
+                        <th>Cell Type</th>
+                        <th>Ports</th>
+                        <th>Area (×)</th>
+                        <th>Speed</th>
+                        <th>Primary Use</th>
+                    </tr>
+                    <tr>
+                        <td>ROM</td>
+                        <td>1T/2T</td>
+                        <td>R</td>
+                        <td>0.3</td>
+                        <td>Med</td>
+                        <td>Boot ROM, LUTs</td>
+                    </tr>
+                    <tr>
+                        <td>HD1P</td>
+                        <td>6T</td>
+                        <td>1RW</td>
+                        <td>1.0</td>
+                        <td>Med</td>
+                        <td>L1 cache, data SRAM</td>
+                    </tr>
+                    <tr>
+                        <td>HD2P</td>
+                        <td>8T</td>
+                        <td>1R+1W</td>
+                        <td>1.33</td>
+                        <td>Med</td>
+                        <td>Dual-port buffer, register file</td>
+                    </tr>
+                    <tr>
+                        <td>HD1PRF</td>
+                        <td>8T</td>
+                        <td>1R+1W</td>
+                        <td>1.2</td>
+                        <td>Med</td>
+                        <td>Register file (optimized)</td>
+                    </tr>
+                    <tr>
+                        <td>HD2PRF</td>
+                        <td>10T</td>
+                        <td>2R+1W</td>
+                        <td>1.67</td>
+                        <td>Med</td>
+                        <td>CPU register file</td>
+                    </tr>
+                    <tr>
+                        <td>HSSP</td>
+                        <td>6T</td>
+                        <td>1RW</td>
+                        <td>1.5</td>
+                        <td>Fast</td>
+                        <td>L1 instruction cache</td>
+                    </tr>
+                    <tr>
+                        <td>UHDSP</td>
+                        <td>6T</td>
+                        <td>1RW</td>
+                        <td>0.7</td>
+                        <td>Slow</td>
+                        <td>L2/L3 cache</td>
+                    </tr>
+                    <tr>
+                        <td>EHDSP</td>
+                        <td>6T</td>
+                        <td>1RW</td>
+                        <td>0.6</td>
+                        <td>Slowest</td>
+                        <td>Large embedded SRAM</td>
+                    </tr>
+                </table>
+            `
+        },
+        {
+            title: '6. Memory Compiler Parameters',
+            content: `
+                <h3>Key Configuration Parameters</h3>
+                <p>Memory compilers expose configuration parameters to generate arrays of different sizes and shapes:</p>
+
+                <h3>NW (Number of Words / Depth)</h3>
+                <p>Total number of addressable words in the memory. Determines the number of address bits and wordline count.</p>
+                <div class="t-formula">Number of Wordlines = NW</div>
+                <div class="t-formula">Address Width = log₂(NW)</div>
+                <p>Example: NW=1024 → 10 address bits, 1024 wordlines.</p>
+
+                <h3>NB (Number of Bits / Width)</h3>
+                <p>Data width in bits per word. Determines the total column count before column multiplexing.</p>
+                <div class="t-formula">Total Columns (before CM) = NB × CM</div>
+
+                <h3>CM (Column Multiplexer Ratio)</h3>
+                <p>How many physical columns share one sense amplifier. Higher CM reduces sense amp count and area but increases column decoder complexity.</p>
+                <div class="t-formula">Number of Sense Amps = NB</div>
+                <div class="t-formula">Number of Bitline Pairs = NB × CM</div>
+                <p>Common values: CM = 1, 2, 4, 8, 16. CM=1 is narrowest/tallest; CM=16 is widest/shortest.</p>
+
+                <h3>BK (Number of Banks)</h3>
+                <p>Divides the array into independent banks with separate decoders. Reduces wordline capacitance and enables parallel access, but adds complexity and wiring overhead.</p>
+                <div class="t-note"><strong>Typical Values:</strong> BK = 1 (no banking), 2, 4. Each bank has its own row decoder, sense amps, and write drivers.</div>
+
+                <h3>Center Decode</h3>
+                <p>Places the row decoder in the center of the array instead of at one edge. Reduces maximum wordline length by half, improving speed and reducing power.</p>
+                <div class="t-formula">WL length (no center decode) ≈ array_width</div>
+                <div class="t-formula">WL length (center decode) ≈ array_width / 2</div>
+                <div class="t-note"><strong>Trade-off:</strong> Saves area and improves timing but doubles the decoder hardware.</div>
+
+                <h3>Array Dimensions</h3>
+                <p>The effective array shape depends on all parameters:</p>
+                <div class="t-formula">Array Rows = NW / CM</div>
+                <div class="t-formula">Array Columns = NB × CM</div>
+                <p>Designers tune CM to balance row and column counts, minimizing perimeter and optimizing both decoder and wordline delays.</p>
+
+                <h3>Area Scaling</h3>
+                <div class="t-formula">Total Memory Area ≈ (Bit Cell Area) × (NW) × (NB) + (Peripheral Circuit Area)</div>
+                <p>Peripheral area grows slowly (logarithmically with NW, linearly with NB), so large memories are dominated by the bit cell array itself.</p>
+
+                <div class="t-example">
+                    <strong>Example: 1K×32 SRAM with CM=4</strong><br>
+                    Array Rows = 1024 / 4 = 256<br>
+                    Array Columns = 32 × 4 = 128<br>
+                    Total Cells = 256 × 128 = 32,768<br>
+                    Sense Amps = 32<br>
+                    Address Bits = 10 (for 1024 words)
+                </div>
+            `
+        },
+        {
+            title: '7. Timing & Power Analysis',
+            content: `
+                <h3>Read Access Time Components</h3>
+                <p>The total read access time is dominated by several sequential delays:</p>
+
+                <h3>Decoder Delay</h3>
+                <p>Time to convert address bits into a wordline signal. Scales logarithmically with array size:</p>
+                <div class="t-formula">t<sub>decoder</sub> ≈ log₂(NW) × t<sub>gate</sub> ≈ 0.1-0.3 ns for 28nm</div>
+
+                <h3>Wordline Rise Time</h3>
+                <p>Wordline is a long distributed RC line driven by the decoder output. Higher resistance and capacitance lead to slower rise:</p>
+                <div class="t-formula">t<sub>WL_rise</sub> ≈ 0.2-0.5 ns, increases with array width</div>
+
+                <h3>Bitline Development</h3>
+                <p>Once wordline is asserted, bitline voltage develops as the access transistors discharge the bitline through the storage node. This is a slow process (limited by weak cell transistors):</p>
+                <div class="t-formula">t<sub>BL_dev</sub> ≈ 0.2-0.6 ns, increases with array height (more rows → higher BL capacitance)</div>
+
+                <h3>Sense Amplifier Latching</h3>
+                <p>Sense amp detects the bitline voltage difference and amplifies to rail-to-rail in 1-2 gate delays:</p>
+                <div class="t-formula">t<sub>SA_latch</sub> ≈ 0.1-0.3 ns</div>
+
+                <h3>Output Buffer / Routing Delay</h3>
+                <p>Final stage to drive the data out. Usually <0.2 ns for on-macro paths.</p>
+
+                <h3>Total Access Time</h3>
+                <div class="t-formula">t<sub>AA</sub> = t<sub>decoder</sub> + t<sub>WL_rise</sub> + t<sub>BL_dev</sub> + t<sub>SA_latch</sub> + t<sub>buf</sub></div>
+                <p>Typical: 0.5-2 ns for modern SRAMs. Larger arrays have longer access times due to increased RC delays on wordlines and bitlines.</p>
+
+                <h3>Write Cycle Time</h3>
+                <p>Write is faster than read (no sense amp) but includes setup and hold around the write pulse:</p>
+                <div class="t-formula">t<sub>WC</sub ≈ t<sub>setup</sub> + t<sub>WL_pulse</sub> + t<sub>hold</sub> + t<sub>precharge</sub></div>
+                <p>Typical: 0.8-2 ns.</p>
+
+                <h3>Power Dissipation</h3>
+                <p>SRAM power has multiple components:</p>
+                <div class="t-note">
+                    <strong>Dynamic Power (P<sub>dyn</sub>):</strong> Switching energy during read/write<br>
+                    P<sub>dyn</sub> ≈ f × C × V² × A<sub>eff</sub><br>
+                    where f = frequency, C = capacitance, V = supply voltage, A<sub>eff</sub> = activity
+                </div>
+
+                <div class="t-note">
+                    <strong>Leakage Power (P<sub>leak</sub>):</strong> Subthreshold leakage through transistors<br>
+                    P<sub>leak</sub> ≈ I<sub>sub</sub> × V<sub>DD</sub> × N<sub>transistors</sub><br>
+                    Increases exponentially with temperature and decreases with V<sub>DD</sub>
+                </div>
+
+                <div class="t-note">
+                    <strong>Standby Power:</strong> Mostly leakage when memory is not actively accessed; dominates in low-power designs
+                </div>
+
+                <h3>Timing Dependence on Array Size</h3>
+                <p>Larger arrays have:</p>
+                <ul style="margin:0.5rem 0 0 1.5rem">
+                    <li>Longer wordlines → higher RC delay → slower access</li>
+                    <li>More bitline capacitance → longer bitline development → slower access</li>
+                    <li>Longer column lines → more routing delay</li>
+                </ul>
+
+                <h3>Power Reduction Techniques</h3>
+                <div class="t-example">
+                    <strong>Common Approaches:</strong><br>
+                    • Banked arrays: smaller banks → shorter wordlines<br>
+                    • Segmented bitlines: reduce capacitance<br>
+                    • Power gating: disable unused banks<br>
+                    • Subthreshold operation: trade speed for power (ultra-low-power designs)
+                </div>
+            `
+        },
+        {
+            title: '8. Compiler Output & SoC Integration',
+            content: `
+                <h3>Memory Compiler Deliverables</h3>
+                <p>Modern memory compilers generate complete IP blocks ready for SoC integration:</p>
+
+                <h3>Layout (GDS/GDSII)</h3>
+                <p>Full physical design with all layers (poly, metal1-metal10, vias, contacts). Regular array pattern of bit cells surrounded by periphery. Each layer assigned standard color for mask definition.</p>
+                <div class="t-note"><strong>Density:</strong> SRAM macros typically occupy 50-70% of chip area in modern SoCs; optimizing their layout is critical.</div>
+
+                <h3>RTL (Verilog/SystemVerilog)</h3>
+                <p>Register-transfer level model of the memory interface. Defines address, data, control signals and behavioral read/write semantics.</p>
+
+                <h3>Timing Model (.lib / .db)</h3>
+                <p>Characterizes access times, cycle times, power, and all electrical constraints across process/voltage/temperature corners. Used by place-and-route tools to meet timing closure.</p>
+                <div class="t-formula">Timing arc: (Address, ReadEnable) → Data [tAA = 1.2 ns @ worst corner]</div>
+
+                <h3>Power Model</h3>
+                <p>Characterizes leakage power (background) and dynamic energy per access. Used for power estimation during design.</p>
+
+                <h3>LEF (Library Exchange Format)</h3>
+                <p>Provides abstract view: port locations, size, and blockage information. Allows place-and-route tools to position the macro and route around it without knowing full internals.</p>
+
+                <h3>Behavioral Testbench</h3>
+                <p>Functional simulation model with detailed timing checks (setup/hold violations, address transitions, etc.).</p>
+
+                <h3>SoC Integration Flow</h3>
+                <p>Integration steps:</p>
+                <ol style="margin:0.5rem 0 0 1.5rem">
+                    <li><strong>Placement:</strong> Place memory macro in floorplan; typically in dedicated regions</li>
+                    <li><strong>Routing:</strong> Route address, data, and control signals to/from macro</li>
+                    <li><strong>Timing Closure:</strong> Ensure all timing paths meet setup/hold; may require buffer insertion</li>
+                    <li><strong>Power Distribution:</strong> Dedicated power grid for macro (high current, low noise needed)</li>
+                    <li><strong>DFT Integration:</strong> Add built-in self-test (BIST) for yield and reliability</li>
+                    <li><strong>Netlist Integration:</strong> Connect macro instance in RTL with proper tie-offs</li>
+                </ol>
+
+                <h3>Area Dominance in Modern SoCs</h3>
+                <p>Memory typically accounts for:</p>
+                <ul style="margin:0.5rem 0 0 1.5rem">
+                    <li>50-70% of die area in general-purpose processors</li>
+                    <li>30-50% of die area in high-performance processors (more logic)</li>
+                    <li>80-95% of die area in pure embedded SRAM systems (e.g., IoT, edge processors)</li>
+                </ul>
+
+                <div class="t-example">
+                    <strong>Typical Modern CPU Floorplan:</strong><br>
+                    • L1 Instruction Cache (HD1P HSSP): 32 KB<br>
+                    • L1 Data Cache (HD1P HSSP): 32 KB<br>
+                    • L2 Cache (UHDSP): 256 KB - 1 MB<br>
+                    • L3 Cache (UHDSP/EHDSP): 4-16 MB<br>
+                    • Register File (HD2PRF): 128-256 B<br>
+                    • Distributed SRAM: Buffers, queues, tables
+                </div>
+
+                <h3>Compiler Selection Criteria</h3>
+                <div class="t-note">
+                    <strong>Choose architecture based on:</strong><br>
+                    • <strong>Speed:</strong> HSSP for L1 caches, HD2P for register files<br>
+                    • <strong>Density:</strong> EHDSP or UHDSP for L2/L3<br>
+                    • <strong>Bandwidth:</strong> HD2PRF for dual-read register files<br>
+                    • <strong>Power:</strong> UHDSP with power gating for low-power designs<br>
+                    • <strong>Area:</strong> ROM for constant data, EHDSP for large buffers
+                </div>
+            `
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (theories[lessonIndex]) {
+            const theory = theories[lessonIndex];
+            titleEl.textContent = theory.title;
+            bodyEl.innerHTML = theory.content;
+            overlay.classList.add('open');
+        }
+    };
+
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+    };
+
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) closeTheory();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory();
+    });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "mc", "q": "A 6T SRAM cell is being read. Why must bitlines be precharged to Vdd BEFORE the wordline goes high?", "options": ["Sense amplifier needs a small differential to detect; precharging provides the reference level", "To prevent data corruption during read", "To speed up the write operation", "To reduce power consumption"], "answer": 0, "explain_correct": "The sense amplifier detects which bitline drops slightly (the one connected to the storing-0 side). Both bitlines must start at the same voltage (Vdd) so the small differential (~100mV) created by the cell can be detected. Without precharge, random bitline voltages would overwhelm the tiny cell signal.", "explain_incorrect": "Precharging both bitlines to Vdd provides a known starting point. The SRAM cell creates a tiny voltage difference (~50-200mV) that the sense amp detects. Without precharge, no reliable reference exists."}, {"type": "dfill", "q": "SRAM compiler: 32KB memory with 32-bit words. How many rows and columns in a near-square array?", "config": {"fields": [{"label": "Rows", "unit": "", "answer": 256, "tolerance": 0}, {"label": "Columns (bits)", "unit": "", "answer": 1024, "tolerance": 0}]}, "explain_correct": "32KB = 32768 bytes = 262144 bits. With 32-bit words: 32768/4 = 8192 words. Array = 8192 words * 32 bits = 262144 bits. Near-square: 256 rows x 1024 columns (256*1024 = 262144). Or: 256 rows of 32 32-bit words = 256 x 1024 bits.", "explain_incorrect": "32KB = 32*1024*8 bits = 262144 bits. Near-square: 256 rows x 1024 bit-columns."}, {"type": "match", "q": "Match each memory type to its key characteristic.", "pairs": [["SRAM", "Fastest access time, volatile"], ["DRAM", "Highest density, needs refresh, volatile"], ["Flash (NAND)", "Non-volatile, cheapest per bit"], ["MRAM", "Non-volatile, fast, unlimited endurance"]], "explain_correct": "SRAM: 6 transistors per bit, fastest but largest area. DRAM: 1T-1C per bit, dense but needs refresh. Flash: non-volatile, cheapest but limited write endurance. MRAM: magnetic storage, combines speed with non-volatility.", "explain_incorrect": "SRAM=fastest, DRAM=densest volatile, Flash=cheapest NV, MRAM=fast NV."}, {"type": "dmc", "q": "Part A: Memory compiler read access time is 1.2ns. Can a single-cycle read work at 1GHz (1ns period)? Part B: What about at 800MHz (1.25ns)?", "config": {"partA": {"options": ["No - 1.2ns > 1.0ns period", "Yes", "Only with pipelining", "Depends on write time"], "answer": 0}, "partB": {"options": ["Yes - 1.2ns < 1.25ns period", "No", "Only with caching", "Depends on address setup time"], "answer": 0}}, "explain_correct": "At 1GHz: period=1ns, access=1.2ns > 1ns, so single-cycle read FAILS. At 800MHz: period=1.25ns, access=1.2ns < 1.25ns, so single-cycle read WORKS (barely - only 50ps margin).", "explain_incorrect": "1GHz: 1ns < 1.2ns = fail. 800MHz: 1.25ns > 1.2ns = pass (50ps margin)."}, {"type": "mc", "q": "Reduce SRAM leakage by 10x for battery device. Most effective technique?", "options": ["Power gating (cut supply to unused SRAM banks)", "High-Vt cells only", "Voltage scaling to near-threshold", "Body biasing"], "answer": 0, "explain_correct": "Power gating completely eliminates leakage in unused banks by disconnecting the supply. For a 10x reduction, this is most effective if the memory has multiple banks and not all are active simultaneously. The other techniques give 2-5x improvement.", "explain_incorrect": "Power gating = complete leakage elimination in off banks. For 10x reduction, this is the only technique that achieves it directly. Others give smaller improvements."}, {"type": "fill", "q": "DRAM cell: capacitor=20fF, stored voltage=1V. Approximately how many electrons are stored? (q=CV, e=1.6e-19C)", "config": {"unit": "thousands", "answer": 125, "tolerance": 10}, "explain_correct": "Q = CV = 20e-15 * 1 = 20e-15 C. Number of electrons = Q/e = 20e-15 / 1.6e-19 = 125,000 = 125 thousand.", "explain_incorrect": "Q = 20fF * 1V = 20fC. N = 20e-15/1.6e-19 = 125,000 electrons."}, {"type": "order", "q": "Sort memory types by write endurance from MOST to LEAST cycles.", "items": ["SRAM (unlimited)", "DRAM (unlimited)", "MRAM (>10^15)", "NOR Flash (~10^5)", "NAND Flash (~10^3 to 10^5)"], "answer": [0, 1, 2, 3, 4], "explain_correct": "SRAM and DRAM: unlimited write cycles (charge-based, no wear). MRAM: extremely high endurance (>10^15). NOR Flash: ~100K cycles. NAND Flash: lowest (1K-100K cycles for modern MLC/TLC).", "explain_incorrect": "SRAM=DRAM=unlimited > MRAM > NOR Flash > NAND Flash by endurance."}, {"type": "slider", "q": "SRAM read stability: cell ratio (pull-down W to access transistor W) is 1.0. Adjust to achieve stable read (need ratio > 1.5).", "config": {"min": 0.5, "max": 4.0, "step": 0.1, "unit": "", "answer": 2.0, "tolerance": 0.5, "label": "Cell Ratio"}, "explain_correct": "The cell ratio (CR = W_pulldown / W_access) must be >1 for read stability. Higher CR means the pull-down transistor is stronger relative to the access transistor, preventing the stored node from being disturbed during read. CR=2 is typical.", "explain_incorrect": "Cell ratio > 1.5 ensures the internal node doesn't flip during read. CR=2 is a common design target."}, {"type": "fill", "q": "Memory bank: 8x column multiplexing, 512 total bitlines. How many sense amplifiers?", "config": {"unit": "", "answer": 64, "tolerance": 0}, "explain_correct": "With 8x column MUX, 8 bitlines share one sense amplifier. Sense amps = 512 / 8 = 64.", "explain_incorrect": "512 bitlines / 8x MUX = 64 sense amplifiers."}, {"type": "mc", "q": "SoC L1 cache: 256KB, single-cycle at 3GHz. Which memory compiler parameter most critically affects feasibility?", "options": ["Bit cell type (speed determines if single-cycle is possible)", "Number of banks", "Column mux ratio", "Redundancy rows"], "answer": 0, "explain_correct": "At 3GHz, the clock period is only 333ps. The bit cell type (high-speed 8T, standard 6T, etc.) fundamentally determines the achievable access time. No amount of banking or muxing helps if the cell itself can't read fast enough.", "explain_incorrect": "At 333ps period, the fundamental cell speed is the bottleneck. Other parameters optimize area and yield but don't help if the cell can't read in 333ps."}, {"type": "mc", "q": "Flash memory: after 10K program/erase cycles, threshold voltage window shrinks 30%. What mechanism?", "options": ["Oxide charge trapping (electrons trapped in tunnel oxide degrade the window)", "Electromigration", "Hot carrier degradation", "NBTI (Negative Bias Temperature Instability)"], "answer": 0, "explain_correct": "Repeated tunneling through the thin tunnel oxide traps electrons in the oxide itself. These trapped charges shift the threshold voltage and reduce the available margin between programmed and erased states, eventually causing read errors.", "explain_incorrect": "Charge trapping in tunnel oxide during repeated P/E cycles degrades the Vt window. Trapped electrons shift Vth permanently, reducing the margin between states."}, {"type": "match", "q": "Match each memory architecture feature to the performance metric it improves.", "pairs": [["Banking (multiple banks)", "Higher bandwidth (parallel access)"], ["Pipelining", "Hides latency (throughput improvement)"], ["Column multiplexing", "Better area efficiency"], ["Redundancy (spare rows/columns)", "Higher manufacturing yield"]], "explain_correct": "Banking enables parallel accesses for bandwidth. Pipelining overlaps access stages for throughput. Column MUX reduces sense amp count for area. Redundancy replaces defective cells for yield.", "explain_incorrect": "Banks=bandwidth, pipelining=throughput, column MUX=area, redundancy=yield."}, {"type": "slider", "q": "SRAM write operation: access transistor too weak to overpower inverters. Adjust access transistor width to fix write (need pull-up ratio < 1.5).", "config": {"min": 0.5, "max": 4.0, "step": 0.1, "unit": "relative", "answer": 2.0, "tolerance": 0.5, "label": "Access W"}, "explain_correct": "For successful write, the access transistor must overpower the pull-up PMOS. The pull-up ratio (PR = W_pullup / W_access) must be < 1.5. Making the access transistor wider (W approximately 2x the pullup) ensures reliable writing.", "explain_incorrect": "Stronger access transistor (wider W) overpowers the cross-coupled inverter during write. Access W approximately 2x pullup W ensures reliable write margin."}, {"type": "fill", "q": "4MB on-chip SRAM at 40% die area. Next node: logic scales 0.5x area but SRAM only 0.7x. New SRAM area percentage?", "config": {"unit": "%", "answer": 56, "tolerance": 2}, "explain_correct": "Current: SRAM=40%, logic=60%. At next node: SRAM_new = 40% * 0.7 = 28 (relative). Logic_new = 60% * 0.5 = 30 (relative). Total = 58. SRAM percentage = 28/58 = 48.3%. Hmm, let me reconsider: total area scales differently. If original die = 100, SRAM=40, logic=60. New: SRAM=40*0.7=28, logic=60*0.5=30. Total=58. SRAM% = 28/58 = 48.3%.", "explain_incorrect": "SRAM: 40*0.7=28 units. Logic: 60*0.5=30 units. Total=58. SRAM% = 28/58 = 48.3%."}, {"type": "order", "q": "Sort these memory types from fastest to slowest access time.", "items": ["Register file (fastest, ~100ps)", "L1 SRAM cache (~300ps-1ns)", "L2 SRAM cache (~2-5ns)"], "answer": [0, 1, 2], "explain_correct": "Register file: smallest, fastest (~100ps). L1 cache: small SRAM (~1ns). L2 cache: larger SRAM (~3-5ns). The memory hierarchy trades size for speed.", "explain_incorrect": "Register file < L1 cache < L2 cache in access time."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

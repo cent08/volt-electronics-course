@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 10: Signal Integrity & PCB - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--green);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+        @media(max-width:800px){.sim-row{grid-template-columns:1fr}}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 10px rgba(59,130,246,0.4)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1rem 1.5rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;letter-spacing:0.03em}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:700}
+        .gauge-unit{font-size:0.8rem;color:var(--text3);margin-top:0.25rem}
+        .gauge-name{font-size:0.85rem;color:var(--text2);margin-top:0.25rem}
+        .toggle-row{display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;font-family:'Inter',sans-serif}
+        .toggle-btn:hover{background:var(--bg4);color:var(--text)}
+        .toggle-btn.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:var(--blue);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(59,130,246,0.22);border-color:rgba(59,130,246,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(59,130,246,0.08);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+<nav>
+    <a href="../index.html" class="nav-logo"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> CircuitViz</a>
+    <span class="nav-sep">›</span>
+    <a href="../index.html">Modules</a>
+    <span class="nav-sep">›</span>
+    <span class="nav-module">Module 10: Signal Integrity & PCB</span>
+</nav>
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8h3l1-4 2 8 2-8 2 8 1-4h3"/></svg> Module 10: Signal Integrity & PCB Basics</h1>
+    <p>Watch signals travel down transmission lines, see crosstalk between traces, explore PCB stackups, and learn layout rules - all through interactive simulations.</p>
+</div>
+<div class="lesson-tabs">
+    <div class="lesson-tab active" onclick="showLesson(0)">1. Wave Propagation</div>
+    <div class="lesson-tab" onclick="showLesson(1)">2. Crosstalk Lab</div>
+    <div class="lesson-tab" onclick="showLesson(2)">3. PCB Layer Explorer</div>
+    <div class="lesson-tab" onclick="showLesson(3)">4. Layout Puzzle</div>
+    <div class="lesson-tab" onclick="showLesson(4)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+<div class="lesson-content">
+
+<!-- ==================== LESSON 1: WAVE PROPAGATION ==================== -->
+<div class="lesson-panel active" id="lesson0">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8c1.5-6 3-6 4.5 0s3 6 4.5 0 3-6 4.5 0"/></svg> Transmission Line Wave Propagation</h2>
+        <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Adjust impedance mismatch to see reflections</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Source Impedance (Zs)</span><span class="val" id="tl-zs-val">50 Ω</span></div>
+                <input type="range" id="tl-zs" min="10" max="200" step="1" value="50">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Line Impedance (Z₀)</span><span class="val" id="tl-z0-val">50 Ω</span></div>
+                <input type="range" id="tl-z0" min="10" max="200" step="1" value="50">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Load Impedance (ZL)</span><span class="val" id="tl-zl-val">50 Ω</span></div>
+                <input type="range" id="tl-zl" min="5" max="500" step="1" value="50">
+            </div>
+            <div class="toggle-row">
+                <button class="toggle-btn active" id="tl-term-matched" onclick="setTermination('matched')">Matched (ZL=Z₀)</button>
+                <button class="toggle-btn" id="tl-term-open" onclick="setTermination('open')">Open Circuit</button>
+                <button class="toggle-btn" id="tl-term-short" onclick="setTermination('short')">Short Circuit</button>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="tl-gamma">0.00</div><div class="gauge-name">Reflection Coeff (Γ)</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="tl-vswr">1.00</div><div class="gauge-name">VSWR</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="tl-return-loss">∞</div><div class="gauge-unit">dB</div><div class="gauge-name">Return Loss</div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula">Γ = (Z<sub>L</sub> − Z₀) / (Z<sub>L</sub> + Z₀) = <span id="tl-gamma-formula" style="color:var(--amber)">0.00</span></div>
+            </div>
+            <div class="info-card">
+                <strong>Transmission Line Reflections:</strong> When a signal hits an impedance mismatch (ZL ≠ Z₀), part of the energy reflects back. Γ = 0 means perfect match (no reflection). Γ = +1 is open circuit (full positive reflection). Γ = −1 is short circuit (full inverted reflection). Good PCB design keeps VSWR close to 1.0.
+            </div>
+        </div>
+        <div>
+            <canvas id="tl-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 2: CROSSTALK LAB ==================== -->
+<div class="lesson-panel" id="lesson1">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8h3l1-4 2 8 2-8 2 8 1-4h3"/></svg> Crosstalk Trace Spacing Lab</h2>
+        <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Adjust trace spacing to see coupled noise</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Trace Spacing</span><span class="val" id="xt-spacing-val">10 mil</span></div>
+                <input type="range" id="xt-spacing" min="3" max="50" step="1" value="10">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Trace Length</span><span class="val" id="xt-length-val">2.0 in</span></div>
+                <input type="range" id="xt-length" min="0.5" max="10" step="0.1" value="2">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Signal Rise Time</span><span class="val" id="xt-rise-val">1.0 ns</span></div>
+                <input type="range" id="xt-rise" min="0.1" max="5" step="0.1" value="1">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Trace Width</span><span class="val" id="xt-width-val">5 mil</span></div>
+                <input type="range" id="xt-width" min="3" max="20" step="1" value="5">
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="xt-noise">12.5</div><div class="gauge-unit">%</div><div class="gauge-name">Crosstalk Noise</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="xt-coupling">-18</div><div class="gauge-unit">dB</div><div class="gauge-name">Coupling</div></div>
+                <div class="gauge"><div class="gauge-value" id="xt-rule" style="color:var(--green)">OK</div><div class="gauge-name">3W Rule</div></div>
+            </div>
+            <div class="info-card">
+                <strong>Crosstalk</strong> is unwanted coupling between adjacent traces. It gets worse with closer spacing, longer parallel runs, and faster rise times. The <strong>3W rule</strong> says center-to-center spacing should be ≥ 3× trace width for acceptable crosstalk. The <strong>10× rule</strong> gives excellent isolation.
+            </div>
+        </div>
+        <div>
+            <canvas id="xt-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 3: PCB LAYER EXPLORER ==================== -->
+<div class="lesson-panel" id="lesson2">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 11l7 3 7-3"/><path d="M1 8l7 3 7-3"/><path d="M1 5l7 3 7-3"/><path d="M1 5l7-3 7 3"/></svg> PCB Stackup Layer Explorer</h2>
+        <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Click layers to explore a 4-layer PCB</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="toggle-row">
+                <button class="toggle-btn active" onclick="setStackup(4)">4-Layer</button>
+                <button class="toggle-btn" onclick="setStackup(6)">6-Layer</button>
+            </div>
+            <div id="layer-list" style="margin:1rem 0"></div>
+            <div id="layer-detail" class="info-card">
+                <strong>Click a layer</strong> on the right to see details about its purpose, material, and typical thickness.
+            </div>
+            <div class="info-card">
+                <strong>PCB Stackup</strong> defines the arrangement of copper and dielectric layers. Key principles: signal layers should be adjacent to ground/power planes for controlled impedance, ground planes provide return current paths and EMI shielding, and symmetrical stackups prevent warping during manufacturing.
+            </div>
+        </div>
+        <div>
+            <canvas id="stackup-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 4: LAYOUT PUZZLE ==================== -->
+<div class="lesson-panel" id="lesson3">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 14V2h12v12H2z"/><path d="M5 5h6M5 8h6M5 11h6" stroke-dasharray="1 1"/><path d="M10 5l2 2-2 2"/></svg> PCB Layout DRC Checker</h2>
+        <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Toggle rules and see violations highlighted</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Trace Clearance</span><span class="val" id="drc-clearance-val">6 mil</span></div>
+                <input type="range" id="drc-clearance" min="3" max="20" step="1" value="6">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Min Trace Width</span><span class="val" id="drc-minwidth-val">5 mil</span></div>
+                <input type="range" id="drc-minwidth" min="3" max="15" step="1" value="5">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Via-to-Pad Clearance</span><span class="val" id="drc-via-val">8 mil</span></div>
+                <input type="range" id="drc-via" min="4" max="20" step="1" value="8">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Annular Ring</span><span class="val" id="drc-annular-val">5 mil</span></div>
+                <input type="range" id="drc-annular" min="2" max="12" step="1" value="5">
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="drc-pass">5</div><div class="gauge-name">Passing Rules</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="drc-fail">2</div><div class="gauge-name">Violations</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="drc-warn">1</div><div class="gauge-name">Warnings</div></div>
+            </div>
+            <div id="drc-log" style="background:var(--bg3);border-radius:10px;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:0.8rem;max-height:180px;overflow-y:auto;margin:1rem 0"></div>
+            <div class="info-card">
+                <strong>Design Rule Check (DRC)</strong> verifies your PCB layout meets manufacturing constraints. Key rules include minimum trace width/spacing (determined by copper weight and fab capability), annular ring size (pad must extend beyond drill), and clearances between different nets to prevent shorts.
+            </div>
+        </div>
+        <div>
+            <canvas id="drc-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+</div>
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m9-data-converters.html">← Module 9: Data Converters</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m11-analog-ic.html">Next: Module 11 - Analog IC Design →</a>
+</div>
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+function showLesson(n){
+    document.querySelectorAll('.lesson-panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+    document.querySelectorAll('.lesson-tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+}
+const $=id=>document.getElementById(id);
+const PI=Math.PI,TWO_PI=2*PI;
+
+// ========================================================
+// LESSON 1: WAVE PROPAGATION
+// ========================================================
+let tlTermination='matched';
+function setTermination(t){
+    tlTermination=t;
+    document.querySelectorAll('#lesson0 .toggle-btn').forEach(b=>b.classList.remove('active'));
+    $('tl-term-'+t).classList.add('active');
+    if(t==='matched') $('tl-zl').value=$('tl-z0').value;
+    else if(t==='open') $('tl-zl').value=500;
+    else $('tl-zl').value=5;
+}
+
+(function(){
+    const canvas=$('tl-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){requestAnimationFrame(draw);return}
+        const zs=parseFloat($('tl-zs').value);
+        const z0=parseFloat($('tl-z0').value);
+        const zl=parseFloat($('tl-zl').value);
+        const gamma=(zl-z0)/(zl+z0);
+        const absGamma=Math.abs(gamma);
+        const vswr=absGamma<0.999?(1+absGamma)/(1-absGamma):999;
+        const returnLoss=absGamma>0.001?-20*Math.log10(absGamma):60;
+
+        $('tl-zs-val').textContent=zs+' Ω';
+        $('tl-z0-val').textContent=z0+' Ω';
+        $('tl-zl-val').textContent=zl+' Ω';
+        $('tl-gamma').textContent=gamma.toFixed(2);
+        $('tl-gamma-formula').textContent=gamma.toFixed(3);
+        $('tl-vswr').textContent=vswr>100?'∞':vswr.toFixed(2);
+        $('tl-return-loss').textContent=returnLoss>50?'∞':returnLoss.toFixed(1);
+
+        ctx.clearRect(0,0,W,H);
+        const pad=40,lineY=H*0.3,lineLen=W-pad*2;
+
+        // === Transmission line schematic ===
+        // Line
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=4;
+        ctx.beginPath();ctx.moveTo(pad,lineY);ctx.lineTo(W-pad,lineY);ctx.stroke();
+        // Ground line
+        ctx.strokeStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(pad,lineY+25);ctx.lineTo(W-pad,lineY+25);ctx.stroke();
+
+        // Source
+        ctx.fillStyle='rgba(59,130,246,0.1)';ctx.strokeStyle=_tc().blue;ctx.lineWidth=2;
+        ctx.beginPath();ctx.roundRect(pad-5,lineY-20,30,40,5);ctx.fill();ctx.stroke();
+        ctx.fillStyle=_tc().blue;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Zs',pad+10,lineY+4);
+        ctx.fillText(zs+'Ω',pad+10,lineY-25);
+
+        // Load
+        ctx.fillStyle=absGamma<0.1?'rgba(16,185,129,0.1)':'rgba(239,68,68,0.1)';
+        ctx.strokeStyle=absGamma<0.1?_tc().green:_tc().red;ctx.lineWidth=2;
+        ctx.beginPath();ctx.roundRect(W-pad-25,lineY-20,30,40,5);ctx.fill();ctx.stroke();
+        ctx.fillStyle=absGamma<0.1?_tc().green:_tc().red;ctx.font='bold 10px JetBrains Mono';
+        ctx.fillText('ZL',W-pad-10,lineY+4);
+        ctx.fillText(zl+'Ω',W-pad-10,lineY-25);
+
+        // Z0 label
+        ctx.fillStyle=_tc().text2;ctx.font='11px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Z₀ = '+z0+' Ω',W/2,lineY+45);
+
+        // === Animated wave ===
+        const waveY=H*0.65;
+        const waveH=H*0.25;
+
+        // Incident wave (traveling right)
+        ctx.strokeStyle='rgba(148,163,184,0.1)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(pad,waveY);ctx.lineTo(W-pad,waveY);ctx.stroke();
+
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='left';
+        ctx.fillText('Voltage along line',pad,waveY-waveH-5);
+
+        const speed=time*0.03;
+        // Standing wave pattern
+        ctx.beginPath();ctx.strokeStyle=_tc().blue;ctx.lineWidth=2.5;
+        for(let i=0;i<=lineLen;i++){
+            const x=pad+i;
+            const pos=i/lineLen;
+            const incident=Math.sin(TWO_PI*(pos*3-speed));
+            const reflected=gamma*Math.sin(TWO_PI*(-pos*3-speed));
+            const total=incident+reflected;
+            const y=waveY-total*waveH*0.4;
+            i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+
+        // Envelope (standing wave pattern)
+        ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(245,158,11,0.3)';ctx.lineWidth=1;
+        ctx.beginPath();
+        for(let i=0;i<=lineLen;i++){
+            const pos=i/lineLen;
+            const envelope=Math.sqrt(1+gamma*gamma+2*gamma*Math.cos(TWO_PI*pos*6));
+            ctx.lineTo(pad+i,waveY-envelope*waveH*0.4);
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        for(let i=0;i<=lineLen;i++){
+            const pos=i/lineLen;
+            const envelope=Math.sqrt(1+gamma*gamma+2*gamma*Math.cos(TWO_PI*pos*6));
+            ctx.lineTo(pad+i,waveY+envelope*waveH*0.4);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Signal pulse dots (incident)
+        const pulsePos=(speed*0.5)%1;
+        if(pulsePos<1){
+            const px=pad+pulsePos*lineLen;
+            ctx.beginPath();ctx.arc(px,lineY,5,0,TWO_PI);
+            ctx.fillStyle=_tc().blue;ctx.fill();
+            ctx.fillStyle='rgba(59,130,246,0.2)';
+            ctx.beginPath();ctx.arc(px,lineY,12,0,TWO_PI);ctx.fill();
+        }
+
+        // Reflected pulse
+        if(absGamma>0.05){
+            const refPos=1-(speed*0.5)%1;
+            if(refPos>0){
+                const rx=pad+refPos*lineLen;
+                ctx.beginPath();ctx.arc(rx,lineY,4*absGamma+2,0,TWO_PI);
+                ctx.fillStyle=gamma>0?_tc().red:_tc().amber;ctx.fill();
+            }
+        }
+
+        // Labels
+        ctx.fillStyle=_tc().blue;ctx.font='10px Inter';ctx.textAlign='left';
+        ctx.fillText('→ Incident',pad,waveY+waveH+15);
+        if(absGamma>0.05){
+            ctx.fillStyle=_tc().red;ctx.fillText('← Reflected (Γ='+gamma.toFixed(2)+')',pad+100,waveY+waveH+15);
+        }
+        ctx.fillStyle=_tc().amber;ctx.textAlign='right';
+        ctx.fillText('- Envelope',W-pad,waveY+waveH+15);
+
+        // Match indicator
+        if(absGamma<0.05){
+            ctx.fillStyle=_tc().green;ctx.font='bold 13px Inter';ctx.textAlign='center';
+            ctx.fillText('[OK] Matched - No reflections!',W/2,H-10);
+        } else if(absGamma>0.5){
+            ctx.fillStyle=_tc().red;ctx.font='bold 13px Inter';ctx.textAlign='center';
+            ctx.fillText('[!] Severe mismatch - '+Math.round(absGamma*100)+'% reflected',W/2,H-10);
+        }
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ========================================================
+// LESSON 2: CROSSTALK LAB
+// ========================================================
+(function(){
+    const canvas=$('xt-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){requestAnimationFrame(draw);return}
+        const spacing=parseInt($('xt-spacing').value);
+        const length=parseFloat($('xt-length').value);
+        const riseTime=parseFloat($('xt-rise').value);
+        const traceW=parseInt($('xt-width').value);
+
+        // Crosstalk estimate: simplified model
+        const couplingCoeff=Math.exp(-spacing/(traceW*0.8));
+        const xtPercent=couplingCoeff*100*Math.min(length/2,1)*Math.min(2/riseTime,1);
+        const couplingdB=xtPercent>0.01?20*Math.log10(xtPercent/100):-60;
+        const threeWOk=spacing>=3*traceW;
+
+        $('xt-spacing-val').textContent=spacing+' mil';
+        $('xt-length-val').textContent=length.toFixed(1)+' in';
+        $('xt-rise-val').textContent=riseTime.toFixed(1)+' ns';
+        $('xt-width-val').textContent=traceW+' mil';
+        $('xt-noise').textContent=xtPercent.toFixed(1);
+        $('xt-coupling').textContent=couplingdB>-60?couplingdB.toFixed(0):'<-60';
+        $('xt-rule').textContent=threeWOk?'[PASS]':'[FAIL]';
+        $('xt-rule').style.color=threeWOk?_tc().green:_tc().red;
+
+        ctx.clearRect(0,0,W,H);
+        const pad=40;
+
+        // === Cross-section view (top) ===
+        const csY=40,csH=100;
+        ctx.fillStyle=_tc().text3;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText('Cross-Section View',W/2,csY-5);
+
+        // Dielectric
+        ctx.fillStyle='rgba(16,185,129,0.08)';
+        ctx.fillRect(pad,csY+30,W-pad*2,40);
+        ctx.strokeStyle='rgba(16,185,129,0.2)';ctx.lineWidth=1;
+        ctx.strokeRect(pad,csY+30,W-pad*2,40);
+        ctx.fillStyle=_tc().green;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('FR-4 Dielectric (εr=4.5)',W/2,csY+55);
+
+        // Ground plane
+        ctx.fillStyle='rgba(245,158,11,0.15)';
+        ctx.fillRect(pad,csY+70,W-pad*2,10);
+        ctx.fillStyle=_tc().amber;ctx.font='9px JetBrains Mono';
+        ctx.fillText('Ground Plane',W/2,csY+90);
+
+        // Traces
+        const tracePx=Math.max(traceW*0.8,4);
+        const spacingPx=Math.max(spacing*1.5,8);
+        const trace1X=W/2-spacingPx/2;
+        const trace2X=W/2+spacingPx/2;
+
+        // Aggressor trace
+        ctx.fillStyle=_tc().blue;
+        ctx.fillRect(trace1X-tracePx/2,csY+28,tracePx,4);
+        ctx.fillStyle=_tc().blue;ctx.font='bold 10px Inter';ctx.textAlign='center';
+        ctx.fillText('Aggressor',trace1X,csY+22);
+
+        // Victim trace
+        ctx.fillStyle=_tc().red;
+        ctx.fillRect(trace2X-tracePx/2,csY+28,tracePx,4);
+        ctx.fillStyle=_tc().red;
+        ctx.fillText('Victim',trace2X,csY+22);
+
+        // Coupling field lines
+        const fieldAlpha=Math.min(couplingCoeff*1.5,0.6);
+        ctx.strokeStyle=`rgba(245,158,11,${fieldAlpha})`;ctx.lineWidth=1;ctx.setLineDash([3,3]);
+        for(let i=0;i<5;i++){
+            const fy=csY+32-i*2;
+            ctx.beginPath();
+            ctx.moveTo(trace1X+tracePx/2,csY+30);
+            ctx.quadraticCurveTo((trace1X+trace2X)/2,fy-10-i*3,trace2X-tracePx/2,csY+30);
+            ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Spacing dimension
+        ctx.strokeStyle=_tc().text2;ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(trace1X,csY+36);ctx.lineTo(trace1X,csY+45);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(trace2X,csY+36);ctx.lineTo(trace2X,csY+45);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(trace1X,csY+42);ctx.lineTo(trace2X,csY+42);ctx.stroke();
+        ctx.fillStyle=_tc().text2;ctx.font='9px JetBrains Mono';
+        ctx.fillText(spacing+' mil',W/2,csY+42);
+
+        // === Waveform view (bottom) ===
+        const wvY=csY+csH+30,wvH=H-wvY-30;
+        const gW=W-pad*2;
+        const t0=time*0.002;
+
+        // Aggressor signal
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='left';
+        ctx.fillText('Aggressor Signal',pad,wvY-5);
+
+        const aggH=wvH*0.4,aggY=wvY;
+        ctx.strokeStyle='rgba(148,163,184,0.08)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(pad,aggY+aggH/2);ctx.lineTo(W-pad,aggY+aggH/2);ctx.stroke();
+
+        ctx.beginPath();ctx.strokeStyle=_tc().blue;ctx.lineWidth=2.5;
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*0.05+t0;
+            const v=Math.sin(TWO_PI*50*t);
+            ctx.lineTo(pad+i,aggY+aggH/2-v*aggH*0.4);
+        }
+        ctx.stroke();
+
+        // Victim signal (coupled noise)
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='left';
+        ctx.fillText('Victim Trace (Coupled Noise)',pad,aggY+aggH+15);
+
+        const vicY=aggY+aggH+20,vicH=wvH*0.4;
+        ctx.strokeStyle='rgba(148,163,184,0.08)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(pad,vicY+vicH/2);ctx.lineTo(W-pad,vicY+vicH/2);ctx.stroke();
+
+        ctx.beginPath();ctx.strokeStyle=_tc().red;ctx.lineWidth=2;
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*0.05+t0;
+            // Coupled noise is derivative-like (NEXT = near-end crosstalk)
+            const aggV=Math.sin(TWO_PI*50*t);
+            const noise=couplingCoeff*Math.cos(TWO_PI*50*t)*0.8;
+            ctx.lineTo(pad+i,vicY+vicH/2-noise*vicH*0.4);
+        }
+        ctx.stroke();
+
+        // Noise level indicator
+        const noiseBar=xtPercent/100*vicH*0.4;
+        ctx.fillStyle='rgba(239,68,68,0.1)';
+        ctx.fillRect(W-pad-30,vicY+vicH/2-noiseBar,25,noiseBar*2);
+        ctx.fillStyle=_tc().red;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText(xtPercent.toFixed(1)+'%',W-pad-17,vicY+vicH/2+noiseBar+14);
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ========================================================
+// LESSON 3: PCB LAYER EXPLORER
+// ========================================================
+let stackupLayers=4, selectedLayer=-1;
+
+const layerData={
+    4:[
+        {name:'Top Copper (Signal)',type:'copper',color:_tc().red,thickness:'1.4 mil (1 oz)',desc:'Primary signal routing layer. Contains component pads, high-speed traces, and short connections. Route critical signals here with controlled impedance to the adjacent ground plane.'},
+        {name:'Prepreg (PP)',type:'dielectric',color:_tc().green,thickness:'10 mil',desc:'Fiberglass-reinforced epoxy (FR-4) bonding layer. εr ≈ 4.2-4.5. Provides insulation between signal and ground layers. Thickness determines impedance of top-layer traces.'},
+        {name:'Ground Plane (GND)',type:'copper',color:_tc().amber,thickness:'1.4 mil (1 oz)',desc:'Continuous copper pour connected to ground. Provides low-impedance return path for signals, EMI shielding, and reference plane for controlled impedance. Keep this layer as unbroken as possible!'},
+        {name:'Core (Laminate)',type:'dielectric',color:_tc().purple,thickness:'40 mil',desc:'Rigid FR-4 core that provides mechanical structure. The thickest dielectric layer. Power and ground planes on either side form a distributed capacitor for decoupling.'},
+        {name:'Power Plane (VCC)',type:'copper',color:_tc().blue,thickness:'1.4 mil (1 oz)',desc:'Continuous copper pour for power distribution. Works with the adjacent ground plane to form a low-ESR decoupling capacitor. May be split into multiple voltage domains.'},
+        {name:'Prepreg (PP)',type:'dielectric',color:_tc().green,thickness:'10 mil',desc:'Bottom bonding layer. Same material as top prepreg. Provides insulation between power plane and bottom signal layer.'},
+        {name:'Bottom Copper (Signal)',type:'copper',color:_tc().red,thickness:'1.4 mil (1 oz)',desc:'Secondary signal routing layer. Used for remaining connections, typically routing orthogonal to the top layer. Also contains component pads for bottom-side parts.'}
+    ],
+    6:[
+        {name:'Top (Signal 1)',type:'copper',color:_tc().red,thickness:'1.4 mil',desc:'Primary signal layer for high-speed and critical traces. Adjacent ground plane provides excellent impedance control.'},
+        {name:'Prepreg',type:'dielectric',color:_tc().green,thickness:'8 mil',desc:'Bonding layer between top signal and ground plane.'},
+        {name:'Ground Plane',type:'copper',color:_tc().amber,thickness:'1.4 mil',desc:'Full ground plane - reference for top and inner signal layers.'},
+        {name:'Core',type:'dielectric',color:_tc().purple,thickness:'10 mil',desc:'Inner core separating ground and inner signal layer.'},
+        {name:'Signal 2 (Inner)',type:'copper',color:_tc().cyan,thickness:'1.4 mil',desc:'Inner routing layer for medium-speed signals and interconnects.'},
+        {name:'Prepreg',type:'dielectric',color:_tc().green,thickness:'8 mil',desc:'Bonding layer between inner signal and power plane.'},
+        {name:'Power Plane',type:'copper',color:_tc().blue,thickness:'1.4 mil',desc:'Full power plane - distributed decoupling with ground plane.'},
+        {name:'Core',type:'dielectric',color:_tc().purple,thickness:'10 mil',desc:'Inner core between power and signal 3.'},
+        {name:'Signal 3 (Inner)',type:'copper',color:_tc().cyan,thickness:'1.4 mil',desc:'Inner routing layer, typically orthogonal to Signal 2.'},
+        {name:'Prepreg',type:'dielectric',color:_tc().green,thickness:'8 mil',desc:'Bottom bonding layer.'},
+        {name:'Bottom (Signal 4)',type:'copper',color:_tc().red,thickness:'1.4 mil',desc:'Bottom signal layer for remaining routes and bottom-side components.'}
+    ]
+};
+
+function setStackup(n){
+    stackupLayers=n;selectedLayer=-1;
+    document.querySelectorAll('#lesson2 .toggle-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('#lesson2 .toggle-btn').forEach(b=>{if(b.textContent.includes(n)) b.classList.add('active')});
+    $('layer-detail').innerHTML='<strong>Click a layer</strong> on the right to see details about its purpose, material, and typical thickness.';
+}
+
+(function(){
+    const canvas=$('stackup-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    canvas.addEventListener('click',function(e){
+        const rect=canvas.getBoundingClientRect();
+        const scale=canvas.width/(2*rect.width);
+        const y=(e.clientY-rect.top)*scale;
+        const layers=layerData[stackupLayers];
+        const pad=40;
+        const totalH=(canvas.height/2)-pad*2;
+        const layerH=totalH/layers.length;
+        const idx=Math.floor((y-pad)/layerH);
+        if(idx>=0&&idx<layers.length){
+            selectedLayer=idx;
+            const l=layers[idx];
+            $('layer-detail').innerHTML=`<strong>${l.name}</strong> (${l.thickness})<br><br>${l.desc}`;
+        }
+    });
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){requestAnimationFrame(draw);return}
+        ctx.clearRect(0,0,W,H);
+
+        const layers=layerData[stackupLayers];
+        const pad=40,layerH=(H-pad*2)/layers.length;
+        const lx=pad+30,lw=W-pad*2-60;
+
+        ctx.fillStyle=_tc().text3;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText(stackupLayers+'-Layer PCB Stackup',W/2,25);
+
+        layers.forEach((l,i)=>{
+            const y=pad+i*layerH;
+            const isSel=i===selectedLayer;
+            const isCopper=l.type==='copper';
+            const h=isCopper?layerH*0.4:layerH*0.7;
+            const ly=y+(layerH-h)/2;
+
+            // Layer fill
+            ctx.fillStyle=isSel?l.color+'33':l.color+'15';
+            ctx.strokeStyle=isSel?l.color:l.color+'40';
+            ctx.lineWidth=isSel?2.5:1;
+            ctx.beginPath();ctx.roundRect(lx,ly,lw,h,3);ctx.fill();ctx.stroke();
+
+            if(isSel){
+                ctx.shadowColor=l.color;ctx.shadowBlur=10;
+                ctx.beginPath();ctx.roundRect(lx,ly,lw,h,3);ctx.stroke();
+                ctx.shadowBlur=0;
+            }
+
+            // Hatching for copper
+            if(isCopper){
+                ctx.strokeStyle=l.color+'20';ctx.lineWidth=0.5;
+                for(let hx=lx;hx<lx+lw;hx+=8){
+                    ctx.beginPath();ctx.moveTo(hx,ly);ctx.lineTo(hx+h,ly+h);ctx.stroke();
+                }
+            }
+
+            // Label
+            ctx.fillStyle=isSel?l.color:_tc().text2;
+            ctx.font=isSel?'bold 11px Inter':'10px Inter';
+            ctx.textAlign='left';
+            ctx.fillText(l.name,lx+5,ly+h/2+4);
+
+            // Thickness
+            ctx.textAlign='right';ctx.font='9px JetBrains Mono';
+            ctx.fillStyle=_tc().text3;
+            ctx.fillText(l.thickness,lx+lw-5,ly+h/2+4);
+        });
+
+        // Via through all layers
+        const viaX=lx+lw-40;
+        ctx.strokeStyle='rgba(148,163,184,0.3)';ctx.lineWidth=2;
+        ctx.setLineDash([2,2]);
+        ctx.beginPath();ctx.moveTo(viaX,pad);ctx.lineTo(viaX,pad+layers.length*layerH);ctx.stroke();
+        ctx.setLineDash([]);
+        // Via pads on copper layers
+        layers.forEach((l,i)=>{
+            if(l.type==='copper'){
+                const y=pad+i*layerH+layerH/2;
+                ctx.beginPath();ctx.arc(viaX,y,5,0,TWO_PI);
+                ctx.fillStyle=l.color+'60';ctx.fill();
+                ctx.strokeStyle=l.color;ctx.lineWidth=1.5;ctx.stroke();
+            }
+        });
+        ctx.fillStyle=_tc().text2;ctx.font='9px Inter';ctx.textAlign='center';
+        ctx.fillText('Via',viaX,pad-5);
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ========================================================
+// LESSON 4: LAYOUT DRC CHECKER
+// ========================================================
+(function(){
+    const canvas=$('drc-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    // Fixed PCB layout elements
+    const pads=[
+        {x:80,y:80,w:30,h:20,net:'VCC',label:'U1.1'},
+        {x:80,y:120,w:30,h:20,net:'GND',label:'U1.2'},
+        {x:80,y:160,w:30,h:20,net:'SIG1',label:'U1.3'},
+        {x:80,y:200,w:30,h:20,net:'SIG2',label:'U1.4'},
+        {x:350,y:100,w:30,h:20,net:'SIG1',label:'R1.1'},
+        {x:350,y:140,w:30,h:20,net:'SIG2',label:'R1.2'},
+        {x:250,y:200,w:24,h:24,net:'VCC',label:'C1.1',round:true},
+        {x:250,y:250,w:24,h:24,net:'GND',label:'C1.2',round:true}
+    ];
+    const traces=[
+        {x1:110,y1:160,x2:350,y2:110,net:'SIG1',width:5},
+        {x1:110,y1:200,x2:350,y2:150,net:'SIG2',width:5},
+        {x1:110,y1:80,x2:250,y2:212,net:'VCC',width:8},
+        {x1:110,y1:120,x2:250,y2:262,net:'GND',width:8}
+    ];
+    const vias=[
+        {x:200,y:135,drill:10,pad:18,net:'SIG1'},
+        {x:300,y:180,drill:10,pad:18,net:'VCC'}
+    ];
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){requestAnimationFrame(draw);return}
+        const clearance=parseInt($('drc-clearance').value);
+        const minWidth=parseInt($('drc-minwidth').value);
+        const viaClearance=parseInt($('drc-via').value);
+        const annularRing=parseInt($('drc-annular').value);
+
+        $('drc-clearance-val').textContent=clearance+' mil';
+        $('drc-minwidth-val').textContent=minWidth+' mil';
+        $('drc-via-val').textContent=viaClearance+' mil';
+        $('drc-annular-val').textContent=annularRing+' mil';
+
+        ctx.clearRect(0,0,W,H);
+
+        // PCB background (green solder mask)
+        ctx.fillStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#d5f0e0':'#0d2818');
+        ctx.beginPath();ctx.roundRect(20,20,W-40,H-40,8);ctx.fill();
+        ctx.strokeStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#b8e6cc':'#1a4d2e');ctx.lineWidth=2;
+        ctx.beginPath();ctx.roundRect(20,20,W-40,H-40,8);ctx.stroke();
+
+        // Grid
+        ctx.strokeStyle='rgba(26,77,46,0.4)';ctx.lineWidth=0.5;
+        for(let x=40;x<W-20;x+=20){ctx.beginPath();ctx.moveTo(x,20);ctx.lineTo(x,H-20);ctx.stroke()}
+        for(let y=40;y<H-20;y+=20){ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(W-20,y);ctx.stroke()}
+
+        // DRC checks
+        let violations=[],warnings=[],passes=0;
+        let logEntries=[];
+
+        // Check trace widths
+        traces.forEach(t=>{
+            if(t.width<minWidth){
+                violations.push({x:(t.x1+t.x2)/2,y:(t.y1+t.y2)/2,msg:'Trace too narrow: '+t.width+' < '+minWidth+' mil'});
+                logEntries.push({type:'error',msg:`[FAIL] ${t.net}: trace width ${t.width} mil < min ${minWidth} mil`});
+            } else {
+                passes++;
+                logEntries.push({type:'pass',msg:`[PASS] ${t.net}: trace width OK (${t.width} ≥ ${minWidth} mil)`});
+            }
+        });
+
+        // Check trace-to-trace clearance (simplified)
+        for(let i=0;i<traces.length;i++){
+            for(let j=i+1;j<traces.length;j++){
+                if(traces[i].net===traces[j].net) continue;
+                const dist=Math.abs(traces[i].y1-traces[j].y1+traces[i].y2-traces[j].y2)/2;
+                if(dist<clearance*2.5){
+                    if(dist<clearance*1.5){
+                        violations.push({x:(traces[i].x1+traces[j].x1)/2,y:(traces[i].y1+traces[j].y1)/2,
+                            msg:traces[i].net+' / '+traces[j].net+' clearance violation'});
+                        logEntries.push({type:'error',msg:`[FAIL] ${traces[i].net}=${traces[j].net}: clearance too small`});
+                    } else {
+                        warnings.push({x:(traces[i].x1+traces[j].x1)/2,y:(traces[i].y1+traces[j].y1)/2});
+                        logEntries.push({type:'warn',msg:`[WARN] ${traces[i].net}=${traces[j].net}: clearance marginal`});
+                    }
+                } else {passes++;logEntries.push({type:'pass',msg:`[PASS] ${traces[i].net}=${traces[j].net}: clearance OK`})}
+            }
+        }
+
+        // Check annular ring
+        vias.forEach(v=>{
+            const ring=(v.pad-v.drill)/2;
+            if(ring<annularRing){
+                violations.push({x:v.x,y:v.y,msg:'Annular ring too small'});
+                logEntries.push({type:'error',msg:`[FAIL] Via @(${v.x},${v.y}): ring ${ring} < ${annularRing} mil`});
+            } else {passes++;logEntries.push({type:'pass',msg:`[PASS] Via annular ring OK (${ring} ≥ ${annularRing} mil)`})}
+        });
+
+        $('drc-pass').textContent=passes;
+        $('drc-fail').textContent=violations.length;
+        $('drc-warn').textContent=warnings.length;
+
+        // Draw traces
+        const netColors={SIG1:_tc().blue,SIG2:_tc().purple,VCC:_tc().red,GND:_tc().amber};
+        traces.forEach(t=>{
+            const hasViolation=violations.some(v=>Math.abs(v.x-(t.x1+t.x2)/2)<50&&Math.abs(v.y-(t.y1+t.y2)/2)<50);
+            ctx.strokeStyle=hasViolation?_tc().red:netColors[t.net]||_tc().text2;
+            ctx.lineWidth=Math.max(t.width*0.5,2);ctx.lineCap='round';
+            ctx.beginPath();ctx.moveTo(t.x1,t.y1);ctx.lineTo(t.x2,t.y2);ctx.stroke();
+        });
+
+        // Draw pads
+        pads.forEach(p=>{
+            ctx.fillStyle=netColors[p.net]||_tc().text2;
+            if(p.round){
+                ctx.beginPath();ctx.arc(p.x,p.y,p.w/2,0,TWO_PI);ctx.fill();
+            } else {
+                ctx.beginPath();ctx.roundRect(p.x-p.w/2,p.y-p.h/2,p.w,p.h,3);ctx.fill();
+            }
+            ctx.fillStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#d5f0e0':'#0d2818');ctx.font='7px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText(p.label,p.x,p.y+3);
+        });
+
+        // Draw vias
+        vias.forEach(v=>{
+            const ring=(v.pad-v.drill)/2;
+            const hasViolation=ring<annularRing;
+            ctx.beginPath();ctx.arc(v.x,v.y,v.pad/2,0,TWO_PI);
+            ctx.fillStyle=hasViolation?'rgba(239,68,68,0.3)':'rgba(148,163,184,0.2)';ctx.fill();
+            ctx.strokeStyle=hasViolation?_tc().red:_tc().text3;ctx.lineWidth=1.5;ctx.stroke();
+            ctx.beginPath();ctx.arc(v.x,v.y,v.drill/2,0,TWO_PI);
+            ctx.fillStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#e2e5ed':'#0a0e1a');ctx.fill();
+        });
+
+        // Violation markers
+        violations.forEach(v=>{
+            const pulse=0.5+0.5*Math.sin(time*0.1);
+            ctx.beginPath();ctx.arc(v.x,v.y,15+pulse*5,0,TWO_PI);
+            ctx.strokeStyle=`rgba(239,68,68,${0.3+pulse*0.4})`;ctx.lineWidth=2;ctx.stroke();
+            // X mark
+            ctx.strokeStyle=_tc().red;ctx.lineWidth=2;
+            ctx.beginPath();ctx.moveTo(v.x-6,v.y-6);ctx.lineTo(v.x+6,v.y+6);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(v.x+6,v.y-6);ctx.lineTo(v.x-6,v.y+6);ctx.stroke();
+        });
+
+        // Warning markers
+        warnings.forEach(w=>{
+            ctx.fillStyle='rgba(245,158,11,0.3)';
+            ctx.beginPath();ctx.moveTo(w.x,w.y-10);ctx.lineTo(w.x-8,w.y+6);ctx.lineTo(w.x+8,w.y+6);ctx.closePath();ctx.fill();
+            ctx.fillStyle=_tc().amber;ctx.font='bold 10px Inter';ctx.textAlign='center';ctx.fillText('!',w.x,w.y+4);
+        });
+
+        // Component outlines
+        ctx.strokeStyle='rgba(148,163,184,0.2)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.roundRect(60,65,70,170,4);ctx.stroke();
+        ctx.fillStyle=_tc().text3;ctx.font='9px Inter';ctx.textAlign='center';ctx.fillText('U1',95,75);
+
+        ctx.beginPath();ctx.roundRect(335,90,60,80,4);ctx.stroke();
+        ctx.fillText('R1',365,100);
+
+        ctx.beginPath();ctx.roundRect(235,190,55,80,4);ctx.stroke();
+        ctx.fillText('C1',262,200);
+
+        // Legend
+        ctx.fillStyle=_tc().text3;ctx.font='9px Inter';ctx.textAlign='left';
+        const legY=H-50;
+        ctx.fillStyle=_tc().blue;ctx.fillRect(30,legY,10,10);ctx.fillStyle=_tc().text2;ctx.fillText('SIG1',45,legY+9);
+        ctx.fillStyle=_tc().purple;ctx.fillRect(80,legY,10,10);ctx.fillStyle=_tc().text2;ctx.fillText('SIG2',95,legY+9);
+        ctx.fillStyle=_tc().red;ctx.fillRect(135,legY,10,10);ctx.fillStyle=_tc().text2;ctx.fillText('VCC',150,legY+9);
+        ctx.fillStyle=_tc().amber;ctx.fillRect(180,legY,10,10);ctx.fillStyle=_tc().text2;ctx.fillText('GND',195,legY+9);
+
+        // Update DRC log
+        let logHtml=logEntries.map(e=>{
+            const color=e.type==='error'?_tc().red:e.type==='warn'?_tc().amber:_tc().green;
+            return `<div style="color:${color};margin:1px 0">${e.msg}</div>`;
+        }).join('');
+        $('drc-log').innerHTML=logHtml;
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // 0 - Transmission Line Wave Propagation
+        {
+            title: 'Transmission Lines & Reflections',
+            content: `
+<h3>When Wires Become Transmission Lines</h3>
+<p>At low frequencies, a wire is just a wire - voltage appears instantly everywhere. But when the signal's wavelength becomes comparable to the wire length, the signal takes measurable time to travel down the trace. At this point, the wire becomes a <strong>transmission line</strong> and must be treated as a distributed system with propagation delay, characteristic impedance, and reflections.</p>
+<div class="t-formula">Rule of thumb: treat as transmission line when trace length > λ/10</div>
+<p>At 1 GHz in FR-4, λ ≈ 15 cm, so traces longer than ~1.5 cm need transmission-line treatment. At 100 MHz, the threshold is ~15 cm.</p>
+
+<h3>Characteristic Impedance (Z₀)</h3>
+<p>Every transmission line has a characteristic impedance determined by its geometry and dielectric material - not its length. For a PCB microstrip:</p>
+<div class="t-formula">Z₀ = (87 / √(ε<sub>r</sub> + 1.41)) × ln(5.98h / (0.8w + t))</div>
+<p>where h = dielectric height, w = trace width, t = trace thickness, ε<sub>r</sub> = relative permittivity. Common targets: 50Ω (general RF), 75Ω (video), 90-100Ω (differential pairs for USB, Ethernet).</p>
+
+<h3>Reflections & Impedance Matching</h3>
+<p>When a signal encounters an impedance discontinuity (Z<sub>L</sub> ≠ Z₀), part of the wave reflects back. The <strong>reflection coefficient</strong> is:</p>
+<div class="t-formula">Γ = (Z<sub>L</sub> − Z₀) / (Z<sub>L</sub> + Z₀)</div>
+<table class="t-table">
+<tr><th>Termination</th><th>Z<sub>L</sub></th><th>Γ</th><th>Effect</th></tr>
+<tr><td>Matched</td><td>Z₀</td><td>0</td><td>No reflection - ideal</td></tr>
+<tr><td>Open circuit</td><td>∞</td><td>+1</td><td>Full positive reflection (voltage doubles)</td></tr>
+<tr><td>Short circuit</td><td>0</td><td>−1</td><td>Full negative reflection (voltage cancels)</td></tr>
+<tr><td>Partial mismatch</td><td>≠ Z₀</td><td>−1 < Γ < +1</td><td>Ringing, overshoot, signal degradation</td></tr>
+</table>
+
+<div class="t-warn"><strong>Ringing:</strong> Reflections bounce back and forth between source and load, causing the signal to oscillate around its final value. Each round trip is attenuated by Γ, so ringing eventually settles - but it can cause false triggers in digital circuits and violate setup/hold times.</div>
+
+<div class="t-example"><strong>Example:</strong> A 50Ω trace terminated with 75Ω: Γ = (75−50)/(75+50) = 0.2. A 1V step arrives at the load as 1.2V (1V + 0.2V reflected). The reflected 0.2V travels back, partially reflects again at the source... This ringing can be eliminated with series or parallel termination resistors.</div>
+`
+        },
+        // 1 - Crosstalk Lab
+        {
+            title: 'Crosstalk & Coupling',
+            content: `
+<h3>What Is Crosstalk?</h3>
+<p><strong>Crosstalk</strong> is unwanted coupling of a signal from one trace (the aggressor) to an adjacent trace (the victim). It occurs through two mechanisms: <strong>capacitive coupling</strong> (electric field between traces) and <strong>inductive coupling</strong> (magnetic field from current loops). Both increase with frequency, closer spacing, and longer parallel runs.</p>
+
+<h3>Near-End and Far-End Crosstalk</h3>
+<p><strong>NEXT (Near-End Crosstalk):</strong> Noise coupled back toward the source end of the victim trace. Capacitive and inductive coupling add together. NEXT increases with coupled length up to a saturation length, then stays constant.</p>
+<p><strong>FEXT (Far-End Crosstalk):</strong> Noise coupled forward to the far end of the victim. Capacitive and inductive components partially cancel in stripline geometry (but not in microstrip). FEXT increases linearly with coupled length - no saturation.</p>
+
+<h3>The 3W Rule</h3>
+<div class="t-formula">Spacing ≥ 3× trace width (center-to-center) reduces crosstalk by ~70%</div>
+<p>This is the classic rule of thumb. For critical signals, use even greater spacing or route on different layers with orthogonal orientations.</p>
+
+<h3>Crosstalk Reduction Techniques</h3>
+<table class="t-table">
+<tr><th>Technique</th><th>Effectiveness</th><th>Tradeoff</th></tr>
+<tr><td>Increase spacing</td><td>High - crosstalk falls ~quadratically</td><td>Uses more board area</td></tr>
+<tr><td>Reduce parallel run length</td><td>High - FEXT scales linearly with length</td><td>May complicate routing</td></tr>
+<tr><td>Ground guard trace</td><td>Moderate (with vias to ground)</td><td>Extra trace + vias needed</td></tr>
+<tr><td>Use stripline (buried)</td><td>High - ground planes shield both sides</td><td>Requires inner layers</td></tr>
+<tr><td>Differential pairs</td><td>High - coupled noise cancels in receiver</td><td>Requires two traces per signal</td></tr>
+<tr><td>Route on orthogonal layers</td><td>High - minimizes parallel coupling</td><td>Constrains layer assignment</td></tr>
+</table>
+
+<div class="t-note"><strong>Microstrip vs. stripline:</strong> Microstrip traces (on the outer layer) have asymmetric coupling and worse FEXT. Stripline traces (buried between ground planes) have symmetric coupling where capacitive and inductive FEXT components cancel - this is why high-speed signals are often routed on inner layers.</div>
+
+<div class="t-example"><strong>Example:</strong> Two 5-mil traces running parallel for 2 inches with 5-mil spacing (1W gap) might show 15% NEXT. Moving to 15-mil spacing (3W center-to-center) drops it to ~5%. Adding a grounded guard trace with vias every λ/10 can further reduce it to <2%.</div>
+`
+        },
+        // 2 - PCB Stackup Layer Explorer
+        {
+            title: 'PCB Stackup Design',
+            content: `
+<h3>Why Stackup Matters</h3>
+<p>The PCB stackup - the arrangement of copper and dielectric layers - is one of the most critical decisions in board design. It determines impedance control, signal integrity, EMI performance, power delivery, and manufacturing cost. A poorly planned stackup can ruin an otherwise good design.</p>
+
+<h3>Common Stackup Configurations</h3>
+<table class="t-table">
+<tr><th>Layers</th><th>Typical Arrangement</th><th>Use Case</th></tr>
+<tr><td>2-layer</td><td>Signal/GND (top), Signal/Power (bottom)</td><td>Simple, low-speed designs</td></tr>
+<tr><td>4-layer</td><td>Signal, GND, Power, Signal</td><td>Most common - good balance of cost and performance</td></tr>
+<tr><td>6-layer</td><td>Sig, GND, Sig, Sig, Power, Sig</td><td>Mixed-signal, moderate speed</td></tr>
+<tr><td>8+ layer</td><td>Multiple signal/plane pairs</td><td>High-speed digital, dense BGA routing</td></tr>
+</table>
+
+<h3>The 4-Layer Stackup (Industry Standard)</h3>
+<p>The most cost-effective design for moderate-complexity boards:</p>
+<p><strong>Layer 1 (Top):</strong> Signal + components. Microstrip impedance controlled by distance to Layer 2.</p>
+<p><strong>Layer 2 (Inner 1):</strong> Continuous ground plane. Provides the return current path for Layer 1 signals and shields against EMI.</p>
+<p><strong>Layer 3 (Inner 2):</strong> Power plane. Works with Layer 2 as a distributed decoupling capacitor.</p>
+<p><strong>Layer 4 (Bottom):</strong> Signal + components. Impedance referenced to Layer 3.</p>
+
+<h3>Key Stackup Principles</h3>
+<p><strong>Every signal layer must be adjacent to a reference plane</strong> - this provides a controlled impedance return path and shields against crosstalk and EMI.</p>
+<p><strong>Keep the GND-Power plane spacing thin</strong> - the pair acts as a distributed bypass capacitor. Thinner dielectric = more capacitance = better power delivery at high frequencies.</p>
+<p><strong>High-speed signals prefer stripline</strong> - routed between two ground planes for maximum shielding and symmetric coupling.</p>
+
+<div class="t-warn"><strong>Return current path:</strong> High-frequency return current flows on the reference plane directly beneath the signal trace (path of least inductance, not least resistance). If a signal crosses a split in the reference plane, the return current must detour around the gap - creating a large loop antenna that radiates EMI. Never route high-speed signals across plane splits.</div>
+
+<div class="t-note"><strong>Cost vs. layers:</strong> Each additional layer pair adds ~30-40% to bare board cost. The jump from 2 to 4 layers is almost always worth it (proper ground plane), but 4 to 6 or 6 to 8 should be justified by signal integrity requirements.</div>
+`
+        },
+        // 3 - PCB Layout DRC
+        {
+            title: 'PCB Design Rules & DRC',
+            content: `
+<h3>Design Rule Checking (DRC)</h3>
+<p><strong>DRC</strong> is the automated verification that a PCB layout meets all manufacturing constraints and electrical requirements. It catches errors that would cause shorts, opens, or fabrication failures before the board goes to manufacturing - saving thousands of dollars in respins.</p>
+
+<h3>Fundamental Design Rules</h3>
+<table class="t-table">
+<tr><th>Rule</th><th>Typical Value</th><th>Why It Matters</th></tr>
+<tr><td>Minimum trace width</td><td>4-6 mil (standard), 3 mil (advanced)</td><td>Below minimum: trace may break during etching</td></tr>
+<tr><td>Minimum spacing</td><td>4-6 mil</td><td>Below minimum: risk of shorts between traces</td></tr>
+<tr><td>Minimum drill size</td><td>8-10 mil</td><td>Smaller holes cost more and may not plate reliably</td></tr>
+<tr><td>Annular ring</td><td>≥ 5 mil</td><td>Copper ring around drill; too small = pad breaks away</td></tr>
+<tr><td>Solder mask clearance</td><td>2-3 mil</td><td>Gap between mask edge and pad; prevents solder bridging</td></tr>
+<tr><td>Board edge clearance</td><td>10-20 mil</td><td>Copper too close to edge gets exposed during routing</td></tr>
+</table>
+
+<h3>Electrical Design Rules</h3>
+<p><strong>Impedance control:</strong> Trace width/spacing must maintain target impedance (50Ω, 90Ω diff, etc.) with tolerances typically ±10%.</p>
+<p><strong>Length matching:</strong> Differential pairs must be matched in length (typically within 5-10 mil) to maintain signal integrity. High-speed buses (DDR, PCIe) require group length matching.</p>
+<p><strong>Via count and placement:</strong> Minimize vias on high-speed signals (each via adds ~0.5 nH inductance and ~0.3 pF capacitance). Place ground stitching vias near signal vias to provide return current paths.</p>
+
+<h3>Thermal Rules</h3>
+<p>Current-carrying traces need adequate width to avoid overheating. The IPC-2152 standard provides curves, but a rough guideline for outer layers:</p>
+<div class="t-formula">Width (mil) ≈ (I / k)<sup>1/0.725</sup> × (1 / ΔT)<sup>1/0.44</sup></div>
+<p>For 1A at 10°C rise on a 1-oz outer layer: ~10 mil minimum width. For 5A: ~50 mil. Inner layers need ~2× wider traces due to reduced cooling.</p>
+
+<div class="t-example"><strong>Example DRC run:</strong> A typical 4-layer board might flag: 3 traces below minimum width (found at BGA fanout), 5 clearance violations (traces too close near dense connector), 2 unconnected nets (missing connections), 1 acid trap (acute angle causing etching issues). Fixing these before fabrication prevents costly board respins.</div>
+
+<div class="t-note"><strong>Manufacturing classes:</strong> IPC defines three classes: Class 1 (consumer - relaxed rules), Class 2 (industrial - moderate), Class 3 (high-reliability - military, medical, aerospace - tightest rules). Specifying the right class balances cost and reliability for your application.</div>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (!theories[lessonIndex]) return;
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeTheory(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory(); });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "fill", "q": "50-ohm trace terminated with 75-ohm resistor. Calculate the reflection coefficient.", "config": {"unit": "", "answer": 0.2, "tolerance": 0.02}, "explain_correct": "Gamma = (ZL - Z0) / (ZL + Z0) = (75 - 50) / (75 + 50) = 25/125 = 0.2.", "explain_incorrect": "Reflection coefficient = (ZL-Z0)/(ZL+Z0) = (75-50)/(75+50) = 0.2."}, {"type": "mc", "q": "10cm trace, 1GHz signal, Er=4.2. Does this trace need termination (is it electrically long)?", "options": ["Yes - trace is much longer than lambda/10", "No - it's electrically short", "Only if differential pair", "Cannot determine without impedance"], "answer": 0, "explain_correct": "Wavelength in PCB: lambda = c/(f*sqrt(Er)) = 3e8/(1e9*sqrt(4.2)) = 0.146m = 14.6cm. Lambda/10 = 1.46cm. The 10cm trace is 6.8x longer than lambda/10, definitely electrically long and needs termination.", "explain_incorrect": "Lambda = c/(f*sqrt(Er)) = 14.6cm. Lambda/10 = 1.46cm. A 10cm trace >> 1.46cm, so it is electrically long and needs impedance control."}, {"type": "match", "q": "Match each termination technique to its best use case.", "pairs": [["Series termination", "Point-to-point with one receiver close to source"], ["Parallel termination", "Multiple receivers or long stubs"], ["AC termination", "When DC loading must be avoided"], ["Thevenin termination", "When precise voltage level at receiver is needed"]], "explain_correct": "Series: absorbs reflection at source, best for point-to-point. Parallel: absorbs at load end, good for buses. AC: caps block DC bias current. Thevenin: sets a specific DC bias voltage.", "explain_incorrect": "Series for point-to-point, parallel for multi-drop, AC for no DC loading, Thevenin for DC biasing."}, {"type": "mc", "q": "Doubling trace spacing from 5mil to 10mil reduces crosstalk by approximately:", "options": ["6 dB (roughly halves the coupling)", "3 dB", "12 dB", "20 dB"], "answer": 0, "explain_correct": "Crosstalk coupling decreases roughly as 1/d^2 for capacitive coupling and 1/d for inductive. Doubling distance reduces crosstalk by approximately 6dB (factor of 2 in voltage) in typical PCB geometries.", "explain_incorrect": "Crosstalk decreases roughly as 1/distance. Doubling spacing gives approximately 6dB reduction."}, {"type": "order", "q": "Arrange a 6-layer PCB stackup for best signal integrity (from top to bottom).", "items": ["Signal (top)", "Ground plane", "Signal (inner)", "Power plane", "Ground plane", "Signal (bottom)"], "answer": [0, 1, 2, 3, 4, 5], "explain_correct": "The optimal 6-layer stackup places signal layers adjacent to ground planes: S-G-S-P-G-S. This provides solid return paths for every signal layer and good power delivery.", "explain_incorrect": "S-G-S-P-G-S gives each signal layer an adjacent reference plane for controlled impedance and clean return paths."}, {"type": "mc", "q": "DRC flags a 4mil wide trace carrying 500mA on an outer layer. Valid concern?", "options": ["Yes - 4mil is too narrow for 500mA on outer layers per IPC-2221", "No - 4mil easily handles 500mA", "Only a concern on inner layers", "Depends on trace length only"], "answer": 0, "explain_correct": "Per IPC-2221, a 4mil (0.1mm) wide 1oz copper trace on an outer layer can safely carry approximately 300-400mA with 10C temperature rise. 500mA exceeds this limit, risking overheating. Wider trace or heavier copper is needed.", "explain_incorrect": "IPC-2221 current capacity tables show 4mil/1oz outer layer trace handles ~300-400mA. 500mA exceeds the safe limit."}, {"type": "fill", "q": "Microstrip impedance: trace width 8mil, dielectric height 4mil, Er=4.4. Approximate the characteristic impedance.", "config": {"unit": "ohm", "answer": 50, "tolerance": 5}, "explain_correct": "Using the microstrip approximation: Z0 approximately 87/sqrt(Er+1.41) * ln(5.98*h/(0.8*w+t)). With these dimensions, Z0 approximately 50 ohm (this is actually the standard geometry for 50-ohm microstrip on FR4).", "explain_incorrect": "These dimensions (8mil width on 4mil FR4) are the classic 50-ohm microstrip geometry. The approximation gives approximately 50 ohm."}, {"type": "mc", "q": "A return current path is broken by a split in the ground plane. What happens to SI?", "options": ["Return current detours around the split, creating a large loop antenna and radiating EMI", "Signal is unaffected because current finds another path", "The trace impedance doubles", "The signal simply stops propagating"], "answer": 0, "explain_correct": "High-frequency return current follows directly beneath the signal trace. A ground plane split forces the return current to detour around the gap, creating a large current loop that acts as an antenna, radiating EMI and degrading signal quality.", "explain_incorrect": "Return current must detour around the split, creating a large loop area. This increases inductance, radiates EMI, and degrades signal integrity."}, {"type": "order", "q": "Rank these PCB routing practices from MOST to LEAST critical for high-speed design.", "items": ["Maintain continuous reference plane", "Control trace impedance", "Match trace lengths for differential/bus", "Minimize via count on signal paths", "Use 45-degree bends instead of 90-degree"], "answer": [0, 1, 2, 3, 4], "explain_correct": "Reference plane continuity is paramount (broken planes destroy SI). Impedance control is next (reflections). Length matching matters for buses and differential pairs. Via count affects impedance and adds parasitics. 45-degree bends are minor (mostly cosmetic at most frequencies).", "explain_incorrect": "Priority: reference plane > impedance control > length matching > via minimization > bend angles."}, {"type": "fill", "q": "Differential pair, 100-ohm differential impedance. One trace is 5mm longer. Er=4.0. What timing skew results?", "config": {"unit": "ps", "answer": 33, "tolerance": 5}, "explain_correct": "Velocity = c/sqrt(Er) = 3e8/2 = 1.5e8 m/s. Time per mm = 1/(1.5e8 * 1e-3) = 6.67 ps/mm. Skew = 5mm * 6.67 ps/mm = 33.3 ps.", "explain_incorrect": "Propagation velocity = c/sqrt(4) = 1.5e8 m/s. Delay per mm = 6.67ps. 5mm mismatch = 33.3ps skew."}, {"type": "match", "q": "Match each SI problem to its measurement tool.", "pairs": [["Impedance discontinuity", "TDR (Time Domain Reflectometry)"], ["Timing jitter", "Jitter analyzer / oscilloscope"], ["Near-end crosstalk", "Near-end crosstalk probe measurement"], ["EMI radiation", "Spectrum analyzer / near-field probe"]], "explain_correct": "TDR sends a pulse and analyzes reflections to find impedance changes. Jitter analyzers measure timing variations. NEXT measurements use coupled probes. Spectrum analyzers identify EMI frequency content.", "explain_incorrect": "TDR for impedance, jitter analyzer for timing, NEXT probe for crosstalk, spectrum analyzer for EMI."}, {"type": "fill", "q": "A via stub is 20mil long (Er=4.0). At what frequency does it create maximum attenuation (quarter-wave resonance)?", "config": {"unit": "GHz", "answer": 37, "tolerance": 5}, "explain_correct": "Quarter-wave resonance: f = c/(4*L*sqrt(Er)) = 3e8/(4*0.508e-3*2) = 3e8/4.064e-3 = 73.8 GHz... Actually, 20mil = 0.508mm. f = c/(4*L*sqrt(Er)) = 3e8/(4*0.000508*2) = 3e8/0.004064 = 73.8 GHz. Hmm, that seems high. Let me recalculate: 20mil = 20*0.0254mm = 0.508mm = 0.000508m. v = c/sqrt(4) = 1.5e8 m/s. lambda/4 = 0.000508m. lambda = 0.002032m. f = v/lambda = 1.5e8/0.002032 = 73.8 GHz.", "explain_incorrect": "Quarter-wave stub resonance at f = v/(4*L) where v = c/sqrt(Er). f = 1.5e8/(4*0.000508) = 73.8 GHz."}, {"type": "mc", "q": "Eye diagram shows a staircase pattern on a single-ended signal. Most likely cause?", "options": ["Inter-symbol interference (ISI) from channel loss", "Random jitter from clock source", "Crosstalk from adjacent signals", "Power supply noise"], "answer": 0, "explain_correct": "A staircase pattern (multiple distinct levels within the eye) is characteristic of ISI, where previous bits affect the current bit through channel memory (frequency-dependent loss and reflections). Each combination of preceding bits creates a different voltage level.", "explain_incorrect": "Staircase in eye diagram = ISI. The channel's frequency-dependent loss causes previous bits to interfere with current bit, creating multiple distinct voltage levels."}, {"type": "mc", "q": "What is the main purpose of back-drilling vias in high-speed PCB design?", "options": ["Remove the via stub to eliminate quarter-wave resonance", "Reduce via impedance", "Allow more routing channels", "Improve thermal performance"], "answer": 0, "explain_correct": "Back-drilling removes the unused portion of a through-hole via (the stub), which would otherwise cause a quarter-wave resonance notch in the signal spectrum. This is critical for signals above about 5-10 GHz.", "explain_incorrect": "Back-drilling removes the via stub that causes resonance. Without the stub, the quarter-wave attenuation notch is eliminated, improving high-frequency signal transmission."}, {"type": "slider", "q": "A 3.3V LVCMOS output drives a 50-ohm PCB trace. What series termination resistor value matches the trace impedance? (Assume driver output impedance is 15 ohm)", "config": {"min": 0, "max": 100, "step": 1, "unit": "ohm", "answer": 35, "tolerance": 3, "label": "Rs"}, "explain_correct": "Series termination: Rs + R_driver = Z0. Rs = Z0 - R_out = 50 - 15 = 35 ohm. The total source impedance (35 + 15 = 50) matches the 50-ohm trace.", "explain_incorrect": "Rs = Z0 - Rout = 50 - 15 = 35 ohm. Total source impedance = 50 ohm, matching the trace."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

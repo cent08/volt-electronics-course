@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 2: DC Circuit Analysis - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--green);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+        @media(max-width:800px){.sim-row{grid-template-columns:1fr}}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 10px rgba(59,130,246,0.4)}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1.5rem;text-align:center;margin:1.5rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700}
+        .info-card{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:700}
+        .gauge-unit{font-size:0.75rem;color:var(--text3);margin-top:0.2rem}
+        .gauge-name{font-size:0.8rem;color:var(--text2)}
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+        .toggle-row{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:0.85rem;transition:all 0.2s}
+        .toggle-btn.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+
+        /* THEORY BUTTON */
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:var(--blue);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(59,130,246,0.22);border-color:rgba(59,130,246,0.45);box-shadow:0 0 15px rgba(59,130,246,0.15)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:800px;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.75rem;border-bottom:1px solid var(--border);background:var(--bg3);flex-shrink:0}
+        .theory-modal-header h2{font-size:1.15rem;font-weight:700;color:var(--text)}
+        .theory-close{width:34px;height:34px;border-radius:8px;background:var(--bg4);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-family:'Inter',sans-serif}
+        .theory-close:hover{background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.4);color:var(--red)}
+        .theory-body{overflow-y:auto;padding:2rem;flex:1}
+        .theory-body h3{font-size:1.1rem;font-weight:700;color:var(--blue);margin:1.8rem 0 0.8rem;padding-bottom:0.4rem;border-bottom:1px solid var(--border)}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body h4{font-size:0.95rem;font-weight:600;color:var(--cyan);margin:1.2rem 0 0.5rem}
+        .theory-body p{color:var(--text2);font-size:0.92rem;line-height:1.8;margin-bottom:0.8rem}
+        .theory-body .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;text-align:center;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:1.05rem;font-weight:600;color:var(--text);letter-spacing:0.02em}
+        .theory-body .t-formula .hl-v{color:#ef4444}
+        .theory-body .t-formula .hl-i{color:#f59e0b}
+        .theory-body .t-formula .hl-r{color:#3b82f6}
+        .theory-body .t-formula .hl-p{color:#10b981}
+        .theory-body .t-note{background:rgba(59,130,246,0.08);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:0.8rem 1.2rem;margin:1rem 0;font-size:0.88rem;color:var(--text2)}
+        .theory-body .t-note strong{color:var(--text)}
+        .theory-body .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 10px 10px 0;padding:0.8rem 1.2rem;margin:1rem 0;font-size:0.88rem;color:var(--text2)}
+        .theory-body .t-example strong{color:var(--green)}
+        .theory-body .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;padding:0.8rem 1.2rem;margin:1rem 0;font-size:0.88rem;color:var(--text2)}
+        .theory-body .t-warn strong{color:var(--amber)}
+        .theory-body .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.88rem}
+        .theory-body .t-table th{background:var(--bg3);color:var(--text);font-weight:600;padding:8px 12px;text-align:left;border:1px solid var(--border)}
+        .theory-body .t-table td{padding:8px 12px;border:1px solid var(--border);color:var(--text2)}
+        .theory-body .t-table tr:hover td{background:rgba(59,130,246,0.05)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="../index.html" class="nav-logo">CircuitViz</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-module">Module 02: DC Circuit Analysis</span>
+</nav>
+
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="4" width="12" height="8" rx="2"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><path d="M6.5 8h3"/></svg> DC Circuit Analysis</h1>
+    <p>Build circuits, watch current flow, and see Kirchhoff's laws come alive. Every wire animates. Every node balances.</p>
+</div>
+
+<div class="lesson-tabs">
+    <div class="lesson-tab active" data-lesson="series"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 5h3M12 5h3M4 3v4M12 3v4M4 3h8M4 7h8"/><path d="M1 11h3M12 11h3M4 9v4M12 9v4M4 9h2M6 11h4M10 9h2M4 13h8"/></svg> Series vs Parallel</div>
+    <div class="lesson-tab" data-lesson="kvl"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M8 5v6M5 8h6"/><path d="M6 5l2-2 2 2"/></svg> Kirchhoff's Voltage Law</div>
+    <div class="lesson-tab" data-lesson="divider"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M8 1v14"/><path d="M4 5h8"/><path d="M4 11h8"/><circle cx="8" cy="5" r="1.5"/><circle cx="8" cy="11" r="1.5"/></svg> Voltage Divider</div>
+    <div class="lesson-tab" data-lesson="quiz"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+
+<div class="lesson-content">
+
+<!-- ============ SERIES vs PARALLEL ============ -->
+<div class="lesson-panel active" id="lesson-series">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Series vs Parallel Circuits</h2>
+            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap"><span class="sim-hint">Switch between series and parallel - watch how current distributes</span><button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button></div>
+        </div>
+        <div class="toggle-row">
+            <button class="toggle-btn active" id="btn-series" onclick="setMode('series')">Series Circuit</button>
+            <button class="toggle-btn" id="btn-parallel" onclick="setMode('parallel')">Parallel Circuit</button>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:#ef4444"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> Voltage Source</span><span class="val" id="sp-v-val">12 V</span></div>
+                    <input type="range" id="sp-v" min="1" max="24" step="0.5" value="12">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:#3b82f6"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> Resistor R1</span><span class="val" id="sp-r1-val">100 Ω</span></div>
+                    <input type="range" id="sp-r1" min="10" max="500" step="10" value="100">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:#8b5cf6"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> Resistor R2</span><span class="val" id="sp-r2-val">200 Ω</span></div>
+                    <input type="range" id="sp-r2" min="10" max="500" step="10" value="200">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="sp-g-rt">300</div>
+                        <div class="gauge-unit">Ohms</div>
+                        <div class="gauge-name">R_total</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="sp-g-it">0.040</div>
+                        <div class="gauge-unit">Amps</div>
+                        <div class="gauge-name">I_total</div>
+                    </div>
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:#3b82f6" id="sp-g-v1">4.0</div>
+                        <div class="gauge-unit">V across R1</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:#8b5cf6" id="sp-g-v2">8.0</div>
+                        <div class="gauge-unit">V across R2</div>
+                    </div>
+                </div>
+
+                <div class="info-card" id="sp-info">
+                    <strong>Series:</strong> Resistors add up. Same current flows through both. Voltage divides proportionally to resistance.
+                </div>
+            </div>
+            <div>
+                <canvas id="sp-canvas" width="520" height="450"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ KVL ============ -->
+<div class="lesson-panel" id="lesson-kvl">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Kirchhoff's Voltage Law (KVL)</h2>
+            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap"><span class="sim-hint">Click "Walk the Loop" to step around the circuit - voltage rises and drops sum to zero</span><button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button></div>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:#ef4444"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> Battery Voltage</span><span class="val" id="kvl-v-val">12 V</span></div>
+                    <input type="range" id="kvl-v" min="1" max="24" step="0.5" value="12">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:#3b82f6"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R1</span><span class="val" id="kvl-r1-val">100 Ω</span></div>
+                    <input type="range" id="kvl-r1" min="10" max="300" step="10" value="100">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:#8b5cf6"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R2</span><span class="val" id="kvl-r2-val">150 Ω</span></div>
+                    <input type="range" id="kvl-r2" min="10" max="300" step="10" value="150">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:#10b981"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R3</span><span class="val" id="kvl-r3-val">50 Ω</span></div>
+                    <input type="range" id="kvl-r3" min="10" max="300" step="10" value="50">
+                </div>
+
+                <button class="toggle-btn active" id="kvl-walk-btn" onclick="startKVLWalk()" style="width:100%;text-align:center;padding:12px;margin:1rem 0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Walk the Loop
+                </button>
+
+                <div class="formula-box" id="kvl-sum-box">
+                    <div class="formula" style="font-size:1.2rem" id="kvl-sum">
+                        <span style="color:#ef4444">+12.0V</span>
+                        <span style="color:#3b82f6"> − 4.0V</span>
+                        <span style="color:#8b5cf6"> − 6.0V</span>
+                        <span style="color:#10b981"> − 2.0V</span>
+                        <span style="color:#f59e0b"> = 0V [OK]</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <strong>KVL:</strong> The sum of all voltage rises and drops around any closed loop equals zero. Energy gained from the battery is fully consumed by the resistors.
+                </div>
+            </div>
+            <div>
+                <canvas id="kvl-canvas" width="520" height="450"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ VOLTAGE DIVIDER ============ -->
+<div class="lesson-panel" id="lesson-divider">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Voltage Divider</h2>
+            <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap"><span class="sim-hint">Design a divider to get any output voltage - toggle the load to see loading effects</span><button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button></div>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:#ef4444"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> Input Voltage</span><span class="val" id="vd-vin-val">12 V</span></div>
+                    <input type="range" id="vd-vin" min="1" max="24" step="0.5" value="12">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:#3b82f6"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R1 (top)</span><span class="val" id="vd-r1-val">10 kΩ</span></div>
+                    <input type="range" id="vd-r1" min="1" max="100" step="1" value="10">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:#8b5cf6"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R2 (bottom)</span><span class="val" id="vd-r2-val">10 kΩ</span></div>
+                    <input type="range" id="vd-r2" min="1" max="100" step="1" value="10">
+                </div>
+                <div class="toggle-row">
+                    <button class="toggle-btn" id="vd-load-btn" onclick="toggleLoad()">Add Load Resistor</button>
+                </div>
+                <div class="slider-group" id="vd-rl-group" style="display:none">
+                    <div class="slider-label"><span style="color:#f59e0b"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R_Load</span><span class="val" id="vd-rl-val">10 kΩ</span></div>
+                    <input type="range" id="vd-rl" min="1" max="100" step="1" value="10">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="vd-g-vout">6.00</div>
+                        <div class="gauge-unit">Volts</div>
+                        <div class="gauge-name">V_out</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="vd-g-ratio">50.0%</div>
+                        <div class="gauge-unit">of V_in</div>
+                        <div class="gauge-name">Ratio</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:1.2rem">V_out = V_in × <span style="color:#8b5cf6">R2</span> / (<span style="color:#3b82f6">R1</span> + <span style="color:#8b5cf6">R2</span>)</div>
+                </div>
+
+                <div class="info-card" id="vd-info">
+                    <strong>Voltage Divider:</strong> Two resistors in series split the input voltage. The output is taken from the midpoint. The ratio of R2 to (R1+R2) determines the output.
+                </div>
+            </div>
+            <div>
+                <canvas id="vd-canvas" width="520" height="450"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m1-electricity-fundamentals.html">← Module 1: Electricity</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m3-ac-fundamentals.html">Next: Module 3 - AC Fundamentals →</a>
+</div>
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+// Tab switching
+document.querySelectorAll('.lesson-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.lesson-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('lesson-' + tab.dataset.lesson).classList.add('active');
+    });
+});
+
+// ===================== SERIES vs PARALLEL =====================
+let circuitMode = 'series';
+function setMode(mode) {
+    circuitMode = mode;
+    document.getElementById('btn-series').classList.toggle('active', mode === 'series');
+    document.getElementById('btn-parallel').classList.toggle('active', mode === 'parallel');
+}
+
+(function() {
+    const canvas = document.getElementById('sp-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    for (let i = 0; i < 40; i++) particles.push({ t: Math.random(), branch: Math.random() > 0.5 ? 0 : 1 });
+    let time = 0;
+
+    function getSeriesPath(t) {
+        // Rectangular loop: battery left, R1 top-right, R2 bottom-right
+        const cx = 260, cy = 225;
+        const w = 160, h = 140;
+        const seg = Math.floor(t * 4) % 4;
+        const st = (t * 4) % 1;
+        const pts = [
+            {x:cx-w, y:cy-h}, {x:cx+w, y:cy-h},
+            {x:cx+w, y:cy+h}, {x:cx-w, y:cy+h}
+        ];
+        const a = pts[seg], b = pts[(seg+1)%4];
+        return {x: a.x+(b.x-a.x)*st, y: a.y+(b.y-a.y)*st};
+    }
+
+    function getParallelPath(t, branch) {
+        const cx = 260, cy = 225;
+        const w = 160;
+        if (branch === 0) {
+            // Top path
+            const pts = [{x:cx-w,y:145},{x:cx+w,y:145},{x:cx+w,y:225},{x:cx-w,y:225}];
+            const seg = Math.floor(t*4)%4, st = (t*4)%1;
+            const a = pts[seg], b = pts[(seg+1)%4];
+            return {x:a.x+(b.x-a.x)*st, y:a.y+(b.y-a.y)*st};
+        } else {
+            // Bottom path
+            const pts = [{x:cx-w,y:225},{x:cx-w,y:305},{x:cx+w,y:305},{x:cx+w,y:225}];
+            const seg = Math.floor(t*4)%4, st = (t*4)%1;
+            const a = pts[seg], b = pts[(seg+1)%4];
+            return {x:a.x+(b.x-a.x)*st, y:a.y+(b.y-a.y)*st};
+        }
+    }
+
+    function update() {
+        const V = parseFloat(document.getElementById('sp-v').value);
+        const R1 = parseFloat(document.getElementById('sp-r1').value);
+        const R2 = parseFloat(document.getElementById('sp-r2').value);
+
+        document.getElementById('sp-v-val').textContent = V + ' V';
+        document.getElementById('sp-r1-val').textContent = R1 + ' Ω';
+        document.getElementById('sp-r2-val').textContent = R2 + ' Ω';
+
+        let Rt, It, V1, V2;
+        if (circuitMode === 'series') {
+            Rt = R1 + R2;
+            It = V / Rt;
+            V1 = It * R1;
+            V2 = It * R2;
+            document.getElementById('sp-info').innerHTML = '<strong>Series:</strong> R_total = R1 + R2 = ' + Rt + 'Ω. Same current (' + It.toFixed(3) + 'A) flows through both. Voltage divides: ' + V1.toFixed(1) + 'V + ' + V2.toFixed(1) + 'V = ' + V + 'V.';
+        } else {
+            Rt = (R1 * R2) / (R1 + R2);
+            It = V / Rt;
+            V1 = V; V2 = V;
+            document.getElementById('sp-info').innerHTML = '<strong>Parallel:</strong> R_total = ' + Rt.toFixed(1) + 'Ω (less than either resistor). Same voltage across both. Current splits: I1=' + (V/R1).toFixed(3) + 'A, I2=' + (V/R2).toFixed(3) + 'A, Total=' + It.toFixed(3) + 'A.';
+        }
+
+        document.getElementById('sp-g-rt').textContent = Rt.toFixed(0);
+        document.getElementById('sp-g-it').textContent = It.toFixed(3);
+        document.getElementById('sp-g-v1').textContent = V1.toFixed(1);
+        document.getElementById('sp-g-v2').textContent = V2.toFixed(1);
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const V = parseFloat(document.getElementById('sp-v').value);
+        const R1 = parseFloat(document.getElementById('sp-r1').value);
+        const R2 = parseFloat(document.getElementById('sp-r2').value);
+        const cx = 260, cy = 225, ww = 160, hh = 140;
+
+        if (circuitMode === 'series') {
+            // Series circuit drawing
+            ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx-ww, cy-hh); ctx.lineTo(cx+ww, cy-hh);
+            ctx.lineTo(cx+ww, cy+hh); ctx.lineTo(cx-ww, cy+hh);
+            ctx.closePath(); ctx.stroke();
+
+            // Battery (left)
+            drawBattery(ctx, cx-ww, cy, V);
+            // R1 (top-right area)
+            drawResistor(ctx, cx+ww, cy-hh+50, R1, _tc().blue, 'R1');
+            // R2 (bottom-right area)
+            drawResistor(ctx, cx+ww, cy+hh-50, R2, _tc().purple, 'R2');
+
+            // Current label
+            ctx.fillStyle = _tc().amber;
+            ctx.font = '600 12px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.fillText('I = ' + (V/(R1+R2)).toFixed(3) + 'A →', cx, cy-hh-12);
+
+            // Voltage drop labels
+            const It = V/(R1+R2);
+            ctx.fillStyle = _tc().blue;
+            ctx.textAlign = 'left';
+            ctx.fillText('−' + (It*R1).toFixed(1) + 'V', cx+ww+40, cy-hh+50);
+            ctx.fillStyle = _tc().purple;
+            ctx.textAlign = 'left';
+            ctx.fillText('−' + (It*R2).toFixed(1) + 'V', cx+ww+40, cy+hh-50);
+
+            // Animated particles
+            const speed = (V / (R1+R2)) * 0.02;
+            particles.forEach(p => {
+                p.t += speed;
+                if (p.t > 1) p.t -= 1;
+                const pos = getSeriesPath(p.t);
+                ctx.fillStyle = 'rgba(6,182,212,0.85)';
+                ctx.beginPath(); ctx.arc(pos.x, pos.y, 4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = 'rgba(6,182,212,0.25)';
+                ctx.beginPath(); ctx.arc(pos.x, pos.y, 8, 0, Math.PI*2); ctx.fill();
+            });
+        } else {
+            // Parallel circuit
+            // Main wires
+            ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+            // Left vertical
+            ctx.beginPath(); ctx.moveTo(cx-ww, cy-hh); ctx.lineTo(cx-ww, cy+hh); ctx.stroke();
+            // Top horizontal
+            ctx.beginPath(); ctx.moveTo(cx-ww, 145); ctx.lineTo(cx+ww, 145); ctx.stroke();
+            // Bottom horizontal
+            ctx.beginPath(); ctx.moveTo(cx-ww, 305); ctx.lineTo(cx+ww, 305); ctx.stroke();
+            // Right vertical (two segments meeting at junction)
+            ctx.beginPath(); ctx.moveTo(cx+ww, 145); ctx.lineTo(cx+ww, 305); ctx.stroke();
+            // Middle horizontal (shared junction wire at cy)
+            ctx.beginPath(); ctx.moveTo(cx-ww, cy); ctx.lineTo(cx+ww, cy); ctx.stroke();
+
+            // Junction nodes
+            ctx.fillStyle = _tc().amber;
+            ctx.beginPath(); ctx.arc(cx-ww, cy, 6, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx+ww, cy, 6, 0, Math.PI*2); ctx.fill();
+
+            drawBattery(ctx, cx-ww, cy, V);
+            drawResistor(ctx, cx+ww, 145+40, R1, _tc().blue, 'R1');
+            drawResistor(ctx, cx+ww, 305-40, R2, _tc().purple, 'R2');
+
+            // Current labels
+            const I1 = V/R1, I2 = V/R2;
+            ctx.fillStyle = _tc().blue;
+            ctx.font = '600 11px JetBrains Mono'; ctx.textAlign = 'center';
+            ctx.fillText('I1=' + I1.toFixed(3) + 'A →', cx, 135);
+            ctx.fillStyle = _tc().purple;
+            ctx.textAlign = 'center';
+            ctx.fillText('I2=' + I2.toFixed(3) + 'A →', cx, 295);
+            ctx.fillStyle = _tc().amber;
+            ctx.textAlign = 'center';
+            ctx.fillText('I_total=' + (I1+I2).toFixed(3) + 'A', cx, cy-hh-8);
+
+            // Animated particles in parallel
+            const speed1 = I1 * 0.015, speed2 = I2 * 0.015;
+            particles.forEach(p => {
+                const sp = p.branch === 0 ? speed1 : speed2;
+                p.t += sp;
+                if (p.t > 1) p.t -= 1;
+                const pos = getParallelPath(p.t, p.branch);
+                ctx.fillStyle = 'rgba(6,182,212,0.85)';
+                ctx.beginPath(); ctx.arc(pos.x, pos.y, 4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = 'rgba(6,182,212,0.25)';
+                ctx.beginPath(); ctx.arc(pos.x, pos.y, 8, 0, Math.PI*2); ctx.fill();
+            });
+        }
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    function drawBattery(ctx, x, y, V) {
+        ctx.strokeStyle = _tc().red; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(x-10, y-18); ctx.lineTo(x-10, y+18); ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x-20, y-10); ctx.lineTo(x-20, y+10); ctx.stroke();
+        ctx.fillStyle = _tc().red; ctx.font = '600 13px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText(V.toFixed(0) + 'V', x-40, y+5);
+    }
+
+    function drawResistor(ctx, x, y, R, color, label) {
+        ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y-25);
+        for (let i = 0; i < 5; i++) ctx.lineTo(x + (i%2===0?12:-12), y-25+(i+1)*10);
+        ctx.lineTo(x, y+25);
+        ctx.stroke();
+        ctx.fillStyle = color; ctx.font = '600 12px JetBrains Mono'; ctx.textAlign = 'left';
+        ctx.fillText(label + '=' + R + 'Ω', x+18, y+5);
+    }
+
+    ['sp-v','sp-r1','sp-r2'].forEach(id => document.getElementById(id).addEventListener('input', update));
+    update(); draw();
+})();
+
+// ===================== KVL =====================
+let kvlStep = -1, kvlWalking = false;
+function startKVLWalk() {
+    kvlStep = 0; kvlWalking = true;
+    document.getElementById('kvl-walk-btn').textContent = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Walking...';
+}
+
+(function() {
+    const canvas = document.getElementById('kvl-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0, walkTimer = 0;
+    let particles = [];
+    for (let i = 0; i < 25; i++) particles.push({ t: Math.random() });
+
+    function getLoopPath(t) {
+        const pts = [{x:100,y:100},{x:420,y:100},{x:420,y:350},{x:100,y:350}];
+        const seg = Math.floor(t*4)%4, st = (t*4)%1;
+        const a=pts[seg], b=pts[(seg+1)%4];
+        return {x:a.x+(b.x-a.x)*st, y:a.y+(b.y-a.y)*st};
+    }
+
+    function update() {
+        const V = parseFloat(document.getElementById('kvl-v').value);
+        const R1 = parseFloat(document.getElementById('kvl-r1').value);
+        const R2 = parseFloat(document.getElementById('kvl-r2').value);
+        const R3 = parseFloat(document.getElementById('kvl-r3').value);
+        const Rt = R1+R2+R3, I = V/Rt;
+        const V1 = I*R1, V2 = I*R2, V3 = I*R3;
+
+        document.getElementById('kvl-v-val').textContent = V + ' V';
+        document.getElementById('kvl-r1-val').textContent = R1 + ' Ω';
+        document.getElementById('kvl-r2-val').textContent = R2 + ' Ω';
+        document.getElementById('kvl-r3-val').textContent = R3 + ' Ω';
+
+        document.getElementById('kvl-sum').innerHTML =
+            '<span style="color:#ef4444">+' + V.toFixed(1) + 'V</span>' +
+            ' <span style="color:#3b82f6">− ' + V1.toFixed(1) + 'V</span>' +
+            ' <span style="color:#8b5cf6">− ' + V2.toFixed(1) + 'V</span>' +
+            ' <span style="color:#10b981">− ' + V3.toFixed(1) + 'V</span>' +
+            ' <span style="color:#f59e0b">= 0V [OK]</span>';
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const V = parseFloat(document.getElementById('kvl-v').value);
+        const R1 = parseFloat(document.getElementById('kvl-r1').value);
+        const R2 = parseFloat(document.getElementById('kvl-r2').value);
+        const R3 = parseFloat(document.getElementById('kvl-r3').value);
+        const Rt = R1+R2+R3, I = V/Rt;
+        const V1 = I*R1, V2 = I*R2, V3 = I*R3;
+
+        const pts = [{x:100,y:100},{x:420,y:100},{x:420,y:350},{x:100,y:350}];
+
+        // Draw loop
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath();
+        pts.forEach((p,i) => i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y));
+        ctx.closePath(); ctx.stroke();
+
+        // Highlight walk segment
+        if (kvlWalking && kvlStep >= 0) {
+            walkTimer++;
+            if (walkTimer > 60) { kvlStep++; walkTimer = 0; }
+            if (kvlStep > 3) { kvlStep = -1; kvlWalking = false; document.getElementById('kvl-walk-btn').textContent = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Walk the Loop'; }
+
+            if (kvlStep >= 0 && kvlStep <= 3) {
+                const colors = [_tc().red,_tc().blue,_tc().purple,_tc().green];
+                const a = pts[kvlStep], b = pts[(kvlStep+1)%4];
+                ctx.strokeStyle = colors[kvlStep]; ctx.lineWidth = 5;
+                ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+
+                // Walking dot
+                const prog = walkTimer / 60;
+                const wx = a.x + (b.x-a.x)*prog;
+                const wy = a.y + (b.y-a.y)*prog;
+                ctx.fillStyle = colors[kvlStep];
+                ctx.beginPath(); ctx.arc(wx,wy,8,0,Math.PI*2); ctx.fill();
+                ctx.fillStyle = colors[kvlStep] + '44';
+                ctx.beginPath(); ctx.arc(wx,wy,16,0,Math.PI*2); ctx.fill();
+            }
+        }
+
+        // Battery (left side)
+        ctx.strokeStyle = _tc().red; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(90, 200); ctx.lineTo(90, 215); ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(80, 220); ctx.lineTo(80, 230); ctx.stroke();
+        ctx.fillStyle = _tc().red; ctx.font = '700 14px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('+' + V.toFixed(0) + 'V', 55, 225);
+        ctx.font = '11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Battery (rise)', 55, 245);
+
+        // R1 (top)
+        ctx.fillStyle = _tc().blue; ctx.font = '700 13px JetBrains Mono'; ctx.textAlign = 'center';
+        drawZigzag(ctx, 260, 100, true, _tc().blue);
+        ctx.textAlign = 'center';
+        ctx.fillText('R1=' + R1 + 'Ω', 260, 85);
+        ctx.textAlign = 'center';
+        ctx.fillText('−' + V1.toFixed(1) + 'V', 260, 70);
+
+        // R2 (right)
+        drawZigzag(ctx, 420, 225, false, _tc().purple);
+        ctx.fillStyle = _tc().purple;
+        ctx.textAlign = 'center';
+        ctx.fillText('R2=' + R2 + 'Ω', 460, 220);
+        ctx.textAlign = 'center';
+        ctx.fillText('−' + V2.toFixed(1) + 'V', 460, 240);
+
+        // R3 (bottom)
+        drawZigzag(ctx, 260, 350, true, _tc().green);
+        ctx.fillStyle = _tc().green;
+        ctx.textAlign = 'center';
+        ctx.fillText('R3=' + R3 + 'Ω', 260, 380);
+        ctx.textAlign = 'center';
+        ctx.fillText('−' + V3.toFixed(1) + 'V', 260, 395);
+
+        // Running sum display
+        if (kvlWalking && kvlStep >= 0) {
+            const sums = [V, V - V1, V - V1 - V2, V - V1 - V2 - V3];
+            const runSum = kvlStep <= 3 ? sums[kvlStep] : 0;
+            ctx.fillStyle = _tc().amber; ctx.font = '700 18px JetBrains Mono'; ctx.textAlign = 'center';
+            ctx.fillText('Running Sum: ' + runSum.toFixed(1) + 'V', 260, 430);
+        }
+
+        // Animated electrons
+        const speed = I * 0.015;
+        particles.forEach(p => {
+            p.t += speed; if (p.t > 1) p.t -= 1;
+            const pos = getLoopPath(p.t);
+            ctx.fillStyle = 'rgba(6,182,212,0.8)';
+            ctx.beginPath(); ctx.arc(pos.x,pos.y,3.5,0,Math.PI*2); ctx.fill();
+        });
+
+        // Direction arrows
+        ctx.fillStyle = _tc().amber;
+        ctx.font = '11px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('→ Current direction', 260, 125);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    function drawZigzag(ctx, x, y, horizontal, color) {
+        ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (horizontal) {
+            ctx.moveTo(x-30, y);
+            for (let i = 0; i < 5; i++) ctx.lineTo(x-30+(i+1)*12, y+(i%2===0?-10:10));
+            ctx.lineTo(x+30, y);
+        } else {
+            ctx.moveTo(x, y-30);
+            for (let i = 0; i < 5; i++) ctx.lineTo(x+(i%2===0?-10:10), y-30+(i+1)*12);
+            ctx.lineTo(x, y+30);
+        }
+        ctx.stroke();
+    }
+
+    ['kvl-v','kvl-r1','kvl-r2','kvl-r3'].forEach(id => document.getElementById(id).addEventListener('input', update));
+    update(); draw();
+})();
+
+// ===================== VOLTAGE DIVIDER =====================
+let loadEnabled = false;
+function toggleLoad() {
+    loadEnabled = !loadEnabled;
+    document.getElementById('vd-load-btn').classList.toggle('active', loadEnabled);
+    document.getElementById('vd-rl-group').style.display = loadEnabled ? 'block' : 'none';
+    document.getElementById('vd-load-btn').textContent = loadEnabled ? 'Remove Load' : 'Add Load Resistor';
+}
+
+(function() {
+    const canvas = document.getElementById('vd-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    for (let i = 0; i < 20; i++) particles.push({ t: Math.random() });
+
+    function update() {
+        const Vin = parseFloat(document.getElementById('vd-vin').value);
+        const R1 = parseFloat(document.getElementById('vd-r1').value);
+        const R2 = parseFloat(document.getElementById('vd-r2').value);
+        const RL = parseFloat(document.getElementById('vd-rl').value);
+
+        document.getElementById('vd-vin-val').textContent = Vin + ' V';
+        document.getElementById('vd-r1-val').textContent = R1 + ' kΩ';
+        document.getElementById('vd-r2-val').textContent = R2 + ' kΩ';
+        document.getElementById('vd-rl-val').textContent = RL + ' kΩ';
+
+        let Vout;
+        if (loadEnabled) {
+            const R2eff = (R2 * RL) / (R2 + RL);
+            Vout = Vin * R2eff / (R1 + R2eff);
+            document.getElementById('vd-info').innerHTML = '<strong>Loading Effect:</strong> Adding a load resistor (R_L=' + RL + 'kΩ) in parallel with R2 reduces the effective bottom resistance to ' + R2eff.toFixed(1) + 'kΩ, pulling V_out down from ' + (Vin*R2/(R1+R2)).toFixed(2) + 'V to ' + Vout.toFixed(2) + 'V.';
+        } else {
+            Vout = Vin * R2 / (R1 + R2);
+            document.getElementById('vd-info').innerHTML = '<strong>Voltage Divider:</strong> V_out = ' + Vin + ' × ' + R2 + '/(' + R1 + '+' + R2 + ') = ' + Vout.toFixed(2) + 'V. Try adding a load to see how it affects the output!';
+        }
+
+        document.getElementById('vd-g-vout').textContent = Vout.toFixed(2);
+        document.getElementById('vd-g-ratio').textContent = (Vout/Vin*100).toFixed(1) + '%';
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const Vin = parseFloat(document.getElementById('vd-vin').value);
+        const R1k = parseFloat(document.getElementById('vd-r1').value);
+        const R2k = parseFloat(document.getElementById('vd-r2').value);
+        const RLk = parseFloat(document.getElementById('vd-rl').value);
+
+        const R2eff = loadEnabled ? (R2k*RLk)/(R2k+RLk) : R2k;
+        const Vout = Vin * R2eff / (R1k + R2eff);
+
+        // Vertical divider layout
+        const x = 180, topY = 60, midY = 225, botY = 390;
+
+        // Wires
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        // Top wire from Vin
+        ctx.beginPath(); ctx.moveTo(x, topY); ctx.lineTo(x, midY - 60); ctx.stroke();
+        // Mid to bottom
+        ctx.beginPath(); ctx.moveTo(x, midY + 60); ctx.lineTo(x, botY); ctx.stroke();
+        // Ground symbol
+        ctx.beginPath(); ctx.moveTo(x-15, botY); ctx.lineTo(x+15, botY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x-10, botY+6); ctx.lineTo(x+10, botY+6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x-5, botY+12); ctx.lineTo(x+5, botY+12); ctx.stroke();
+
+        // Vin label
+        ctx.fillStyle = _tc().red; ctx.font = '700 14px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('V_in = ' + Vin + 'V', x, topY - 10);
+
+        // R1 (top resistor)
+        drawVResistor(ctx, x, midY - 60, midY - 10, _tc().blue, 'R1=' + R1k + 'kΩ');
+
+        // R2 (bottom resistor)
+        drawVResistor(ctx, x, midY + 10, midY + 60, _tc().purple, 'R2=' + R2k + 'kΩ');
+
+        // Vout point
+        ctx.fillStyle = _tc().green;
+        ctx.beginPath(); ctx.arc(x, midY, 6, 0, Math.PI*2); ctx.fill();
+        // Vout line
+        ctx.strokeStyle = _tc().green; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, midY); ctx.lineTo(x + 120, midY); ctx.stroke();
+        ctx.fillStyle = _tc().green; ctx.font = '700 16px JetBrains Mono'; ctx.textAlign = 'left';
+        ctx.textAlign = 'left';
+        ctx.fillText('V_out = ' + Vout.toFixed(2) + 'V', x + 130, midY + 5);
+
+        // Voltage bar (right side visual)
+        const barX = 420, barW = 30, barH = botY - topY;
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#d8dce6':'#1a2233');
+        ctx.fillRect(barX, topY, barW, barH);
+        // Vout level
+        const voutFrac = Vout / Vin;
+        const voutY = botY - barH * voutFrac;
+        const barGrad = ctx.createLinearGradient(0, botY, 0, topY);
+        barGrad.addColorStop(0, (document.documentElement.getAttribute('data-theme')==='light'?'#d8dce6':'#1a2233'));
+        barGrad.addColorStop(voutFrac, '#10b98166');
+        barGrad.addColorStop(1, '#ef444466');
+        ctx.fillStyle = barGrad;
+        ctx.fillRect(barX, topY, barW, barH);
+        // Vout marker
+        ctx.strokeStyle = _tc().green; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(barX - 5, voutY); ctx.lineTo(barX + barW + 5, voutY); ctx.stroke();
+        ctx.fillStyle = _tc().green; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'left';
+        ctx.textAlign = 'left';
+        ctx.fillText(Vout.toFixed(1) + 'V', barX + barW + 10, voutY + 4);
+        ctx.fillStyle = _tc().red;
+        ctx.textAlign = 'left';
+        ctx.fillText(Vin + 'V', barX + barW + 10, topY + 12);
+        ctx.fillStyle = _tc().text3;
+        ctx.textAlign = 'left';
+        ctx.fillText('0V', barX + barW + 10, botY - 4);
+
+        // Load resistor
+        if (loadEnabled) {
+            ctx.strokeStyle = _tc().amber; ctx.lineWidth = 2;
+            ctx.setLineDash([5,5]);
+            ctx.beginPath();
+            ctx.moveTo(x + 120, midY);
+            ctx.lineTo(x + 120, midY + 80);
+            ctx.lineTo(x, midY + 80);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = _tc().amber; ctx.font = '600 12px JetBrains Mono'; ctx.textAlign = 'left';
+            ctx.textAlign = 'left';
+            ctx.fillText('R_L=' + RLk + 'kΩ', x + 120 + 10, midY + 50);
+            // Small zigzag
+            drawVResistor(ctx, x + 120, midY + 20, midY + 60, _tc().amber, '');
+        }
+
+        // Animated current dots
+        const It = Vin / ((R1k + R2eff) * 1000);
+        const speed = Math.min(It * 300, 0.02);
+        particles.forEach(p => {
+            p.t += speed; if (p.t > 1) p.t -= 1;
+            let py;
+            if (p.t < 0.5) {
+                py = topY + (botY - topY) * (p.t * 2);
+            } else {
+                py = botY - (botY - topY) * ((p.t - 0.5) * 2);
+            }
+            const px = p.t < 0.5 ? x : x - 30;
+            ctx.fillStyle = 'rgba(6,182,212,0.8)';
+            ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI*2); ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+    }
+
+    function drawVResistor(ctx, x, y1, y2, color, label) {
+        const my = (y1+y2)/2, h = (y2-y1)/2;
+        ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        for (let i = 0; i < 4; i++) ctx.lineTo(x + (i%2===0?10:-10), y1 + (i+1)*(y2-y1)/5);
+        ctx.lineTo(x, y2);
+        ctx.stroke();
+        if (label) {
+            ctx.fillStyle = color; ctx.font = '600 12px JetBrains Mono'; ctx.textAlign = 'left';
+            ctx.fillText(label, x + 18, my + 4);
+        }
+    }
+
+    ['vd-vin','vd-r1','vd-r2','vd-rl'].forEach(id => document.getElementById(id).addEventListener('input', update));
+    update(); draw();
+})();
+
+// ===================== THEORY MODAL SYSTEM =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // ===== LESSON 0: SERIES vs PARALLEL =====
+        {
+            title: "Series & Parallel Circuits - Complete Theory",
+            content: `
+<h3>1. Circuit Topology Fundamentals</h3>
+<p>Every circuit, no matter how complex, can be broken down into combinations of two fundamental connection types: <strong>series</strong> and <strong>parallel</strong>. Understanding these two configurations is the cornerstone of all circuit analysis.</p>
+<p>A <strong>series connection</strong> means components are connected end-to-end so that there is only <em>one path</em> for current to flow. A <strong>parallel connection</strong> means components are connected across the same two nodes, providing <em>multiple paths</em> for current.</p>
+<div class="t-note"><strong>Key distinction:</strong> In series, every component carries the <em>same current</em>. In parallel, every component has the <em>same voltage</em> across it. These two facts are the foundation of all series-parallel analysis.</div>
+
+<h3>2. Resistors in Series</h3>
+<p>When resistors are connected in series, the total resistance is simply the sum of all individual resistances:</p>
+<div class="t-formula"><span class="hl-r">R_total</span> = R₁ + R₂ + R₃ + ... + Rₙ</div>
+<p>This makes intuitive sense: placing resistors in series is like making a pipe longer - each section adds more opposition to flow. The total resistance is always <em>greater</em> than the largest individual resistor.</p>
+
+<h4>Properties of Series Circuits</h4>
+<p><strong>Current:</strong> The same current flows through every component. If 0.5A flows through R₁, exactly 0.5A flows through R₂, R₃, and every wire connecting them. This is because charge is conserved - electrons have nowhere else to go in a single path.</p>
+<p><strong>Voltage:</strong> The source voltage divides among the resistors proportionally to their resistance values. Each resistor "drops" a fraction of the total voltage: V_k = I × R_k. The sum of all voltage drops equals the source voltage (Kirchhoff's Voltage Law).</p>
+<p><strong>Power:</strong> Each resistor dissipates power according to P = I²R. The resistor with the largest resistance dissipates the most power in a series circuit (since current is equal).</p>
+
+<div class="t-example"><strong>Example:</strong> Three resistors in series: R₁ = 100Ω, R₂ = 220Ω, R₃ = 330Ω, powered by 12V.<br>
+R_total = 100 + 220 + 330 = 650Ω<br>
+I = 12V / 650Ω = 18.46mA<br>
+V₁ = 0.01846 × 100 = 1.85V, V₂ = 0.01846 × 220 = 4.06V, V₃ = 0.01846 × 330 = 6.09V<br>
+Check: 1.85 + 4.06 + 6.09 = 12.0V [OK]</div>
+
+<h3>3. Resistors in Parallel</h3>
+<p>When resistors are connected in parallel, the reciprocal of the total resistance equals the sum of the reciprocals:</p>
+<div class="t-formula">1 / <span class="hl-r">R_total</span> = 1/R₁ + 1/R₂ + 1/R₃ + ... + 1/Rₙ</div>
+<p>For the special case of exactly two resistors in parallel, a simpler formula exists:</p>
+<div class="t-formula"><span class="hl-r">R_total</span> = (R₁ × R₂) / (R₁ + R₂)</div>
+<p>Parallel resistance is always <em>less</em> than the smallest individual resistor. Adding more parallel resistors always decreases total resistance - like opening more checkout lanes at a store reduces total wait time.</p>
+
+<h4>Properties of Parallel Circuits</h4>
+<p><strong>Voltage:</strong> All parallel components share the same voltage. This is because they are connected to the same two nodes, and voltage is a property of two points - it cannot differ between components sharing the same nodes.</p>
+<p><strong>Current:</strong> Total current divides among the branches. Each branch carries current inversely proportional to its resistance: I_k = V / R_k. The branch with the lowest resistance carries the most current (path of least resistance).</p>
+<p><strong>Power:</strong> Each resistor dissipates P = V²/R. The resistor with the <em>smallest</em> resistance dissipates the most power in parallel (since voltage is equal) - opposite to the series case.</p>
+
+<div class="t-example"><strong>Example:</strong> Two resistors in parallel: R₁ = 100Ω, R₂ = 200Ω, powered by 12V.<br>
+R_total = (100 × 200) / (100 + 200) = 20000 / 300 = 66.7Ω<br>
+I_total = 12V / 66.7Ω = 180mA<br>
+I₁ = 12V / 100Ω = 120mA, I₂ = 12V / 200Ω = 60mA<br>
+Check: 120 + 60 = 180mA [OK] (Kirchhoff's Current Law)</div>
+
+<h3>4. Series-Parallel Combinations</h3>
+<p>Most real circuits contain both series and parallel sections. The strategy for solving them is to work from the inside out: identify the simplest series or parallel group, combine it into a single equivalent resistance, and repeat until the entire network reduces to one resistor.</p>
+<p>This reduction technique works for any <strong>ladder network</strong> - circuits that can be fully decomposed into series and parallel combinations. However, some configurations (like bridge circuits with a diagonal element) cannot be simplified this way and require more advanced techniques such as mesh analysis or the delta-wye transformation.</p>
+
+<h3>5. Current Divider Rule</h3>
+<p>For two resistors in parallel, the current through each branch can be found without first calculating the total current:</p>
+<div class="t-formula"><span class="hl-i">I₁</span> = I_total × R₂ / (R₁ + R₂)</div>
+<p>Note the "cross" pattern: the current through R₁ depends on R₂ (and vice versa). Higher resistance means less current - current naturally takes the path of least resistance.</p>
+
+<h3>6. Practical Applications</h3>
+<p><strong>Series applications:</strong> LED current limiting (a resistor in series with an LED sets the current), voltage dividers (two series resistors create a reduced voltage), battery stacks (cells in series increase total voltage: three 1.5V cells = 4.5V).</p>
+<p><strong>Parallel applications:</strong> Battery capacity (cells in parallel increase current capacity while maintaining voltage), reducing resistance below available values, load sharing (distributing current across multiple paths to prevent overheating).</p>
+<div class="t-warn"><strong>Common mistake:</strong> Students often add parallel resistances directly (R₁ + R₂). Remember: parallel resistances are combined using reciprocals (1/R_total = 1/R₁ + 1/R₂). The total is always LESS than the smallest individual resistance.</div>
+
+<h3>7. N Equal Resistors</h3>
+<p>When N identical resistors of value R are connected:</p>
+<table class="t-table">
+<tr><th>Configuration</th><th>Total Resistance</th><th>Example (N=4, R=100Ω)</th></tr>
+<tr><td>All in series</td><td>N × R</td><td>400Ω</td></tr>
+<tr><td>All in parallel</td><td>R / N</td><td>25Ω</td></tr>
+<tr><td>M groups of K in series, groups in parallel</td><td>(K × R) / M</td><td>2 groups of 2: 100Ω</td></tr>
+</table>
+`
+        },
+
+        // ===== LESSON 1: KVL =====
+        {
+            title: "Kirchhoff's Laws - Complete Theory",
+            content: `
+<h3>1. Gustav Kirchhoff's Contribution</h3>
+<p>In 1845, German physicist Gustav Kirchhoff formulated two laws that form the foundation of all circuit analysis. These laws are not empirical approximations - they are direct consequences of conservation of charge and conservation of energy, making them exact for all lumped-element circuits at any frequency where the circuit dimensions are small compared to the signal wavelength.</p>
+
+<h3>2. Kirchhoff's Current Law (KCL)</h3>
+<p>KCL states that the algebraic sum of all currents entering and leaving any node (junction) in a circuit is zero:</p>
+<div class="t-formula">Σ <span class="hl-i">I_in</span> = Σ <span class="hl-i">I_out</span> &nbsp;&nbsp;(or equivalently: Σ I = 0 at any node)</div>
+<p>This is a direct consequence of <strong>conservation of electric charge</strong>. Charge cannot accumulate at a node - every electron that arrives must leave. If 3A enters a junction from one wire, exactly 3A must leave through the other wires combined.</p>
+
+<div class="t-example"><strong>Example:</strong> A node has three wires connected. Wire A carries 5A into the node, Wire B carries 2A into the node, and Wire C carries current out. By KCL: 5A + 2A = I_C, so I_C = 7A out of the node.</div>
+
+<h4>Applying KCL</h4>
+<p>To apply KCL: (1) identify all nodes in the circuit, (2) assign current directions to each branch (guess if unknown - if your guess is wrong, the math will yield a negative value, telling you the actual direction is opposite), (3) write a KCL equation for each node except one (the last node's equation is redundant - it can be derived from the others).</p>
+
+<h3>3. Kirchhoff's Voltage Law (KVL)</h3>
+<p>KVL states that the algebraic sum of all voltage rises and drops around any closed loop in a circuit equals zero:</p>
+<div class="t-formula">Σ <span class="hl-v">V_rises</span> − Σ <span class="hl-v">V_drops</span> = 0 &nbsp;&nbsp;(around any closed loop)</div>
+<p>This is a direct consequence of <strong>conservation of energy</strong>. A charge that travels around a complete loop returns to its starting point with the same energy it began with. The energy gained from voltage sources must exactly equal the energy lost in resistors (and other loads).</p>
+
+<div class="t-example"><strong>Example:</strong> A 12V battery drives current through R₁ = 100Ω, R₂ = 150Ω, R₃ = 50Ω in series.<br>
+I = 12V / (100 + 150 + 50) = 0.04A<br>
+V_R1 = 0.04 × 100 = 4V, V_R2 = 0.04 × 150 = 6V, V_R3 = 0.04 × 50 = 2V<br>
+KVL: +12V − 4V − 6V − 2V = 0V [OK]</div>
+
+<h4>Applying KVL</h4>
+<p>To apply KVL: (1) choose a closed loop (any path that starts and ends at the same node), (2) pick a traversal direction (clockwise or counterclockwise), (3) assign polarities: voltage <em>rises</em> when you traverse a source from − to +, and <em>drops</em> when current flows through a resistor in the direction of traversal, (4) sum all voltages around the loop and set equal to zero.</p>
+
+<h3>4. Sign Conventions</h3>
+<p>The most common source of errors in KVL problems is getting the signs wrong. Use the <strong>passive sign convention</strong>:</p>
+<p><strong>Voltage sources:</strong> If you traverse from − to +, it's a rise (+V). If from + to −, it's a drop (−V).</p>
+<p><strong>Resistors:</strong> If you traverse in the same direction as current flow, the voltage <em>drops</em> (−IR). If against the current, it <em>rises</em> (+IR). Remember: current always flows from higher to lower potential through a resistor.</p>
+<div class="t-warn"><strong>Important:</strong> If you assign the wrong current direction, KCL/KVL still works - the algebra will simply give you a negative value for that current, indicating the true direction is opposite to your assumption. Never change your assumed direction mid-calculation.</div>
+
+<h3>5. Nodal Analysis (Systematic KCL)</h3>
+<p>For circuits with many nodes, <strong>nodal analysis</strong> provides a systematic approach: (1) select a reference node (ground, usually the node with the most connections), (2) assign voltage variables to all other nodes, (3) write KCL at each non-reference node expressing branch currents as (V_a − V_b)/R, (4) solve the resulting system of equations.</p>
+<p>For a circuit with N nodes, nodal analysis yields (N−1) equations in (N−1) unknowns. This method naturally handles parallel elements and is the preferred method for most circuit simulators (like SPICE).</p>
+
+<h3>6. Mesh Analysis (Systematic KVL)</h3>
+<p><strong>Mesh analysis</strong> (or loop analysis) applies KVL systematically: (1) identify all meshes (the simplest loops that don't contain other loops), (2) assign a clockwise mesh current to each mesh, (3) write KVL around each mesh, (4) solve for the mesh currents. Shared branches between two meshes carry the difference of the two mesh currents.</p>
+<p>For a planar circuit with M meshes, mesh analysis yields M equations in M unknowns. This method naturally handles series elements and is complementary to nodal analysis.</p>
+
+<h3>7. Superposition Theorem</h3>
+<p>In any <strong>linear</strong> circuit with multiple independent sources, the current through (or voltage across) any element equals the algebraic sum of the contributions from each source acting alone, with all other independent sources turned off (voltage sources replaced by short circuits, current sources replaced by open circuits).</p>
+<p>Superposition is powerful for understanding how each source contributes to the total response, but it only works for linear circuits - circuits where resistance doesn't change with voltage or current.</p>
+
+<h3>8. Thevenin and Norton Equivalents</h3>
+<p>Any linear two-terminal network can be replaced by a simple equivalent circuit:</p>
+<p><strong>Thevenin equivalent:</strong> A voltage source V_th in series with a resistance R_th. V_th is the open-circuit voltage at the terminals. R_th is the resistance seen looking into the terminals with all independent sources off.</p>
+<p><strong>Norton equivalent:</strong> A current source I_N in parallel with a resistance R_N (= R_th). I_N = V_th / R_th.</p>
+<div class="t-formula">V_th = V_oc &nbsp;&nbsp;|&nbsp;&nbsp; R_th = V_oc / I_sc &nbsp;&nbsp;|&nbsp;&nbsp; I_N = V_th / R_th</div>
+<p>These equivalents are profoundly useful: any arbitrarily complex network - containing hundreds of resistors and sources - can be replaced by a single voltage source and a single resistor when viewed from two terminals. This massively simplifies calculations involving load variation.</p>
+`
+        },
+
+        // ===== LESSON 2: VOLTAGE DIVIDER =====
+        {
+            title: "Voltage Dividers - Complete Theory",
+            content: `
+<h3>1. The Voltage Divider Principle</h3>
+<p>A voltage divider is one of the most fundamental and ubiquitous circuits in electronics. It consists of two (or more) resistors in series across a voltage source, with the output taken between them. The output voltage is a fraction of the input voltage, determined by the resistance ratio.</p>
+<div class="t-formula"><span class="hl-v">V_out</span> = <span class="hl-v">V_in</span> × R₂ / (R₁ + R₂)</div>
+<p>This formula comes directly from Ohm's Law and KVL: the current through the series resistors is I = V_in / (R₁ + R₂), and the voltage across R₂ is V_out = I × R₂.</p>
+
+<div class="t-example"><strong>Example:</strong> V_in = 12V, R₁ = 8kΩ, R₂ = 4kΩ.<br>
+V_out = 12V × 4k / (8k + 4k) = 12 × 4/12 = 4.0V<br>
+The divider outputs exactly one-third of the input voltage because R₂ is one-third of the total resistance.</div>
+
+<h3>2. General Form for Multiple Resistors</h3>
+<p>For a chain of N resistors in series, the voltage across any resistor R_k is:</p>
+<div class="t-formula"><span class="hl-v">V_k</span> = <span class="hl-v">V_in</span> × R_k / (R₁ + R₂ + ... + Rₙ)</div>
+<p>The fraction of voltage each resistor "gets" is proportional to its share of the total resistance. A resistor that is 30% of the total resistance drops 30% of the total voltage.</p>
+
+<h3>3. Loading Effects - The Critical Limitation</h3>
+<p>The ideal voltage divider formula assumes <strong>no load</strong> is connected to the output. In reality, any load (the circuit that receives V_out) draws current, which fundamentally alters the voltage division.</p>
+<p>When a load resistance R_L is connected across R₂, R₂ and R_L form a parallel combination:</p>
+<div class="t-formula">R₂_eff = (R₂ × R_L) / (R₂ + R_L)</div>
+<p>The loaded output voltage becomes:</p>
+<div class="t-formula"><span class="hl-v">V_out(loaded)</span> = V_in × R₂_eff / (R₁ + R₂_eff)</div>
+<p>Since R₂_eff is always less than R₂, the loaded output voltage is always <em>less</em> than the unloaded value. The heavier the load (smaller R_L), the more V_out drops.</p>
+
+<div class="t-example"><strong>Example:</strong> V_in = 12V, R₁ = 10kΩ, R₂ = 10kΩ. Unloaded: V_out = 6.0V.<br>
+Now connect R_L = 10kΩ: R₂_eff = (10k × 10k)/(10k + 10k) = 5kΩ<br>
+V_out = 12 × 5k/(10k + 5k) = 12 × 1/3 = 4.0V - a 33% drop from the unloaded value!</div>
+
+<div class="t-warn"><strong>Rule of thumb:</strong> To keep loading effects below 10%, the load resistance should be at least 10× the divider's output resistance (R₂). For 1% accuracy, use R_L > 100 × R₂. This is why high-impedance inputs (like op-amp inputs) are so valuable - they barely load the divider.</div>
+
+<h3>4. Output Impedance of a Voltage Divider</h3>
+<p>The Thevenin equivalent resistance looking back into the divider output is:</p>
+<div class="t-formula">R_out = R₁ ∥ R₂ = (R₁ × R₂) / (R₁ + R₂)</div>
+<p>This is the output impedance of the divider - it determines how much V_out changes when load current is drawn. Lower output impedance means better voltage regulation under load. Using smaller resistor values reduces output impedance but increases power dissipation in the divider itself (standing current = V_in / (R₁ + R₂)).</p>
+
+<h3>5. Potentiometers - Variable Voltage Dividers</h3>
+<p>A <strong>potentiometer</strong> (pot) is a three-terminal variable resistor that acts as a continuously adjustable voltage divider. A wiper slides along a resistive element, creating two resistances (R₁ and R₂) whose ratio changes with the wiper position. Turning the knob sweeps V_out from 0V to V_in.</p>
+<p>Potentiometers come in different tapers: <strong>linear taper (B)</strong> gives uniform voltage change per rotation degree, while <strong>logarithmic taper (A)</strong> gives a response that matches human perception of loudness (used in audio volume controls).</p>
+
+<h3>6. Voltage Dividers in Practice</h3>
+<table class="t-table">
+<tr><th>Application</th><th>Details</th></tr>
+<tr><td>Sensor interfaces</td><td>Thermistors, photoresistors, and force sensors are often placed in a voltage divider with a fixed resistor. The changing sensor resistance creates a changing voltage readable by a microcontroller ADC.</td></tr>
+<tr><td>Level shifting</td><td>Converting 5V logic signals to 3.3V levels using a resistor divider (e.g., R₁ = 1kΩ, R₂ = 2kΩ gives V_out = 5 × 2/3 = 3.33V).</td></tr>
+<tr><td>ADC reference scaling</td><td>Scaling a higher voltage down to the ADC input range (e.g., measuring 0-30V with a 0-3.3V ADC using a 10:1 divider).</td></tr>
+<tr><td>Biasing circuits</td><td>Setting the DC operating point (bias) of transistor amplifiers. The voltage divider at the base of a BJT creates a stable bias voltage.</td></tr>
+<tr><td>Feedback networks</td><td>In op-amp and regulator circuits, a divider sets the feedback fraction that determines the closed-loop gain or output voltage.</td></tr>
+</table>
+
+<h3>7. Capacitive and AC Voltage Dividers</h3>
+<p>Voltage dividers aren't limited to resistors. Capacitors in series also divide voltage, but inversely to capacitance:</p>
+<div class="t-formula"><span class="hl-v">V_C1</span> = V_in × C₂ / (C₁ + C₂)</div>
+<p>Note the "inversion": the <em>smaller</em> capacitor gets the <em>larger</em> voltage (opposite to resistive dividers where the larger resistor gets more voltage). This is because a smaller capacitor has higher impedance (Z_C = 1/ωC).</p>
+<p>For AC signals, impedance-based voltage dividers using combinations of R, L, and C components create frequency-dependent division - the basis of all analog filters (low-pass, high-pass, band-pass, band-stop).</p>
+
+<h3>8. Design Considerations</h3>
+<p><strong>Power dissipation:</strong> The total power consumed by the divider is P = V_in² / (R₁ + R₂). Using 100Ω total at 12V dissipates 1.44W - significant. Using 100kΩ total dissipates only 1.44mW. Choose resistor values as large as the loading requirements allow.</p>
+<p><strong>Noise:</strong> All resistors generate thermal noise (Johnson-Nyquist noise). Larger resistance values generate more noise voltage: V_noise = √(4kTRΔf). For sensitive analog circuits, keep divider resistances as low as practical while managing power dissipation.</p>
+<p><strong>Tolerance:</strong> Resistor tolerances directly affect divider accuracy. Two 5% resistors in a divider can produce an output voltage that deviates by up to ~5% from the ideal value. For precision applications, use 1% or 0.1% resistors.</p>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) closeTheory();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory();
+    });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "mc", "q": "Christmas tree lights: one bulb burns out and the ENTIRE string goes dark. What wiring configuration is this?", "options": ["Series - one break stops all current", "Parallel - one break stops all current", "Series-parallel hybrid", "It depends on the bulb type"], "answer": 0, "explain_correct": "In a series circuit, all components share a single current path. One open (burned-out) bulb breaks the only path, stopping current to all bulbs.", "explain_incorrect": "Series circuits have only one current path. A break anywhere (burned bulb = open circuit) stops current through all bulbs."}, {"type": "dslider", "q": "Set R1 and R2 in a series circuit so that R1 gets exactly TWICE the voltage of R2. The source is 9V.", "config": {"slider1": {"min": 100, "max": 5000, "step": 100, "unit": "ohm", "label": "R1"}, "slider2": {"min": 100, "max": 5000, "step": 100, "unit": "ohm", "label": "R2"}, "check": "v1/(v1+v2)", "target": 0.6667, "tolerance": 0.03}, "explain_correct": "For V_R1 = 2 * V_R2: since voltage divides proportionally to resistance in series, R1 must be twice R2. E.g., R1=2k, R2=1k gives 6V and 3V.", "explain_incorrect": "In series, voltage divides in proportion to resistance. For V_R1 = 2 * V_R2, we need R1 = 2 * R2 (e.g., R1=2000, R2=1000)."}, {"type": "mc", "q": "You need to measure the current through R2 in a parallel network. Where do you connect the ammeter?", "options": ["In series with R2, breaking R2's branch", "Across R2 in parallel", "At the battery terminals", "Between R1 and R2 nodes"], "answer": 0, "explain_correct": "Ammeters must be connected IN SERIES with the component whose current you want to measure. You break R2's branch and insert the ammeter in that path.", "explain_incorrect": "An ammeter measures current flowing through it, so it must be placed in the current path (series) with the target component. Connecting in parallel would short-circuit the meter."}, {"type": "order", "q": "Sort these three-resistor configurations from LOWEST to HIGHEST total resistance. Each uses three 100 ohm resistors.", "items": ["All 3 in parallel (33.3 ohm)", "2 parallel + 1 series (150 ohm)", "2 series + 1 parallel (66.7 ohm)", "All 3 in series (300 ohm)"], "answer": [0, 2, 1, 3], "explain_correct": "All parallel: 100/3 = 33.3. Two series + one parallel: (200*100)/(200+100) = 66.7. Two parallel + one series: 50 + 100 = 150. All series: 300.", "explain_incorrect": "Parallel reduces resistance, series increases it. 33.3 < 66.7 < 150 < 300 ohm."}, {"type": "fill", "q": "A sensor outputs 0-5V. You need a voltage divider to scale this to 0-3.3V for a microcontroller. If R2 = 10k ohm, what should R1 be?", "config": {"unit": "ohm", "answer": 5150, "tolerance": 200}, "explain_correct": "Vout/Vin = R2/(R1+R2). 3.3/5 = 10k/(R1+10k). R1+10k = 10k*5/3.3 = 15.15k. R1 = 5.15k ohm.", "explain_incorrect": "From the voltage divider: 3.3/5 = 10000/(R1+10000). Solving: R1 = 10000 * (5/3.3 - 1) = 10000 * 0.515 = 5150 ohm."}, {"type": "fill", "q": "Two mesh loops share a 500 ohm resistor. Loop 1 has a 12V source and 1k total resistance. Loop 2 has a 6V source and 1.5k total resistance. What current flows through the shared resistor?", "config": {"unit": "mA", "answer": 6, "tolerance": 1}, "explain_correct": "Using mesh analysis: I1(1000) - I2(500) = 12 and -I1(500) + I2(1500) = -6. Solving: I1 = 13.85mA, I2 = 0.615mA. Current through shared R = I1 - I2 = ~6mA (net current through shared branch).", "explain_incorrect": "Setting up mesh equations with the shared resistor and solving the simultaneous equations gives approximately 6mA through the shared element."}, {"type": "mc", "q": "In a car, headlights dim when the starter motor engages. Which principle explains this?", "options": ["Voltage drop across battery internal resistance under heavy load", "KVL violation due to transient", "Parallel circuit power sharing", "The alternator temporarily disconnects"], "answer": 0, "explain_correct": "The starter draws hundreds of amps. The battery's internal resistance (typically 0.01-0.05 ohm) creates a significant voltage drop under this heavy load, reducing the terminal voltage available to the headlights.", "explain_incorrect": "The battery has internal resistance. When the starter draws enormous current (100-300A), V_internal = I * r_internal becomes significant, lowering the terminal voltage and dimming the headlights."}, {"type": "slider", "q": "Balance this Wheatstone bridge: R1=1k, R2=2k, R3=3k. What value of R4 makes the bridge voltage zero?", "config": {"min": 1000, "max": 10000, "step": 100, "unit": "ohm", "answer": 6000, "tolerance": 200, "label": "R4"}, "explain_correct": "A Wheatstone bridge balances when R1/R2 = R3/R4. So R4 = R2*R3/R1 = 2000*3000/1000 = 6000 ohm.", "explain_incorrect": "Balance condition: R1/R2 = R3/R4, therefore R4 = R2 * R3 / R1 = 2k * 3k / 1k = 6k ohm."}, {"type": "slider", "q": "A 12V battery has 0.5 ohm internal resistance. At what load resistance does MAXIMUM power transfer to the load occur?", "config": {"min": 0.1, "max": 5.0, "step": 0.1, "unit": "ohm", "answer": 0.5, "tolerance": 0.05, "label": "Load R"}, "explain_correct": "Maximum power transfer occurs when the load resistance equals the source resistance. R_load = R_internal = 0.5 ohm.", "explain_incorrect": "The maximum power transfer theorem states that maximum power is delivered when R_load = R_source = 0.5 ohm."}, {"type": "match", "q": "Match each circuit configuration to its equivalent resistance formula.", "pairs": [["Two resistors in series", "R_eq = R1 + R2"], ["Two resistors in parallel", "R_eq = R1*R2 / (R1+R2)"], ["N identical resistors in parallel", "R_eq = R / N"], ["N identical resistors in series", "R_eq = N * R"]], "explain_correct": "Series adds resistances directly. Two in parallel uses the product-over-sum formula. N identical in parallel divides single R by N. N identical in series multiplies by N.", "explain_incorrect": "Series: add. Parallel (two): product/sum. N identical parallel: R/N. N identical series: N*R."}, {"type": "fill", "q": "You measure 5V across a 5M ohm resistor using a voltmeter with 10M ohm input impedance. What is the TRUE voltage without the meter loading the circuit?", "config": {"unit": "V", "answer": 7.5, "tolerance": 0.2}, "explain_correct": "The meter (10M) in parallel with the resistor (5M) gives 3.33M effective resistance. If 5V appears across 3.33M, the current is 1.5uA. True voltage = 1.5uA * 5M = 7.5V.", "explain_incorrect": "The meter parallels the resistor: R_eff = 5M*10M/(5M+10M) = 3.33M. The meter reads 5V across 3.33M. Without the meter, the same current through 5M gives V = 5V * (5M/3.33M) = 7.5V."}, {"type": "mc", "q": "LED garden lights use a current-limiting resistor. If you add 5 more LEDs in parallel (from 5 to 10 total), what should happen to the resistor?", "options": ["Decrease it to roughly half", "Double it", "Keep it the same", "Remove it entirely"], "answer": 0, "explain_correct": "With double the LEDs in parallel, the total current doubles. To maintain the same current per LED (and same brightness), you need to allow more total current by reducing the series resistance to roughly half.", "explain_incorrect": "Each parallel LED needs 20mA. Going from 5 to 10 LEDs doubles total current needed. To maintain the same voltage drop split, the resistor must be halved (V = I*R, doubling I requires halving R for same V)."}, {"type": "mc", "q": "An ideal voltage source has zero internal resistance. What happens if you short-circuit it?", "options": ["Infinite current flows (theoretical)", "Zero current flows", "The voltage drops to zero", "Current equals V/R_wire"], "answer": 0, "explain_correct": "With zero internal resistance and zero load resistance, Ohm's law gives I = V/0 = infinite. In practice, real sources have internal resistance and wires have resistance, limiting current, but the theoretical answer is infinite.", "explain_incorrect": "An ideal source with R_internal = 0 driving into a short (R_load = 0) gives I = V/(0+0) = infinity. Real circuits always have some resistance preventing this."}, {"type": "dmc", "q": "Part A: In a series circuit, which quantity is the SAME through all components? Part B: In a parallel circuit, which quantity is the SAME across all branches?", "config": {"partA": {"options": ["Current", "Voltage", "Power", "Resistance"], "answer": 0}, "partB": {"options": ["Current", "Voltage", "Power", "Resistance"], "answer": 1}}, "explain_correct": "In series, all components share the same single current path, so current is identical everywhere. In parallel, all branches connect between the same two nodes, so voltage is identical across each branch.", "explain_incorrect": "Series = same current (one path). Parallel = same voltage (same nodes)."}, {"type": "order", "q": "Sort these circuit analysis methods from simplest to most general (most powerful).", "items": ["Ohm's Law (single resistor)", "Voltage Divider Rule", "KVL/KCL Mesh Analysis", "Superposition Theorem", "Norton/Thevenin Equivalent"], "answer": [0, 1, 2, 3, 4], "explain_correct": "Ohm's law handles one component. Voltage divider handles simple series chains. KVL/KCL solves arbitrary linear circuits. Superposition handles multiple sources. Thevenin/Norton reduces any linear circuit to a simple equivalent for load analysis.", "explain_incorrect": "From simplest (one component) to most general (full circuit reduction): Ohm's Law, Voltage Divider, Mesh Analysis, Superposition, Thevenin/Norton."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

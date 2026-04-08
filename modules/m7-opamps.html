@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 7: Op-Amps - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--blue);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1.2fr;gap:2rem;align-items:start}
+        @media(max-width:860px){.sim-row{grid-template-columns:1fr}}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 10px rgba(59,130,246,0.4)}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700}
+        .gauge-unit{font-size:0.75rem;color:var(--text3);margin-top:0.2rem}
+        .gauge-name{font-size:0.8rem;color:var(--text2)}
+        .toggle-row{display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s}
+        .toggle-btn:hover{background:var(--bg4)}
+        .toggle-btn.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1.2rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700}
+
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:var(--blue);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(59,130,246,0.22);border-color:rgba(59,130,246,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(59,130,246,0.08);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="../index.html" class="nav-logo">CircuitViz</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-module">Module 07: Op-Amps</span>
+</nav>
+
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 2v12l10-6z"/><line x1="1" y1="5" x2="3" y2="5"/><line x1="1" y1="11" x2="3" y2="11"/><line x1="13" y1="8" x2="15" y2="8"/></svg> Operational Amplifiers</h1>
+    <p>The most versatile analog building block. See how feedback tames infinite gain, design amplifiers by dragging resistors, and build active filters with live Bode plots.</p>
+</div>
+
+<div class="lesson-tabs">
+    <div class="lesson-tab active" data-lesson="ideal"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 2v12l10-6z"/><path d="M1 5h2M1 11h2M13 8h2"/></svg> Ideal Op-Amp</div>
+    <div class="lesson-tab" data-lesson="invert"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 2v12l10-6z"/><path d="M1 11h2M13 8h2"/><path d="M3 4h-1M3.5 4v-1M3.5 5v-1" stroke-width="1"/></svg> Inverting Amplifier</div>
+    <div class="lesson-tab" data-lesson="noninvert"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 2v12l10-6z"/><path d="M1 5h2M13 8h2"/><path d="M2 12h-1M2.5 11.5v1" stroke-width="1"/></svg> Non-Inverting Amplifier</div>
+    <div class="lesson-tab" data-lesson="filter"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 14V2h12"/><path d="M3 4h6c0 0 2 0 2 4s0 5 2 5"/></svg> Active Filter Designer</div>
+    <div class="lesson-tab" data-lesson="quiz"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+
+<div class="lesson-content">
+
+<!-- ============ IDEAL OP-AMP ============ -->
+<div class="lesson-panel active" id="lesson-ideal">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Ideal Op-Amp Concept</h2>
+            <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Apply differential input - watch how infinite open-loop gain saturates, then add feedback</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="toggle-row">
+                    <button class="toggle-btn active" id="ideal-btn-open" onclick="setIdealMode('open')">Open Loop</button>
+                    <button class="toggle-btn" id="ideal-btn-closed" onclick="setIdealMode('closed')">With Feedback</button>
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--green)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> V+ (Non-Inverting)</span><span class="val" id="ideal-vp-val">2.50 V</span></div>
+                    <input type="range" id="ideal-vp" min="0" max="5" step="0.01" value="2.5">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--red)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> V− (Inverting)</span><span class="val" id="ideal-vn-val">2.50 V</span></div>
+                    <input type="range" id="ideal-vn" min="0" max="5" step="0.01" value="2.5">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="ideal-g-vdiff">0.00</div>
+                        <div class="gauge-unit">mV</div>
+                        <div class="gauge-name">V+ − V−</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="ideal-g-vout">0.00</div>
+                        <div class="gauge-unit">V</div>
+                        <div class="gauge-name">V_out</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--purple)" id="ideal-g-gain">100,000</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Open-Loop Gain</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:1rem" id="ideal-formula">V_out = A × (V+ − V−) = 100,000 × 0mV</div>
+                </div>
+
+                <div class="info-card" id="ideal-info">
+                    <strong>Open Loop:</strong> The op-amp amplifies the difference between V+ and V− by its open-loop gain (~100,000). Even a tiny difference (microvolts) drives the output to the supply rail. This is useless alone - feedback is what makes it practical.
+                </div>
+            </div>
+            <div>
+                <canvas id="ideal-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ INVERTING AMPLIFIER ============ -->
+<div class="lesson-panel" id="lesson-invert">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Inverting Amplifier</h2>
+            <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Drag R_f and R_in - watch gain change and the output waveform flip and scale</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--blue)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R_in (Input Resistor)</span><span class="val" id="inv-rin-val">10 kΩ</span></div>
+                    <input type="range" id="inv-rin" min="1" max="100" step="1" value="10">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--purple)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R_f (Feedback Resistor)</span><span class="val" id="inv-rf-val">50 kΩ</span></div>
+                    <input type="range" id="inv-rf" min="1" max="200" step="1" value="50">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--amber)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> Input Amplitude</span><span class="val" id="inv-amp-val">1.0 V</span></div>
+                    <input type="range" id="inv-amp" min="0.1" max="3" step="0.1" value="1">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--text3)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> Input Frequency</span><span class="val" id="inv-freq-val">2 Hz</span></div>
+                    <input type="range" id="inv-freq" min="0.5" max="10" step="0.5" value="2">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="inv-g-gain">−5.0</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Gain (−R_f/R_in)</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="inv-g-vout">0.00</div>
+                        <div class="gauge-unit">V peak</div>
+                        <div class="gauge-name">V_out amplitude</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:1.1rem">
+                        Gain = −<span style="color:var(--purple)">R_f</span> / <span style="color:var(--blue)">R_in</span>
+                    </div>
+                    <div style="font-size:0.85rem;color:var(--text3);margin-top:0.5rem" id="inv-calc">= −50/10 = −5.0</div>
+                </div>
+
+                <div class="info-card" id="inv-info">
+                    <strong>Inverting Amplifier:</strong> The output is the input multiplied by −R_f/R_in. The negative sign means the output is inverted (180° phase shift). The virtual ground at the inverting input keeps V− ≈ 0V.
+                </div>
+            </div>
+            <div>
+                <canvas id="inv-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ NON-INVERTING AMPLIFIER ============ -->
+<div class="lesson-panel" id="lesson-noninvert">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Non-Inverting Amplifier</h2>
+            <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Adjust resistors - output is in-phase and always has gain ≥ 1</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--blue)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R1 (Ground Resistor)</span><span class="val" id="ni-r1-val">10 kΩ</span></div>
+                    <input type="range" id="ni-r1" min="1" max="100" step="1" value="10">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--purple)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> R_f (Feedback Resistor)</span><span class="val" id="ni-rf-val">40 kΩ</span></div>
+                    <input type="range" id="ni-rf" min="0" max="200" step="1" value="40">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--amber)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> Input Amplitude</span><span class="val" id="ni-amp-val">1.0 V</span></div>
+                    <input type="range" id="ni-amp" min="0.1" max="3" step="0.1" value="1">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="ni-g-gain">+5.0</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Gain (1 + R_f/R1)</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="ni-g-vout">5.00</div>
+                        <div class="gauge-unit">V peak</div>
+                        <div class="gauge-name">V_out amplitude</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:1.1rem">
+                        Gain = 1 + <span style="color:var(--purple)">R_f</span> / <span style="color:var(--blue)">R1</span>
+                    </div>
+                    <div style="font-size:0.85rem;color:var(--text3);margin-top:0.5rem" id="ni-calc">= 1 + 40/10 = +5.0</div>
+                </div>
+
+                <div class="info-card" id="ni-info">
+                    <strong>Non-Inverting:</strong> The output is in-phase with the input. Gain is always ≥ 1 (unity gain buffer when R_f = 0). The high input impedance makes this ideal for buffering sensitive signals.
+                </div>
+            </div>
+            <div>
+                <canvas id="ni-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ ACTIVE FILTER DESIGNER ============ -->
+<div class="lesson-panel" id="lesson-filter">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Active Filter Designer</h2>
+            <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Choose filter type, set cutoff frequency - see Bode plot and filtered signal</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="toggle-row">
+                    <button class="toggle-btn active" id="filt-btn-lp" onclick="setFilter('lp')">Low-Pass</button>
+                    <button class="toggle-btn" id="filt-btn-hp" onclick="setFilter('hp')">High-Pass</button>
+                    <button class="toggle-btn" id="filt-btn-bp" onclick="setFilter('bp')">Band-Pass</button>
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M3 8c1-3 2-3 3 0s2 3 3 0 2-3 3 0"/></svg> Cutoff Frequency (f_c)</span><span class="val" id="filt-fc-val">1000 Hz</span></div>
+                    <input type="range" id="filt-fc" min="100" max="10000" step="100" value="1000">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8c1.5-6 3-6 4.5 0s3 6 4.5 0 3-6 4.5 0"/></svg> Signal Frequency</span><span class="val" id="filt-fs-val">500 Hz</span></div>
+                    <input type="range" id="filt-fs" min="10" max="20000" step="10" value="500">
+                </div>
+                <div class="slider-group" id="filt-q-group" style="display:none">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M3 8c1-3 2-3 3 0s2 3 3 0 2-3 3 0"/></svg> Q Factor (Bandwidth)</span><span class="val" id="filt-q-val">2.0</span></div>
+                    <input type="range" id="filt-q" min="0.5" max="10" step="0.1" value="2">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="filt-g-fc">1000</div>
+                        <div class="gauge-unit">Hz</div>
+                        <div class="gauge-name">Cutoff</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="filt-g-att">0.0</div>
+                        <div class="gauge-unit">dB</div>
+                        <div class="gauge-name">Attenuation @ f_s</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="filt-g-pass">PASS</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Signal Status</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:1rem" id="filt-formula">f_c = 1 / (2π RC)</div>
+                </div>
+
+                <div class="info-card" id="filt-info">
+                    <strong>Low-Pass Filter:</strong> Passes signals below f_c and attenuates signals above it. The op-amp provides gain in the passband and a sharp rolloff. At f_c, the signal is attenuated by −3dB (half power).
+                </div>
+            </div>
+            <div>
+                <canvas id="filt-canvas" width="560" height="500"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m6-mosfets.html">← Module 6: MOSFETs</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m8-digital-logic.html">Next: Module 8 - Digital Logic →</a>
+</div>
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+// Tab switching
+document.querySelectorAll('.lesson-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.lesson-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('lesson-' + tab.dataset.lesson).classList.add('active');
+    });
+});
+
+// ===================== IDEAL OP-AMP =====================
+let idealMode = 'open';
+function setIdealMode(m) {
+    idealMode = m;
+    document.getElementById('ideal-btn-open').classList.toggle('active', m === 'open');
+    document.getElementById('ideal-btn-closed').classList.toggle('active', m === 'closed');
+}
+
+(function() {
+    const canvas = document.getElementById('ideal-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const vp = parseFloat(document.getElementById('ideal-vp').value);
+        const vn = parseFloat(document.getElementById('ideal-vn').value);
+        const A = 100000;
+        const Vcc = 12;
+        let vdiff = vp - vn;
+        let vout;
+
+        if (idealMode === 'open') {
+            vout = Math.max(-Vcc, Math.min(Vcc, A * vdiff));
+        } else {
+            // Closed loop with unity-gain feedback (voltage follower)
+            vout = vp; // output follows V+
+            vdiff = 0; // virtual short
+        }
+
+        document.getElementById('ideal-vp-val').textContent = vp.toFixed(2) + ' V';
+        document.getElementById('ideal-vn-val').textContent = vn.toFixed(2) + ' V';
+        document.getElementById('ideal-g-vdiff').textContent = (vdiff * 1000).toFixed(1);
+        document.getElementById('ideal-g-vout').textContent = vout.toFixed(2);
+        document.getElementById('ideal-g-gain').textContent = idealMode === 'open' ? '100,000' : '1 (unity)';
+
+        if (idealMode === 'open') {
+            document.getElementById('ideal-formula').textContent = 'V_out = ' + A.toLocaleString() + ' × ' + (vdiff * 1000).toFixed(1) + 'mV = ' + vout.toFixed(2) + 'V';
+            if (Math.abs(vout) >= Vcc - 0.1) {
+                document.getElementById('ideal-info').innerHTML = '<strong>Saturated!</strong> Even ' + Math.abs(vdiff * 1000).toFixed(1) + 'mV of differential input drives the output to the supply rail (±' + Vcc + 'V). This is why open-loop op-amps are useless as linear amplifiers - the gain is too high!';
+            } else {
+                document.getElementById('ideal-info').innerHTML = '<strong>Open Loop:</strong> V_out = A × (V+ − V−). With A = 100,000, even microvolts of difference produce large outputs. Try moving V+ and V− apart slightly.';
+            }
+        } else {
+            document.getElementById('ideal-formula').textContent = 'V_out = V+ = ' + vp.toFixed(2) + 'V (Voltage Follower)';
+            document.getElementById('ideal-info').innerHTML = '<strong>Feedback (Voltage Follower):</strong> With output connected to V−, the op-amp drives V_out until V− = V+. The output precisely follows the input. Gain = 1, but with very high input impedance and low output impedance - perfect for buffering!';
+        }
+
+        // Op-amp triangle symbol
+        const ox = W / 2 - 20, oy = 200;
+        const triW = 120, triH = 100;
+
+        // Triangle body
+        ctx.fillStyle = 'rgba(59,130,246,0.05)';
+        ctx.strokeStyle = _tc().blue;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(ox - triW/2, oy - triH/2);
+        ctx.lineTo(ox - triW/2, oy + triH/2);
+        ctx.lineTo(ox + triW/2, oy);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // + and - labels inside
+        ctx.fillStyle = _tc().green; ctx.font = '700 20px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('+', ox - triW/2 + 22, oy - 18);
+        ctx.fillStyle = _tc().red;
+        ctx.fillText('−', ox - triW/2 + 22, oy + 28);
+
+        // Input wires
+        // V+ wire
+        ctx.strokeStyle = _tc().green; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(30, oy - 25); ctx.lineTo(ox - triW/2, oy - 25); ctx.stroke();
+        ctx.fillStyle = _tc().green; ctx.font = '700 13px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText('V+ = ' + vp.toFixed(2) + 'V', 80, oy - 32);
+
+        // V- wire
+        ctx.strokeStyle = _tc().red; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(30, oy + 25); ctx.lineTo(ox - triW/2, oy + 25); ctx.stroke();
+        ctx.fillStyle = _tc().red; ctx.font = '700 13px JetBrains Mono';
+        ctx.fillText('V− = ' + (idealMode === 'closed' ? vp.toFixed(2) : vn.toFixed(2)) + 'V', 80, oy + 40);
+
+        // Output wire
+        const outEnd = ox + triW/2 + 100;
+        ctx.strokeStyle = _tc().cyan; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(ox + triW/2, oy); ctx.lineTo(outEnd, oy); ctx.stroke();
+
+        // Output value
+        const outColor = Math.abs(vout) >= Vcc - 0.1 ? _tc().red : _tc().cyan;
+        ctx.fillStyle = outColor; ctx.font = '700 16px JetBrains Mono'; ctx.textAlign = 'left';
+        ctx.fillText('V_out = ' + vout.toFixed(2) + 'V', outEnd + 10, oy + 5);
+
+        if (Math.abs(vout) >= Vcc - 0.1) {
+            ctx.fillStyle = '#ef444444';
+            ctx.font = '600 11px Inter';
+            ctx.fillText('CLIPPED!', outEnd + 10, oy + 22);
+        }
+
+        // Feedback wire (if closed loop)
+        if (idealMode === 'closed') {
+            ctx.strokeStyle = _tc().purple; ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(ox + triW/2 + 40, oy);
+            ctx.lineTo(ox + triW/2 + 40, oy + 80);
+            ctx.lineTo(ox - triW/2 - 20, oy + 80);
+            ctx.lineTo(ox - triW/2 - 20, oy + 25);
+            ctx.lineTo(ox - triW/2, oy + 25);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = _tc().purple; ctx.font = '600 12px Inter'; ctx.textAlign = 'center';
+            ctx.fillText('Negative Feedback', ox, oy + 95);
+            ctx.font = '11px JetBrains Mono';
+            ctx.fillText('(output → V−)', ox, oy + 112);
+        }
+
+        // Supply rails
+        ctx.strokeStyle = _tc().red; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(ox, oy - triH/2 - 10); ctx.lineTo(ox, oy - triH/2 - 30); ctx.stroke();
+        ctx.fillStyle = _tc().red; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('+' + Vcc + 'V', ox, oy - triH/2 - 35);
+
+        ctx.strokeStyle = _tc().blue;
+        ctx.beginPath(); ctx.moveTo(ox, oy + triH/2 + 10); ctx.lineTo(ox, oy + triH/2 + 30); ctx.stroke();
+        ctx.fillStyle = _tc().blue;
+        ctx.fillText('−' + Vcc + 'V', ox, oy + triH/2 + 45);
+
+        // Transfer curve (bottom)
+        const tcL = 40, tcR = W - 40, tcT = 320, tcB = 460;
+        const tcW = tcR - tcL, tcH = tcB - tcT;
+        const tcMidX = tcL + tcW / 2, tcMidY = tcT + tcH / 2;
+
+        ctx.fillStyle = 'rgba(26,34,51,0.6)';
+        ctx.fillRect(tcL - 5, tcT - 15, tcW + 10, tcH + 30);
+
+        ctx.fillStyle = _tc().text2; ctx.font = '600 11px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('Transfer Characteristic', tcMidX, tcT - 3);
+
+        // Axes
+        ctx.strokeStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155'); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(tcL, tcMidY); ctx.lineTo(tcR, tcMidY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tcMidX, tcT); ctx.lineTo(tcMidX, tcB); ctx.stroke();
+
+        ctx.fillStyle = _tc().text3; ctx.font = '9px JetBrains Mono';
+        ctx.textAlign = 'center'; ctx.fillText('V+ − V−', tcR - 25, tcMidY + 12);
+        ctx.textAlign = 'right'; ctx.fillText('V_out', tcMidX - 5, tcT + 10);
+
+        if (idealMode === 'open') {
+            // Steep line (near vertical)
+            ctx.strokeStyle = _tc().blue; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tcL, tcT + 5);
+            ctx.lineTo(tcMidX - 2, tcT + 5);
+            ctx.lineTo(tcMidX + 2, tcB - 5);
+            ctx.lineTo(tcR, tcB - 5);
+            ctx.stroke();
+
+            // Saturation labels
+            ctx.fillStyle = _tc().red; ctx.font = '10px JetBrains Mono';
+            ctx.textAlign = 'left'; ctx.fillText('+' + Vcc + 'V', tcL + 5, tcT + 15);
+            ctx.fillText('−' + Vcc + 'V', tcL + 5, tcB - 8);
+
+            // Operating point
+            const opVdiff = vdiff * 1000; // mV scale
+            const opX = tcMidX + Math.max(-tcW/2 + 5, Math.min(tcW/2 - 5, opVdiff * 2));
+            const opY = tcMidY - (vout / Vcc) * (tcH / 2 - 5);
+            ctx.fillStyle = _tc().amber;
+            ctx.beginPath(); ctx.arc(opX, opY, 6, 0, Math.PI * 2); ctx.fill();
+        } else {
+            // Unity gain line (45 degrees)
+            ctx.strokeStyle = _tc().purple; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tcL, tcB - 5);
+            ctx.lineTo(tcR, tcT + 5);
+            ctx.stroke();
+            ctx.fillStyle = _tc().purple; ctx.font = '10px Inter'; ctx.textAlign = 'left';
+            ctx.fillText('Gain = 1', tcR - 60, tcT + 20);
+        }
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    ['ideal-vp', 'ideal-vn'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+})();
+
+// ===================== INVERTING AMPLIFIER =====================
+(function() {
+    const canvas = document.getElementById('inv-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const Rin = parseInt(document.getElementById('inv-rin').value);
+        const Rf = parseInt(document.getElementById('inv-rf').value);
+        const amp = parseFloat(document.getElementById('inv-amp').value);
+        const freq = parseFloat(document.getElementById('inv-freq').value);
+        const gain = -Rf / Rin;
+        const voutAmp = Math.min(Math.abs(gain * amp), 12);
+        const Vcc = 12;
+
+        document.getElementById('inv-rin-val').textContent = Rin + ' kΩ';
+        document.getElementById('inv-rf-val').textContent = Rf + ' kΩ';
+        document.getElementById('inv-amp-val').textContent = amp.toFixed(1) + ' V';
+        document.getElementById('inv-freq-val').textContent = freq + ' Hz';
+        document.getElementById('inv-g-gain').textContent = gain.toFixed(1);
+        document.getElementById('inv-g-vout').textContent = voutAmp.toFixed(2);
+        document.getElementById('inv-calc').textContent = '= −' + Rf + '/' + Rin + ' = ' + gain.toFixed(1);
+
+        const clipping = Math.abs(gain * amp) > Vcc;
+        if (clipping) {
+            document.getElementById('inv-info').innerHTML = '<strong style="color:#ef4444">Clipping!</strong> The calculated output (' + (gain * amp).toFixed(1) + 'V) exceeds the supply rails (±' + Vcc + 'V). The output is clipped - you see flat tops/bottoms on the waveform. Reduce gain or input amplitude.';
+        } else {
+            document.getElementById('inv-info').innerHTML = '<strong>Inverting Amplifier:</strong> V_out = ' + gain.toFixed(1) + ' × V_in. The negative sign inverts the signal (180° phase shift). Virtual ground at V− means the inverting input stays at ≈ 0V.';
+        }
+
+        // Schematic (top half)
+        const schY = 80;
+        const triX = 260, triY = schY + 50;
+
+        // Op-amp triangle
+        ctx.fillStyle = 'rgba(59,130,246,0.05)';
+        ctx.strokeStyle = _tc().blue; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(triX - 40, triY - 35);
+        ctx.lineTo(triX - 40, triY + 35);
+        ctx.lineTo(triX + 40, triY);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = _tc().green; ctx.font = '14px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('+', triX - 28, triY + 22);
+        ctx.fillStyle = _tc().red;
+        ctx.fillText('−', triX - 28, triY - 10);
+
+        // R_in
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(80, triY - 18); ctx.lineTo(triX - 40, triY - 18); ctx.stroke();
+        drawHZigzag(ctx, 130, triY - 18, 60, _tc().blue);
+        ctx.fillStyle = _tc().blue; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('R_in=' + Rin + 'kΩ', 160, triY - 32);
+
+        // R_f (above)
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 2;
+        const rfY = triY - 65;
+        ctx.beginPath();
+        ctx.moveTo(200, triY - 18);
+        ctx.lineTo(200, rfY);
+        ctx.lineTo(310, rfY);
+        ctx.lineTo(310, triY);
+        ctx.stroke();
+        drawHZigzag(ctx, 225, rfY, 60, _tc().purple);
+        ctx.fillStyle = _tc().purple; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('R_f=' + Rf + 'kΩ', 255, rfY - 10);
+
+        // V+ to ground
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(triX - 40, triY + 18); ctx.lineTo(triX - 55, triY + 18); ctx.lineTo(triX - 55, triY + 40); ctx.stroke();
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(triX - 65, triY + 40); ctx.lineTo(triX - 45, triY + 40); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(triX - 62, triY + 44); ctx.lineTo(triX - 48, triY + 44); ctx.stroke();
+
+        // Output
+        ctx.strokeStyle = _tc().cyan; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(triX + 40, triY); ctx.lineTo(triX + 100, triY); ctx.stroke();
+
+        // Input label
+        ctx.fillStyle = _tc().amber; ctx.font = '700 12px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText('V_in', 75, triY - 13);
+        ctx.fillStyle = _tc().cyan; ctx.textAlign = 'left';
+        ctx.fillText('V_out', triX + 105, triY + 5);
+
+        // Virtual ground marker
+        ctx.fillStyle = '#f59e0b44';
+        ctx.beginPath(); ctx.arc(200, triY - 18, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = _tc().amber; ctx.font = '9px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('≈0V', 200, triY - 5);
+
+        // Waveform display (bottom half)
+        const wfTop = 220, wfBot = H - 20, wfLeft = 40, wfRight = W - 40;
+        const wfH = wfBot - wfTop, wfW = wfRight - wfLeft;
+        const wfMidY = wfTop + wfH / 2;
+
+        ctx.fillStyle = 'rgba(26,34,51,0.5)';
+        ctx.fillRect(wfLeft - 5, wfTop - 5, wfW + 10, wfH + 10);
+
+        // Grid
+        ctx.strokeStyle = _tc().bg3; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(wfLeft, wfMidY); ctx.lineTo(wfRight, wfMidY); ctx.stroke();
+        for (let v = -12; v <= 12; v += 3) {
+            const py = wfMidY - (v / 13) * (wfH / 2);
+            ctx.beginPath(); ctx.moveTo(wfLeft, py); ctx.lineTo(wfRight, py); ctx.stroke();
+            if (v !== 0) {
+                ctx.fillStyle = _tc().text3; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'right';
+                ctx.fillText(v + 'V', wfLeft - 5, py + 3);
+            }
+        }
+
+        // Input waveform
+        ctx.strokeStyle = _tc().amber; ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x < wfW; x++) {
+            const t = x / wfW * 4;
+            const vin = amp * Math.sin(2 * Math.PI * freq * t + time * 0.03);
+            const py = wfMidY - (vin / 13) * (wfH / 2);
+            x === 0 ? ctx.moveTo(wfLeft + x, py) : ctx.lineTo(wfLeft + x, py);
+        }
+        ctx.stroke();
+
+        // Output waveform
+        ctx.strokeStyle = _tc().cyan; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x < wfW; x++) {
+            const t = x / wfW * 4;
+            const vin = amp * Math.sin(2 * Math.PI * freq * t + time * 0.03);
+            let vo = gain * vin;
+            vo = Math.max(-Vcc, Math.min(Vcc, vo)); // clip
+            const py = wfMidY - (vo / 13) * (wfH / 2);
+            x === 0 ? ctx.moveTo(wfLeft + x, py) : ctx.lineTo(wfLeft + x, py);
+        }
+        ctx.stroke();
+
+        // Legend
+        ctx.fillStyle = _tc().amber; ctx.font = '600 11px Inter'; ctx.textAlign = 'left';
+        ctx.fillText('-- Input', wfRight - 120, wfTop + 15);
+        ctx.fillStyle = _tc().cyan;
+        ctx.fillText('-- Output', wfRight - 120, wfTop + 30);
+
+        // Gain annotation
+        ctx.fillStyle = '#8b5cf644'; ctx.font = '700 14px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('Gain = ' + gain.toFixed(1) + '×', wfLeft + wfW / 2, wfTop + 18);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    function drawHZigzag(ctx, x, y, w, color) {
+        ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y);
+        for (let i = 0; i < 5; i++) ctx.lineTo(x + (i + 0.5) * w / 5, y + (i % 2 === 0 ? -8 : 8));
+        ctx.lineTo(x + w, y);
+        ctx.stroke();
+    }
+
+    ['inv-rin', 'inv-rf', 'inv-amp', 'inv-freq'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+})();
+
+// ===================== NON-INVERTING AMPLIFIER =====================
+(function() {
+    const canvas = document.getElementById('ni-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const R1 = parseInt(document.getElementById('ni-r1').value);
+        const Rf = parseInt(document.getElementById('ni-rf').value);
+        const amp = parseFloat(document.getElementById('ni-amp').value);
+        const gain = 1 + Rf / R1;
+        const Vcc = 12;
+        const voutAmp = Math.min(gain * amp, Vcc);
+
+        document.getElementById('ni-r1-val').textContent = R1 + ' kΩ';
+        document.getElementById('ni-rf-val').textContent = Rf + ' kΩ';
+        document.getElementById('ni-amp-val').textContent = amp.toFixed(1) + ' V';
+        document.getElementById('ni-g-gain').textContent = '+' + gain.toFixed(1);
+        document.getElementById('ni-g-vout').textContent = voutAmp.toFixed(2);
+        document.getElementById('ni-calc').textContent = '= 1 + ' + Rf + '/' + R1 + ' = +' + gain.toFixed(1);
+
+        if (Rf === 0) {
+            document.getElementById('ni-info').innerHTML = '<strong>Unity Gain Buffer:</strong> With R_f = 0, gain = 1. The output exactly follows the input. High input impedance, low output impedance - perfect for buffering weak signals before driving a load.';
+        } else if (gain * amp > Vcc) {
+            document.getElementById('ni-info').innerHTML = '<strong style="color:#ef4444">Clipping!</strong> Output would be ±' + (gain * amp).toFixed(1) + 'V but is clipped to ±' + Vcc + 'V. Reduce gain or amplitude.';
+        } else {
+            document.getElementById('ni-info').innerHTML = '<strong>Non-Inverting:</strong> Gain = 1 + R_f/R1 = ' + gain.toFixed(1) + '. Output is in-phase with input (no inversion). Minimum gain is 1 - the output is always at least as large as the input.';
+        }
+
+        // Schematic (top)
+        const schY = 60;
+        const triX = 260, triY = schY + 55;
+
+        ctx.fillStyle = 'rgba(59,130,246,0.05)';
+        ctx.strokeStyle = _tc().blue; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(triX - 40, triY - 35);
+        ctx.lineTo(triX - 40, triY + 35);
+        ctx.lineTo(triX + 40, triY);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = _tc().green; ctx.font = '14px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('+', triX - 28, triY + 22);
+        ctx.fillStyle = _tc().red;
+        ctx.fillText('−', triX - 28, triY - 10);
+
+        // Input to V+
+        ctx.strokeStyle = _tc().green; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(80, triY + 18); ctx.lineTo(triX - 40, triY + 18); ctx.stroke();
+        ctx.fillStyle = _tc().amber; ctx.font = '700 12px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText('V_in', 75, triY + 23);
+
+        // R1 from V- to ground
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(triX - 40, triY - 18);
+        ctx.lineTo(triX - 60, triY - 18);
+        ctx.lineTo(triX - 60, triY + 60);
+        ctx.stroke();
+        drawVZigzag(ctx, triX - 60, triY + 20, triY + 55, _tc().blue);
+        ctx.fillStyle = _tc().blue; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText('R1=' + R1 + 'kΩ', triX - 68, triY + 40);
+        // Ground
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(triX - 70, triY + 60); ctx.lineTo(triX - 50, triY + 60); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(triX - 67, triY + 64); ctx.lineTo(triX - 53, triY + 64); ctx.stroke();
+
+        // Rf feedback
+        const rfY = triY - 60;
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(triX - 60, triY - 18);
+        ctx.lineTo(triX - 60, rfY);
+        ctx.lineTo(triX + 60, rfY);
+        ctx.lineTo(triX + 60, triY);
+        ctx.stroke();
+        drawHZigzag(ctx, triX - 35, rfY, 70, _tc().purple);
+        ctx.fillStyle = _tc().purple; ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('R_f=' + Rf + 'kΩ', triX, rfY - 10);
+
+        // Output
+        ctx.strokeStyle = _tc().cyan; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(triX + 40, triY); ctx.lineTo(triX + 120, triY); ctx.stroke();
+        ctx.fillStyle = _tc().cyan; ctx.font = '700 12px JetBrains Mono'; ctx.textAlign = 'left';
+        ctx.fillText('V_out', triX + 125, triY + 5);
+
+        // Waveform display (bottom half)
+        const wfTop = 210, wfBot = H - 20, wfLeft = 40, wfRight = W - 40;
+        const wfH = wfBot - wfTop, wfW = wfRight - wfLeft;
+        const wfMidY = wfTop + wfH / 2;
+
+        ctx.fillStyle = 'rgba(26,34,51,0.5)';
+        ctx.fillRect(wfLeft - 5, wfTop - 5, wfW + 10, wfH + 10);
+
+        ctx.strokeStyle = _tc().bg3; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(wfLeft, wfMidY); ctx.lineTo(wfRight, wfMidY); ctx.stroke();
+        for (let v = -12; v <= 12; v += 3) {
+            const py = wfMidY - (v / 13) * (wfH / 2);
+            ctx.beginPath(); ctx.moveTo(wfLeft, py); ctx.lineTo(wfRight, py); ctx.stroke();
+            if (v !== 0) {
+                ctx.fillStyle = _tc().text3; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'right';
+                ctx.fillText(v + 'V', wfLeft - 5, py + 3);
+            }
+        }
+
+        // Input waveform
+        ctx.strokeStyle = _tc().amber; ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x < wfW; x++) {
+            const t = x / wfW * 4;
+            const vin = amp * Math.sin(2 * Math.PI * 2 * t + time * 0.03);
+            const py = wfMidY - (vin / 13) * (wfH / 2);
+            x === 0 ? ctx.moveTo(wfLeft + x, py) : ctx.lineTo(wfLeft + x, py);
+        }
+        ctx.stroke();
+
+        // Output waveform (in-phase, amplified)
+        ctx.strokeStyle = _tc().cyan; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x < wfW; x++) {
+            const t = x / wfW * 4;
+            const vin = amp * Math.sin(2 * Math.PI * 2 * t + time * 0.03);
+            let vo = gain * vin;
+            vo = Math.max(-Vcc, Math.min(Vcc, vo));
+            const py = wfMidY - (vo / 13) * (wfH / 2);
+            x === 0 ? ctx.moveTo(wfLeft + x, py) : ctx.lineTo(wfLeft + x, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = _tc().amber; ctx.font = '600 11px Inter'; ctx.textAlign = 'left';
+        ctx.fillText('-- Input', wfRight - 120, wfTop + 15);
+        ctx.fillStyle = _tc().cyan;
+        ctx.fillText('-- Output (in-phase)', wfRight - 120, wfTop + 30);
+        ctx.fillStyle = '#8b5cf644'; ctx.font = '700 14px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('Gain = +' + gain.toFixed(1) + '×', wfLeft + wfW / 2, wfTop + 18);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    function drawHZigzag(ctx, x, y, w, color) {
+        ctx.strokeStyle = color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y);
+        for (let i = 0; i < 5; i++) ctx.lineTo(x + (i + 0.5) * w / 5, y + (i % 2 === 0 ? -8 : 8));
+        ctx.lineTo(x + w, y); ctx.stroke();
+    }
+    function drawVZigzag(ctx, x, y1, y2, color) {
+        ctx.strokeStyle = color; ctx.lineWidth = 2;
+        const h = y2 - y1;
+        ctx.beginPath(); ctx.moveTo(x, y1);
+        for (let i = 0; i < 4; i++) ctx.lineTo(x + (i % 2 === 0 ? 8 : -8), y1 + (i + 1) * h / 5);
+        ctx.lineTo(x, y2); ctx.stroke();
+    }
+
+    ['ni-r1', 'ni-rf', 'ni-amp'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+})();
+
+// ===================== ACTIVE FILTER DESIGNER =====================
+let filterType = 'lp';
+function setFilter(t) {
+    filterType = t;
+    document.querySelectorAll('#lesson-filter .toggle-row .toggle-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('filt-btn-' + t).classList.add('active');
+    document.getElementById('filt-q-group').style.display = t === 'bp' ? 'block' : 'none';
+}
+
+(function() {
+    const canvas = document.getElementById('filt-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function filterGain(f, fc, type, Q) {
+        const ratio = f / fc;
+        if (type === 'lp') return 1 / Math.sqrt(1 + ratio * ratio);
+        if (type === 'hp') return ratio / Math.sqrt(1 + ratio * ratio);
+        // bp
+        return 1 / Math.sqrt(1 + Q * Q * Math.pow(ratio - 1/ratio, 2));
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const fc = parseInt(document.getElementById('filt-fc').value);
+        const fs = parseInt(document.getElementById('filt-fs').value);
+        const Q = parseFloat(document.getElementById('filt-q').value);
+        const g = filterGain(fs, fc, filterType, Q);
+        const att = 20 * Math.log10(Math.max(g, 1e-6));
+
+        document.getElementById('filt-fc-val').textContent = fc + ' Hz';
+        document.getElementById('filt-fs-val').textContent = fs + ' Hz';
+        document.getElementById('filt-q-val').textContent = Q.toFixed(1);
+        document.getElementById('filt-g-fc').textContent = fc;
+        document.getElementById('filt-g-att').textContent = att.toFixed(1);
+
+        const passing = att > -3;
+        document.getElementById('filt-g-pass').textContent = passing ? 'PASS' : 'ATTENUATED';
+        document.getElementById('filt-g-pass').style.color = passing ? _tc().green : _tc().red;
+
+        const typeNames = { lp: 'Low-Pass', hp: 'High-Pass', bp: 'Band-Pass' };
+        if (filterType === 'lp') {
+            document.getElementById('filt-formula').textContent = 'f_c = 1/(2πRC) = ' + fc + ' Hz | −20dB/decade rolloff';
+            document.getElementById('filt-info').innerHTML = '<strong>Low-Pass:</strong> Passes f < ' + fc + 'Hz, attenuates above. Your signal at ' + fs + 'Hz is ' + (passing ? 'in the passband.' : 'being attenuated by ' + Math.abs(att).toFixed(1) + 'dB.');
+        } else if (filterType === 'hp') {
+            document.getElementById('filt-formula').textContent = 'f_c = 1/(2πRC) = ' + fc + ' Hz | +20dB/decade rise';
+            document.getElementById('filt-info').innerHTML = '<strong>High-Pass:</strong> Passes f > ' + fc + 'Hz, attenuates below. Your signal at ' + fs + 'Hz is ' + (passing ? 'in the passband.' : 'being attenuated by ' + Math.abs(att).toFixed(1) + 'dB.');
+        } else {
+            document.getElementById('filt-formula').textContent = 'Center: ' + fc + 'Hz | Q = ' + Q.toFixed(1) + ' | BW ≈ ' + Math.round(fc / Q) + 'Hz';
+            document.getElementById('filt-info').innerHTML = '<strong>Band-Pass (Q=' + Q.toFixed(1) + '):</strong> Passes a band around ' + fc + 'Hz. Higher Q = narrower passband. Signal at ' + fs + 'Hz: ' + att.toFixed(1) + 'dB.';
+        }
+
+        // BODE PLOT (top half)
+        const bL = 70, bR = W - 30, bT = 30, bB = 260;
+        const bW = bR - bL, bH = bB - bT;
+
+        ctx.fillStyle = 'rgba(26,34,51,0.5)';
+        ctx.fillRect(bL - 10, bT - 15, bW + 20, bH + 25);
+
+        ctx.fillStyle = _tc().text2; ctx.font = '600 11px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('Bode Plot (Magnitude)', bL + bW / 2, bT - 3);
+
+        // Axes
+        ctx.strokeStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155'); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(bL, bB); ctx.lineTo(bR, bB); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bL, bT); ctx.lineTo(bL, bB); ctx.stroke();
+
+        // Log frequency axis
+        const fMin = 10, fMax = 100000;
+        const logMin = Math.log10(fMin), logMax = Math.log10(fMax);
+        const decades = [10, 100, 1000, 10000, 100000];
+        decades.forEach(f => {
+            const px = bL + ((Math.log10(f) - logMin) / (logMax - logMin)) * bW;
+            ctx.strokeStyle = _tc().bg3;
+            ctx.beginPath(); ctx.moveTo(px, bT); ctx.lineTo(px, bB); ctx.stroke();
+            ctx.fillStyle = _tc().text3; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+            ctx.fillText(f >= 1000 ? (f/1000) + 'k' : f.toString(), px, bB + 12);
+        });
+        ctx.fillStyle = _tc().text3; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('Frequency (Hz)', bL + bW / 2, bB + 25);
+
+        // dB axis
+        const dbMin = -40, dbMax = 10;
+        for (let db = dbMin; db <= dbMax; db += 10) {
+            const py = bB - ((db - dbMin) / (dbMax - dbMin)) * bH;
+            ctx.strokeStyle = _tc().bg3;
+            ctx.beginPath(); ctx.moveTo(bL, py); ctx.lineTo(bR, py); ctx.stroke();
+            ctx.fillStyle = _tc().text3; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'right';
+            ctx.fillText(db + 'dB', bL - 5, py + 3);
+        }
+
+        // 0dB line
+        const zeroDbY = bB - ((0 - dbMin) / (dbMax - dbMin)) * bH;
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(bL, zeroDbY); ctx.lineTo(bR, zeroDbY); ctx.stroke();
+
+        // -3dB line
+        const m3dbY = bB - ((-3 - dbMin) / (dbMax - dbMin)) * bH;
+        ctx.strokeStyle = '#f59e0b44'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(bL, m3dbY); ctx.lineTo(bR, m3dbY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f59e0b66'; ctx.font = '9px Inter'; ctx.textAlign = 'left';
+        ctx.fillText('−3dB', bR + 3, m3dbY + 3);
+
+        // Bode curve
+        ctx.strokeStyle = _tc().purple; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        let first = true;
+        for (let lf = logMin; lf <= logMax; lf += 0.02) {
+            const f = Math.pow(10, lf);
+            const g = filterGain(f, fc, filterType, Q);
+            const db = 20 * Math.log10(Math.max(g, 1e-6));
+            const px = bL + ((lf - logMin) / (logMax - logMin)) * bW;
+            const py = bB - ((Math.max(db, dbMin) - dbMin) / (dbMax - dbMin)) * bH;
+            if (first) { ctx.moveTo(px, py); first = false; }
+            else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Cutoff frequency marker
+        const fcX = bL + ((Math.log10(fc) - logMin) / (logMax - logMin)) * bW;
+        ctx.strokeStyle = _tc().amber; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(fcX, bT); ctx.lineTo(fcX, bB); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = _tc().amber; ctx.font = '600 10px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('f_c=' + fc, fcX, bT + 12);
+
+        // Signal frequency marker
+        const fsX = bL + ((Math.log10(Math.max(fs, fMin)) - logMin) / (logMax - logMin)) * bW;
+        const fsDbY = bB - ((Math.max(att, dbMin) - dbMin) / (dbMax - dbMin)) * bH;
+
+        ctx.fillStyle = passing ? '#10b98166' : '#ef444466';
+        ctx.beginPath(); ctx.arc(fsX, fsDbY, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = passing ? _tc().green : _tc().red;
+        ctx.beginPath(); ctx.arc(fsX, fsDbY, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '600 10px JetBrains Mono'; ctx.textAlign = 'left';
+        ctx.fillText(fs + 'Hz: ' + att.toFixed(1) + 'dB', fsX + 15, fsDbY + 4);
+
+        // WAVEFORM (bottom half)
+        const wfTop = 290, wfBot = H - 15, wfLeft = 40, wfRight = W - 40;
+        const wfH2 = wfBot - wfTop, wfW2 = wfRight - wfLeft;
+        const wfMidY = wfTop + wfH2 / 2;
+
+        ctx.fillStyle = 'rgba(26,34,51,0.5)';
+        ctx.fillRect(wfLeft - 5, wfTop - 5, wfW2 + 10, wfH2 + 10);
+
+        ctx.strokeStyle = _tc().bg3; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(wfLeft, wfMidY); ctx.lineTo(wfRight, wfMidY); ctx.stroke();
+
+        // Input sine
+        ctx.strokeStyle = _tc().amber; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x < wfW2; x++) {
+            const t = x / wfW2 * 4;
+            const v = Math.sin(2 * Math.PI * 3 * t + time * 0.03);
+            const py = wfMidY - v * (wfH2 / 2 - 10);
+            x === 0 ? ctx.moveTo(wfLeft + x, py) : ctx.lineTo(wfLeft + x, py);
+        }
+        ctx.stroke();
+
+        // Output (attenuated)
+        ctx.strokeStyle = _tc().cyan; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x < wfW2; x++) {
+            const t = x / wfW2 * 4;
+            const v = g * Math.sin(2 * Math.PI * 3 * t + time * 0.03);
+            const py = wfMidY - v * (wfH2 / 2 - 10);
+            x === 0 ? ctx.moveTo(wfLeft + x, py) : ctx.lineTo(wfLeft + x, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = _tc().amber; ctx.font = '600 10px Inter'; ctx.textAlign = 'left';
+        ctx.fillText('-- Input', wfRight - 110, wfTop + 12);
+        ctx.fillStyle = _tc().cyan;
+        ctx.fillText('-- Filtered', wfRight - 110, wfTop + 25);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    ['filt-fc', 'filt-fs', 'filt-q'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // 0 - Ideal Op-Amp
+        {
+            title: 'The Ideal Op-Amp',
+            content: `
+<h3>What Is an Op-Amp?</h3>
+<p>An <strong>operational amplifier (op-amp)</strong> is a high-gain differential voltage amplifier. It amplifies the difference between its two inputs (V⁺ and V⁻) by a very large factor. The name "operational" comes from its original use in analog computers to perform mathematical operations - addition, subtraction, integration, and differentiation.</p>
+
+<h3>Ideal Op-Amp Assumptions</h3>
+<p>Real op-amps are complex circuits (dozens of transistors), but for analysis we model them as ideal, with five key properties:</p>
+<table class="t-table">
+<tr><th>Property</th><th>Ideal Value</th><th>Typical Real (e.g., LM741)</th><th>Why It Matters</th></tr>
+<tr><td>Open-loop gain (A<sub>OL</sub>)</td><td>∞</td><td>200,000 (106 dB)</td><td>Output = A<sub>OL</sub> × (V⁺ − V⁻); even µV input → output saturates</td></tr>
+<tr><td>Input impedance</td><td>∞</td><td>2 MΩ</td><td>Draws zero current from the signal source</td></tr>
+<tr><td>Output impedance</td><td>0 Ω</td><td>75 Ω</td><td>Can drive any load without voltage drop</td></tr>
+<tr><td>Bandwidth</td><td>∞</td><td>1 MHz (GBW)</td><td>Amplifies all frequencies equally</td></tr>
+<tr><td>Offset voltage</td><td>0 V</td><td>1-5 mV</td><td>Output is zero when inputs are equal</td></tr>
+</table>
+
+<h3>The Two Golden Rules (with feedback)</h3>
+<p>When negative feedback is applied (output connected back to V⁻ input), the op-amp forces two conditions that make circuit analysis simple:</p>
+<div class="t-formula">Rule 1: V⁺ = V⁻ &nbsp;&nbsp;(inputs are at the same voltage)</div>
+<div class="t-formula">Rule 2: I⁺ = I⁻ = 0 &nbsp;&nbsp;(no current flows into the inputs)</div>
+<p>These rules are consequences of infinite gain and infinite input impedance. They let you analyze any op-amp circuit using just KVL and KCL - no need to think about the internal transistors.</p>
+
+<div class="t-warn"><strong>Without feedback:</strong> The golden rules do NOT apply when there's no feedback (open-loop). The op-amp simply saturates to ±V<sub>supply</sub> for any nonzero differential input. This is the basis of comparator circuits.</div>
+
+<div class="t-note"><strong>Why negative feedback?</strong> Connecting the output to the inverting input (V⁻) creates <em>negative</em> feedback - the output counteracts the input, stabilizing the circuit. Connecting to V⁺ creates <em>positive</em> feedback, which causes oscillation or latching (used in Schmitt triggers and oscillators).</div>
+`
+        },
+        // 1 - Inverting Amplifier
+        {
+            title: 'Inverting Amplifier',
+            content: `
+<h3>Circuit Configuration</h3>
+<p>The inverting amplifier connects the input signal through R<sub>in</sub> to the inverting input (V⁻), with a feedback resistor R<sub>f</sub> from the output back to V⁻. The non-inverting input (V⁺) is grounded. This is the most common op-amp configuration.</p>
+
+<h3>Deriving the Gain</h3>
+<p>Using the golden rules: V⁻ = V⁺ = 0V (virtual ground), and no current enters the op-amp. By KCL at the V⁻ node:</p>
+<div class="t-formula">I<sub>in</sub> = V<sub>in</sub>/R<sub>in</sub> = −V<sub>out</sub>/R<sub>f</sub> = I<sub>f</sub></div>
+<div class="t-formula">A<sub>v</sub> = V<sub>out</sub>/V<sub>in</sub> = −R<sub>f</sub>/R<sub>in</sub></div>
+<p>The gain is set entirely by the resistor ratio - it's independent of the op-amp's own gain (as long as A<sub>OL</sub> is much larger than the closed-loop gain). The negative sign means the output is <strong>inverted</strong> (180° phase shift).</p>
+
+<h3>Key Properties</h3>
+<table class="t-table">
+<tr><th>Property</th><th>Value</th><th>Significance</th></tr>
+<tr><td>Voltage gain</td><td>−R<sub>f</sub>/R<sub>in</sub></td><td>Can be < 1 (attenuator), = 1, or > 1</td></tr>
+<tr><td>Input impedance</td><td>R<sub>in</sub></td><td>Not infinite! Set by the input resistor</td></tr>
+<tr><td>Output impedance</td><td>≈ 0 Ω</td><td>Op-amp feedback keeps it near zero</td></tr>
+<tr><td>Phase</td><td>Inverted (180°)</td><td>Output is flipped version of input</td></tr>
+<tr><td>Virtual ground</td><td>V⁻ ≈ 0V</td><td>Inverting input held at ground potential</td></tr>
+</table>
+
+<h3>The Summing Amplifier</h3>
+<p>By connecting multiple input resistors to the V⁻ node, you can add (and scale) multiple signals:</p>
+<div class="t-formula">V<sub>out</sub> = −R<sub>f</sub> × (V₁/R₁ + V₂/R₂ + V₃/R₃ + ...)</div>
+<p>If all input resistors are equal (R₁ = R₂ = ... = R), the output is simply −R<sub>f</sub>/R times the sum of all inputs. This is the basis of audio mixers and DAC circuits.</p>
+
+<div class="t-example"><strong>Example:</strong> With R<sub>in</sub> = 10kΩ and R<sub>f</sub> = 47kΩ: gain = −47/10 = −4.7. A 200mV peak input produces a 940mV peak output, inverted. The input impedance seen by the source is 10kΩ.</div>
+
+<div class="t-warn"><strong>Practical limit:</strong> Very high gain (R<sub>f</sub> >> R<sub>in</sub>) makes the circuit sensitive to noise and offset. The gain-bandwidth product (GBW) also limits usable gain at higher frequencies: if GBW = 1 MHz and gain = 100, the bandwidth drops to only 10 kHz.</div>
+`
+        },
+        // 2 - Non-Inverting Amplifier
+        {
+            title: 'Non-Inverting Amplifier',
+            content: `
+<h3>Circuit Configuration</h3>
+<p>The non-inverting amplifier applies the input signal directly to V⁺, with R<sub>f</sub> and R<sub>g</sub> (ground resistor) forming a voltage divider from output to V⁻. The output is in-phase with the input and always has gain ≥ 1.</p>
+
+<h3>Deriving the Gain</h3>
+<p>Golden rules: V⁺ = V⁻ = V<sub>in</sub>. The voltage divider from output to ground through R<sub>f</sub> and R<sub>g</sub> sets V⁻:</p>
+<div class="t-formula">V⁻ = V<sub>out</sub> × R<sub>g</sub>/(R<sub>f</sub> + R<sub>g</sub>) = V<sub>in</sub></div>
+<div class="t-formula">A<sub>v</sub> = V<sub>out</sub>/V<sub>in</sub> = 1 + R<sub>f</sub>/R<sub>g</sub></div>
+<p>The gain is always ≥ 1 (minimum when R<sub>f</sub> = 0). The output is <strong>non-inverted</strong> (in-phase with input).</p>
+
+<h3>Inverting vs. Non-Inverting Comparison</h3>
+<table class="t-table">
+<tr><th>Property</th><th>Inverting</th><th>Non-Inverting</th></tr>
+<tr><td>Gain formula</td><td>−R<sub>f</sub>/R<sub>in</sub></td><td>1 + R<sub>f</sub>/R<sub>g</sub></td></tr>
+<tr><td>Minimum gain</td><td>0 (attenuator)</td><td>1 (unity)</td></tr>
+<tr><td>Phase</td><td>Inverted (180°)</td><td>Non-inverted (0°)</td></tr>
+<tr><td>Input impedance</td><td>R<sub>in</sub> (finite)</td><td>≈ ∞ (op-amp Z<sub>in</sub>)</td></tr>
+<tr><td>Virtual ground?</td><td>Yes (V⁻ ≈ 0V)</td><td>No</td></tr>
+<tr><td>Typical use</td><td>Gain stages, summing</td><td>Buffers, sensor interfaces</td></tr>
+</table>
+
+<h3>The Voltage Follower (Buffer)</h3>
+<p>Special case: set R<sub>f</sub> = 0 and remove R<sub>g</sub> (or R<sub>g</sub> → ∞). The output connects directly to V⁻:</p>
+<div class="t-formula">A<sub>v</sub> = 1 + 0 = 1 &nbsp;&nbsp;(unity gain buffer)</div>
+<p>The voltage follower has the highest input impedance and lowest output impedance of any op-amp circuit. It's used as a <strong>buffer</strong> - isolating a high-impedance source (like a sensor) from a low-impedance load without losing signal voltage.</p>
+
+<div class="t-example"><strong>Example:</strong> A piezoelectric sensor outputs 500mV but has a source impedance of 10MΩ. Connecting it directly to a 1kΩ load would divide the voltage to nearly zero. A voltage follower buffers the signal: the op-amp's near-infinite input impedance draws no current from the sensor, while its near-zero output impedance drives the 1kΩ load at the full 500mV.</div>
+
+<div class="t-note"><strong>When to choose which:</strong> Use non-inverting when you need high input impedance (sensor buffering) or non-inverted output. Use inverting when you need precise gain control, signal summing, or when phase inversion is acceptable or desired.</div>
+`
+        },
+        // 3 - Active Filter Designer
+        {
+            title: 'Active Filters',
+            content: `
+<h3>Why Active Filters?</h3>
+<p>Passive filters (R, L, C only) have limitations: they can't provide gain, inductors are bulky and lossy at low frequencies, and they interact with source/load impedances. <strong>Active filters</strong> use op-amps with R and C to overcome all these problems - no inductors needed, gain is available, and the op-amp buffers the filter from loading effects.</p>
+
+<h3>Filter Types by Response</h3>
+<table class="t-table">
+<tr><th>Type</th><th>Passes</th><th>Blocks</th><th>Application</th></tr>
+<tr><td>Low-pass (LPF)</td><td>Below f<sub>c</sub></td><td>Above f<sub>c</sub></td><td>Anti-aliasing, noise removal, audio smoothing</td></tr>
+<tr><td>High-pass (HPF)</td><td>Above f<sub>c</sub></td><td>Below f<sub>c</sub></td><td>DC blocking, rumble filter, AC coupling</td></tr>
+<tr><td>Band-pass (BPF)</td><td>Near f<sub>0</sub></td><td>Far from f<sub>0</sub></td><td>Radio tuning, audio equalization</td></tr>
+<tr><td>Band-stop (Notch)</td><td>Far from f<sub>0</sub></td><td>Near f<sub>0</sub></td><td>Removing 50/60 Hz hum, interference rejection</td></tr>
+</table>
+
+<h3>First-Order Active Low-Pass</h3>
+<p>The simplest active LPF places a capacitor C in the feedback path of an inverting amplifier:</p>
+<div class="t-formula">f<sub>c</sub> = 1/(2πR<sub>f</sub>C)&nbsp;&nbsp;&nbsp;&nbsp;Gain at DC = −R<sub>f</sub>/R<sub>in</sub></div>
+<p>Roll-off is −20 dB/decade (−6 dB/octave) - the same as a passive RC filter, but with gain and buffering.</p>
+
+<h3>Second-Order Filters (Sallen-Key)</h3>
+<p>For sharper roll-off (−40 dB/decade), use a second-order topology like the <strong>Sallen-Key</strong>. This uses the non-inverting configuration with two R-C stages:</p>
+<div class="t-formula">f<sub>c</sub> = 1/(2π√(R₁R₂C₁C₂))</div>
+<p>The <strong>Q factor</strong> controls the shape of the response at the cutoff frequency. Low Q gives a gentle, monotonic roll-off (Butterworth at Q = 0.707). Higher Q creates a peak before the roll-off (Chebyshev-like), giving a sharper transition but with ripple.</p>
+
+<h3>Filter Response Families</h3>
+<table class="t-table">
+<tr><th>Family</th><th>Q / Damping</th><th>Passband</th><th>Transition</th><th>Best For</th></tr>
+<tr><td>Butterworth</td><td>Q = 0.707</td><td>Maximally flat</td><td>Moderate</td><td>General purpose - flattest response</td></tr>
+<tr><td>Chebyshev</td><td>Q > 0.707</td><td>Ripple</td><td>Sharp</td><td>When sharp cutoff matters more than flatness</td></tr>
+<tr><td>Bessel</td><td>Q < 0.707</td><td>Flat</td><td>Gentle</td><td>Preserving waveform shape (linear phase)</td></tr>
+</table>
+
+<div class="t-note"><strong>Bode plot reading:</strong> The magnitude plot shows gain (dB) vs. frequency (log scale). At f<sub>c</sub>, gain drops by −3 dB (70.7% of passband). The phase plot shows the phase shift - a first-order filter shifts −45° at f<sub>c</sub>, reaching −90° at high frequencies. A second-order reaches −180°.</div>
+
+<div class="t-example"><strong>Example:</strong> Design a Sallen-Key LPF with f<sub>c</sub> = 1 kHz and Butterworth response (Q = 0.707). Choose C₁ = C₂ = 10 nF, then R = 1/(2π × 1000 × 10×10⁻⁹) ≈ 15.9 kΩ → use 16 kΩ. The result: perfectly flat passband below 1 kHz, −40 dB/decade roll-off above.</div>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (!theories[lessonIndex]) return;
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeTheory(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory(); });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "fill", "q": "Ideal op-amp has infinite Zin. A real op-amp has 10M ohm input impedance. With a 1M ohm source, what percentage gain error results?", "config": {"unit": "%", "answer": 10, "tolerance": 1}, "explain_correct": "The input forms a voltage divider: Vin_actual = Vsource * Zin/(Zsource+Zin) = V * 10M/11M = 0.909V. Error = (1 - 0.909) * 100 = 9.1%, approximately 10%.", "explain_incorrect": "Voltage divider: 10M/(1M+10M) = 0.909. Loss = 9.1%, approximately 10% error."}, {"type": "dslider", "q": "Design an inverting amplifier with gain of exactly -4.7. Set Rf and Rin.", "config": {"slider1": {"min": 1000, "max": 100000, "step": 1000, "unit": "ohm", "label": "Rf"}, "slider2": {"min": 1000, "max": 100000, "step": 1000, "unit": "ohm", "label": "Rin"}, "check": "v1/v2", "target": 4.7, "tolerance": 0.15}, "explain_correct": "Inverting gain = -Rf/Rin = -4.7. Any pair where Rf/Rin = 4.7 works. E.g., Rin=10k, Rf=47k.", "explain_incorrect": "Gain = -Rf/Rin. For -4.7: Rf = 4.7 * Rin. Example: Rin=10k, Rf=47k."}, {"type": "mc", "q": "Non-inverting amp output clips at +/-13.5V with +/-15V supply. The expected signal peak is 14V. What's happening?", "options": ["Output saturation - op-amp can't swing to the rails", "Slew rate limiting", "Input common-mode range violation", "Power supply droop"], "answer": 0, "explain_correct": "Most op-amps can't swing all the way to the supply rails. Typical output swing is Vcc-1.5V to Vee+1.5V, which is +/-13.5V with +/-15V supplies. The signal is trying to exceed this limit.", "explain_incorrect": "Op-amp output saturation: most op-amps output only to within 1-2V of the rails. With +/-15V supplies, max swing is typically +/-13 to +/-13.5V."}, {"type": "match", "q": "Match each op-amp circuit to its function.", "pairs": [["Summing amplifier", "Adds multiple weighted input signals"], ["Difference amplifier", "Subtracts one signal from another"], ["Integrator", "Output proportional to integral of input over time"], ["Differentiator", "Output proportional to rate of change of input"]], "explain_correct": "Summer: multiple inputs through individual Rin to the summing junction. Difference amp: subtracts using both inputs. Integrator: capacitor feedback, output accumulates. Differentiator: capacitor input, output tracks rate of change.", "explain_incorrect": "Summer: adds inputs. Difference: subtracts. Integrator: accumulates. Differentiator: tracks rate of change."}, {"type": "dslider", "q": "Adjust R and C of this active low-pass filter to set the -3dB cutoff at 1kHz.", "config": {"slider1": {"min": 100, "max": 100000, "step": 100, "unit": "ohm", "label": "R"}, "slider2": {"min": 0.1, "max": 1000, "step": 0.1, "unit": "nF", "label": "C"}, "check": "1/(2*3.14159*v1*v2*1e-9)", "target": 1000, "tolerance": 50}, "explain_correct": "fc = 1/(2*pi*R*C). For 1kHz: R*C = 1/(2*pi*1000) = 159.15us. E.g., R=15.9k, C=10nF.", "explain_incorrect": "Cutoff: fc = 1/(2*pi*RC) = 1000Hz. RC = 159.15us. Many R,C combinations work."}, {"type": "mc", "q": "A sensor outputs 0-50mV. You need 0-5V for an ADC. What's the best amplifier topology?", "options": ["Non-inverting amplifier (gain = +100, preserves ground reference)", "Inverting amplifier (gain = -100)", "Difference amplifier", "Instrumentation amplifier"], "answer": 0, "explain_correct": "Non-inverting topology preserves the ground reference (0mV maps to 0V output), has high input impedance (good for sensors), and provides the needed gain of 5V/50mV = 100.", "explain_incorrect": "Non-inverting: Gain = 1 + Rf/R1 = 100. Preserves polarity, has high Zin, and maps 0mV input to 0V output naturally."}, {"type": "fill", "q": "Summing amplifier with Rf=30k and three inputs through 10k, 20k, and 30k resistors. Input voltages are 1V, 2V, 3V. What is Vout?", "config": {"unit": "V", "answer": -6, "tolerance": 0.2}, "explain_correct": "Vout = -Rf*(V1/R1 + V2/R2 + V3/R3) = -30k*(1/10k + 2/20k + 3/30k) = -30k*(0.1 + 0.1 + 0.1) = -30k * 0.3 = -9V. Wait: = -30k*(1/10k + 2/20k + 3/30k)mA = -(3+3+3) = -9V. Hmm let me recalc: -30000*(1/10000 + 2/20000 + 3/30000) = -30000*(0.0001 + 0.0001 + 0.0001) = -30000*0.0003 = -9V.", "explain_incorrect": "Vout = -Rf*(V1/R1 + V2/R2 + V3/R3) = -30k*(0.1m + 0.1m + 0.1m) = -30k * 0.3m = -9V."}, {"type": "mc", "q": "Your integrator output drifts to the supply rail with zero input. What practical component fixes this?", "options": ["A large resistor in parallel with the feedback capacitor", "An input capacitor", "A potentiometer on the non-inverting input", "A Zener diode at the output"], "answer": 0, "explain_correct": "Input offset voltage and bias currents create a tiny constant input that the integrator accumulates over time, driving the output to the rail. A resistor across the capacitor provides DC feedback to limit the DC gain and stop the drift.", "explain_incorrect": "The parallel resistor limits DC gain to Rf/Rin (instead of infinite), preventing the integrator from accumulating offset voltage indefinitely."}, {"type": "mc", "q": "A comparator (op-amp without feedback) chatters on a noisy input. What technique fixes this?", "options": ["Hysteresis (Schmitt trigger) using positive feedback", "Low-pass filter on the output", "Higher supply voltage", "Faster op-amp with higher slew rate"], "answer": 0, "explain_correct": "Hysteresis creates two different threshold levels (one for rising, one for falling). Once the output switches, the input must cross a different threshold to switch back, preventing rapid toggling from noise.", "explain_incorrect": "Positive feedback (hysteresis/Schmitt trigger) adds two thresholds separated by a dead band, eliminating chatter from noise on slowly-changing signals."}, {"type": "mc", "q": "An op-amp circuit oscillates at high frequency. What is the most likely cause?", "options": ["Insufficient phase margin in the feedback loop", "Power supply is too high", "Input signal amplitude is too large", "Load resistance is too low"], "answer": 0, "explain_correct": "Oscillation occurs when the loop gain magnitude is >= 1 at a frequency where phase shift reaches -180 degrees (Barkhausen criterion). Insufficient phase margin (< 45 degrees typically) indicates the circuit is close to instability.", "explain_incorrect": "High-frequency oscillation = insufficient phase margin. The feedback loop has too much phase shift at the unity-gain frequency, satisfying the Barkhausen oscillation criterion."}, {"type": "order", "q": "Rank these reasons for choosing an instrumentation amplifier over a simple differential amplifier, from MOST to LEAST important.", "items": ["Extremely high CMRR", "Very high and balanced input impedances", "Single-resistor adjustable gain", "Low offset voltage drift with temperature"], "answer": [0, 1, 2, 3], "explain_correct": "The primary advantage is CMRR (common-mode rejection), then matched high input impedances (critical for bridge sensors), then convenient single-resistor gain adjustment, then low drift for precision.", "explain_incorrect": "In-amp advantages ranked: CMRR > matched Zin > easy gain setting > low drift."}, {"type": "fill", "q": "Non-inverting amp: R1=2.2k, Rf=20k. What is the closed-loop gain?", "config": {"unit": "", "answer": 10.09, "tolerance": 0.2}, "explain_correct": "Gain = 1 + Rf/R1 = 1 + 20000/2200 = 1 + 9.09 = 10.09.", "explain_incorrect": "Non-inverting gain = 1 + Rf/R1 = 1 + 20k/2.2k = 10.09."}, {"type": "mc", "q": "A peak detector uses an op-amp and diode. When the input drops below the previously detected peak, what happens to the output?", "options": ["Output holds at the peak value (capacitor holds charge)", "Output follows the input down", "Output drops to zero", "Output oscillates"], "answer": 0, "explain_correct": "The diode becomes reverse-biased when the input drops below the capacitor voltage. The capacitor holds its charge (slowly leaking), maintaining the output at the peak value. This is the 'memory' function of a peak detector.", "explain_incorrect": "When input < stored peak, the diode reverse-biases, isolating the storage capacitor. The output holds at the peak value until a higher peak or reset occurs."}, {"type": "mc", "q": "What is the gain-bandwidth product (GBW) of an op-amp, and why does it matter?", "options": ["GBW = Aol * f_unity; it means higher gain = lower bandwidth", "GBW = gain at DC only", "GBW = maximum power bandwidth", "GBW = noise figure times bandwidth"], "answer": 0, "explain_correct": "GBW is constant for most op-amps. If you configure gain of 10, your bandwidth is GBW/10. Gain of 100 gives GBW/100 bandwidth. This is the fundamental speed vs. gain tradeoff.", "explain_incorrect": "Gain-Bandwidth Product is constant: A * BW = GBW. Increasing closed-loop gain proportionally reduces available bandwidth."}, {"type": "slider", "q": "An op-amp has 80dB open-loop gain at DC and is configured with feedback factor beta = 0.1. What is the closed-loop gain in V/V?", "config": {"min": 1, "max": 15, "step": 0.1, "unit": "V/V", "answer": 9.99, "tolerance": 0.2, "label": "Gain"}, "explain_correct": "Aol = 10^(80/20) = 10,000. Acl = Aol/(1 + Aol*beta) = 10000/(1+1000) = 9.99 V/V, very close to 1/beta = 10.", "explain_incorrect": "80dB = 10,000 V/V. Acl = Aol/(1+Aol*beta) = 10000/1001 = 9.99. Feedback makes gain approximately 1/beta = 10."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

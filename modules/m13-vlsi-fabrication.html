@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 13: VLSI & Fabrication - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--red);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:var(--red)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+        @media(max-width:800px){.sim-row{grid-template-columns:1fr}}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--red);cursor:pointer;box-shadow:0 0 10px rgba(239,68,68,0.4)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--red);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1rem 1.5rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;letter-spacing:0.03em}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:700}
+        .gauge-unit{font-size:0.8rem;color:var(--text3);margin-top:0.25rem}
+        .gauge-name{font-size:0.85rem;color:var(--text2);margin-top:0.25rem}
+        .toggle-row{display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;font-family:'Inter',sans-serif}
+        .toggle-btn:hover{background:var(--bg4);color:var(--text)}
+        .toggle-btn.active{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:var(--red)}
+        .step-controls{display:flex;gap:0.5rem;align-items:center;margin:1rem 0}
+        .step-btn{padding:8px 20px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text);cursor:pointer;font-size:0.9rem;font-weight:500;font-family:'Inter',sans-serif;transition:all 0.2s}
+        .step-btn:hover{background:var(--bg4);border-color:rgba(239,68,68,0.3)}
+        .step-btn.primary{background:linear-gradient(135deg,var(--red),var(--amber));border:none;color:#fff}
+        .step-btn.primary:hover{box-shadow:0 4px 15px rgba(239,68,68,0.3)}
+        .step-indicator{font-family:'JetBrains Mono',monospace;color:var(--amber);font-weight:600;font-size:0.95rem;min-width:100px;text-align:center}
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+        .completion-banner{text-align:center;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;background:linear-gradient(180deg,transparent,rgba(16,185,129,0.05))}
+        .completion-banner h2{font-size:1.8rem;margin-bottom:0.5rem;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .completion-banner p{color:var(--text2);max-width:500px;margin:0 auto}
+        .completion-banner a{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--cyan));border:none;color:#fff;text-decoration:none;font-weight:600;margin-top:1.5rem;transition:all 0.2s}
+        .completion-banner a:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(16,185,129,0.3)}
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--red);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.5)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--red)}
+        .t-note{background:rgba(239,68,68,0.08);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+<nav>
+    <a href="../index.html" class="nav-logo"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> CircuitViz</a>
+    <span class="nav-sep">›</span>
+    <a href="../index.html">Modules</a>
+    <span class="nav-sep">›</span>
+    <span class="nav-module">Module 13: VLSI & Fabrication</span>
+</nav>
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 11l7 3 7-3"/><path d="M1 8l7 3 7-3"/><path d="M1 5l7 3 7-3"/><path d="M1 5l7-3 7 3"/></svg> Module 13: VLSI & Fabrication</h1>
+    <p>Step through the chip fabrication process layer by layer, check layout design rules, visualize parasitic effects, and explore 3D chip packages - the final journey from design to silicon.</p>
+</div>
+<div class="lesson-tabs">
+    <div class="lesson-tab active" onclick="showLesson(0)">1. Fabrication Process</div>
+    <div class="lesson-tab" onclick="showLesson(1)">2. DRC Playground</div>
+    <div class="lesson-tab" onclick="showLesson(2)">3. Parasitics Visualizer</div>
+    <div class="lesson-tab" onclick="showLesson(3)">4. Chip Packaging</div>
+    <div class="lesson-tab" onclick="showLesson(4)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+<div class="lesson-content">
+
+<!-- ==================== LESSON 1: FABRICATION PROCESS ==================== -->
+<div class="lesson-panel active" id="lesson0">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 11l7 3 7-3"/><path d="M1 8l7 3 7-3"/><path d="M1 5l7 3 7-3"/><path d="M1 5l7-3 7 3"/></svg> Process Flow Animator</h2>
+        <span class="sim-hint">Step through each fabrication stage - watch the wafer cross-section evolve</span>
+        <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="step-controls">
+        <button class="step-btn" onclick="fabStep(-1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M10 3L5 8l5 5"/></svg> Prev</button>
+        <span class="step-indicator" id="fab-step-label">Step 1 / 10</span>
+        <button class="step-btn" onclick="fabStep(1)">Next <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg></button>
+        <button class="step-btn primary" id="fab-play-btn" onclick="fabTogglePlay()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Play</button>
+    </div>
+    <canvas id="fab-canvas" width="800" height="420"></canvas>
+    <div id="fab-desc" class="info-card" style="margin-top:1rem">
+        <strong>Step 1 - Silicon Substrate:</strong> The process begins with a pure silicon wafer, typically 300mm diameter. The crystalline silicon provides the semiconductor foundation for all transistor structures.
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 2: DRC PLAYGROUND ==================== -->
+<div class="lesson-panel" id="lesson1">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="5" width="12" height="6" rx="1"/><path d="M5 5v3M8 5v3M11 5v3"/></svg> Design Rule Check Playground</h2>
+        <span class="sim-hint">Adjust layout shapes - violations appear instantly when rules are broken</span>
+        <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Minimum Width</span><span class="val" id="drc-minw-val">90 nm</span></div>
+                <input type="range" id="drc-minw" min="22" max="180" step="1" value="90">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Minimum Spacing</span><span class="val" id="drc-mins-val">100 nm</span></div>
+                <input type="range" id="drc-mins" min="30" max="200" step="1" value="100">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Poly Overlap of Diffusion</span><span class="val" id="drc-overlap-val">40 nm</span></div>
+                <input type="range" id="drc-overlap" min="10" max="100" step="1" value="40">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Contact Size</span><span class="val" id="drc-contact-val">65 nm</span></div>
+                <input type="range" id="drc-contact" min="20" max="120" step="1" value="65">
+            </div>
+            <div class="toggle-row">
+                <button class="toggle-btn active" id="drc-tech-90" onclick="setDRCTech('90')">90nm</button>
+                <button class="toggle-btn" id="drc-tech-45" onclick="setDRCTech('45')">45nm</button>
+                <button class="toggle-btn" id="drc-tech-22" onclick="setDRCTech('22')">22nm</button>
+                <button class="toggle-btn" id="drc-tech-7" onclick="setDRCTech('7')">7nm</button>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="drc-pass">8</div><div class="gauge-name">Rules Passed</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="drc-fail">0</div><div class="gauge-name">Violations</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="drc-density">45</div><div class="gauge-unit">%</div><div class="gauge-name">Metal Density</div></div>
+            </div>
+            <div class="info-card">
+                <strong>Design Rule Check (DRC):</strong> Every fabrication process has minimum feature sizes. Shapes that are too narrow, too close, or have insufficient overlap will fail manufacturing. DRC tools check thousands of rules automatically. Violations must be fixed before tapeout. Smaller technology nodes have tighter rules.
+            </div>
+        </div>
+        <div>
+            <canvas id="drc-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 3: PARASITICS VISUALIZER ==================== -->
+<div class="lesson-panel" id="lesson2">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z" opacity="0.4"/><path d="M4 12l8-8" stroke-dasharray="2 2"/></svg> Parasitics Visualizer</h2>
+        <span class="sim-hint">See hidden R, C, L in your layout that slow down signals</span>
+        <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Wire Length</span><span class="val" id="par-len-val">100 µm</span></div>
+                <input type="range" id="par-len" min="10" max="500" step="5" value="100">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Wire Width</span><span class="val" id="par-wid-val">200 nm</span></div>
+                <input type="range" id="par-wid" min="50" max="1000" step="10" value="200">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Metal Layer</span><span class="val" id="par-layer-val">Metal 1</span></div>
+                <input type="range" id="par-layer" min="1" max="8" step="1" value="1">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Neighbor Spacing</span><span class="val" id="par-space-val">200 nm</span></div>
+                <input type="range" id="par-space" min="50" max="1000" step="10" value="200">
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="par-r">5.2</div><div class="gauge-unit">Ω</div><div class="gauge-name">R<sub>wire</sub></div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="par-c">12</div><div class="gauge-unit">fF</div><div class="gauge-name">C<sub>total</sub></div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--purple)" id="par-l">0.1</div><div class="gauge-unit">pH</div><div class="gauge-name">L<sub>wire</sub></div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="par-delay">0.06</div><div class="gauge-unit">ps</div><div class="gauge-name">RC Delay</div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula">τ = R × C = <span id="par-rc-formula" style="color:var(--red)">0.06 ps</span></div>
+            </div>
+            <div class="info-card">
+                <strong>Parasitic Effects:</strong> Every wire has resistance (slows current), capacitance to neighbors and substrate (stores charge, causes crosstalk), and inductance (opposes current changes at high frequency). As technology shrinks, wire parasitics increasingly dominate over gate delay. Higher metal layers are thicker with lower resistance - used for long-distance routing.
+            </div>
+        </div>
+        <div>
+            <canvas id="par-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 4: CHIP PACKAGING ==================== -->
+<div class="lesson-panel" id="lesson3">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 5l6-3 6 3v6l-6 3-6-3z"/><path d="M2 5l6 3 6-3"/><path d="M8 8v6"/></svg> 3D Package Explorer</h2>
+        <span class="sim-hint">Click package types to see cross-section with die, bond wires, and substrate</span>
+        <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="toggle-row">
+        <button class="toggle-btn active" id="pkg-qfp" onclick="selectPackage('qfp')">QFP</button>
+        <button class="toggle-btn" id="pkg-bga" onclick="selectPackage('bga')">BGA</button>
+        <button class="toggle-btn" id="pkg-flipchip" onclick="selectPackage('flipchip')">Flip-Chip</button>
+        <button class="toggle-btn" id="pkg-chiplet" onclick="selectPackage('chiplet')">Chiplet / 2.5D</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <canvas id="pkg-canvas" width="560" height="400"></canvas>
+        </div>
+        <div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="pkg-pins">208</div><div class="gauge-name">Pin Count</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="pkg-thermal">15</div><div class="gauge-unit">°C/W</div><div class="gauge-name">Thermal R</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="pkg-bw">10</div><div class="gauge-unit">GB/s</div><div class="gauge-name">I/O Bandwidth</div></div>
+            </div>
+            <div id="pkg-desc" class="info-card">
+                <strong>QFP (Quad Flat Package):</strong> Leads extend from all four sides of the package. The die is attached to a lead frame with wire bonds connecting pads to pins. Affordable, easy to solder, but limited pin count and higher inductance. Common for microcontrollers and mid-range ICs.
+            </div>
+            <div class="info-card">
+                <strong>Packaging Journey:</strong> The bare silicon die must be protected and connected to the outside world. Packaging provides: mechanical protection, electrical connections (bond wires or bumps), thermal dissipation (heat spreaders), and signal integrity (controlled impedance). Advanced packages like flip-chip and 2.5D/3D stacking enable higher performance.
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+</div><!-- end lesson-content -->
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m12-digital-ic.html">← Module 12: Digital IC Design</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m14-memory-compilers.html">Next: Module 14 - Memory Compilers →</a>
+</div>
+
+<div class="completion-banner">
+    <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 6l7-4 7 4-7 4z"/><path d="M4 8v4c0 1 2 2 4 2s4-1 4-2V8"/><path d="M14 6v5"/></svg> Course Complete!</h2>
+    <p>You've journeyed from Ohm's law to chip fabrication. All 13 modules are now available - go back and explore any topic in depth.</p>
+    <a href="../index.html">← Back to All Modules</a>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+function showLesson(n){
+    document.querySelectorAll('.lesson-panel').forEach((p,i)=>{p.classList.toggle('active',i===n)});
+    document.querySelectorAll('.lesson-tab').forEach((t,i)=>{t.classList.toggle('active',i===n)});
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+}
+
+/* ============================================================
+   LESSON 1: FABRICATION PROCESS FLOW
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('fab-canvas'),ctx=canvas.getContext('2d');
+    let currentStep=0,playing=false,playTimer=null;
+    const totalSteps=10;
+
+    const steps=[
+        {name:'Silicon Substrate',desc:'<strong>Step 1 - Silicon Substrate:</strong> The process begins with a pure silicon wafer, typically 300mm diameter. The crystalline silicon provides the semiconductor foundation for all transistor structures.'},
+        {name:'Oxidation',desc:'<strong>Step 2 - Thermal Oxidation:</strong> The wafer is heated in an oxygen furnace to grow a thin layer of silicon dioxide (SiO₂). This oxide serves as an insulator and protective mask for subsequent processing steps.'},
+        {name:'Photoresist Coating',desc:'<strong>Step 3 - Photoresist:</strong> A light-sensitive polymer (photoresist) is spin-coated onto the wafer surface. The wafer spins at high speed to create a uniform thin film.'},
+        {name:'Lithography',desc:'<strong>Step 4 - Photolithography:</strong> UV light shines through a mask (reticle) containing the circuit pattern. Exposed photoresist becomes soluble (positive resist) and is washed away, transferring the pattern to the wafer.'},
+        {name:'Etching',desc:'<strong>Step 5 - Etching:</strong> The exposed oxide is removed by chemical (wet) or plasma (dry) etching. The remaining photoresist protects areas that should stay. This creates windows in the oxide for doping.'},
+        {name:'Ion Implantation',desc:'<strong>Step 6 - Ion Implantation:</strong> Dopant atoms (boron for P-type, phosphorus for N-type) are accelerated and shot into the silicon through the etched windows. This creates the source, drain, and well regions of transistors.'},
+        {name:'Polysilicon Gate',desc:'<strong>Step 7 - Gate Formation:</strong> A thin gate oxide is grown, then polysilicon is deposited and patterned to form transistor gates. The gate controls the channel between source and drain. This is the most critical feature.'},
+        {name:'Metal Deposition',desc:'<strong>Step 8 - Metallization:</strong> Metal layers (copper or aluminum) are deposited and patterned to create interconnect wiring. Multiple metal layers (6-15+) connect billions of transistors. Each layer is separated by insulating dielectric.'},
+        {name:'Via Formation',desc:'<strong>Step 9 - Vias & Contacts:</strong> Vertical connections (vias) are etched and filled with metal to connect different layers. Contacts connect metal to the transistor level. This creates the 3D wiring network.'},
+        {name:'Passivation',desc:'<strong>Step 10 - Passivation & Pads:</strong> A protective layer covers the chip. Bond pad openings are etched for external connections. The wafer is tested, diced into individual chips, and packaged.'}
+    ];
+
+    window.fabStep=function(dir){
+        currentStep=Math.max(0,Math.min(totalSteps-1,currentStep+dir));
+        document.getElementById('fab-step-label').textContent='Step '+(currentStep+1)+' / '+totalSteps;
+        document.getElementById('fab-desc').innerHTML=steps[currentStep].desc;
+    };
+    window.fabTogglePlay=function(){
+        playing=!playing;
+        document.getElementById('fab-play-btn').textContent=playing?'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" stroke="none"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" stroke="none"/></svg> Pause':'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Play';
+        if(playing){
+            playTimer=setInterval(()=>{
+                if(currentStep<totalSteps-1){fabStep(1);}
+                else{playing=false;document.getElementById('fab-play-btn').textContent='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Play';clearInterval(playTimer);}
+            },2500);
+        } else {clearInterval(playTimer);}
+    };
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    const layerPalette={
+        silicon:'#6366f1',oxide:_tc().text2,photoresist:'#f472b6',
+        ntype:_tc().cyan,ptype:_tc().red,poly:_tc().amber,
+        metal1:_tc().blue,metal2:_tc().green,via:(document.documentElement.getAttribute('data-theme')==='light'?'#334155':'#e2e8f0'),
+        passivation:_tc().purple,dielectric:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155')
+    };
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+
+        const m=30,crossH=h-2*m;
+        const waferTop=m+60,waferH=crossH-60;
+        const left=m,right=w-m;
+        const waferW=right-left;
+
+        // Title
+        ctx.fillStyle=_tc().text;ctx.font='bold 14px Inter';ctx.textAlign='center';
+        ctx.fillText(steps[currentStep].name,w/2,m+15);
+
+        // Progress bar
+        const pbY=m+30,pbH=6;
+        ctx.fillStyle=_tc().bg3;
+        ctx.beginPath();ctx.roundRect(left,pbY,waferW,pbH,3);ctx.fill();
+        ctx.fillStyle=_tc().red;
+        ctx.beginPath();ctx.roundRect(left,pbY,waferW*(currentStep+1)/totalSteps,pbH,3);ctx.fill();
+
+        // Silicon substrate (always present)
+        const siTop=waferTop+waferH*0.5,siBot=waferTop+waferH;
+        ctx.fillStyle=layerPalette.silicon;
+        ctx.fillRect(left,siTop,waferW,siBot-siTop);
+        ctx.fillStyle='rgba(255,255,255,0.08)';
+        // Crystal lattice pattern
+        for(let x=left;x<right;x+=20){
+            for(let y=siTop;y<siBot;y+=20){
+                ctx.fillRect(x+8,y+8,3,3);
+            }
+        }
+        ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='11px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Silicon (Si)',w/2,siBot-10);
+
+        // Layer-by-layer build-up based on step
+        const oxH=18, prH=12, polyH=14, metalH=16, viaH=10, passH=10;
+
+        if(currentStep>=1){
+            // Oxide layer
+            const oxTop=siTop-oxH;
+            ctx.fillStyle=layerPalette.oxide;ctx.globalAlpha=0.8;
+            ctx.fillRect(left,oxTop,waferW,oxH);ctx.globalAlpha=1;
+            ctx.fillStyle='#fff';ctx.font='9px JetBrains Mono';ctx.textAlign='left';
+            ctx.fillText('SiO₂',left+5,oxTop+12);
+        }
+
+        if(currentStep>=2){
+            // Photoresist on top of oxide
+            const prTop=siTop-oxH-prH;
+            ctx.fillStyle=layerPalette.photoresist;ctx.globalAlpha=0.7;
+            ctx.fillRect(left,prTop,waferW,prH);ctx.globalAlpha=1;
+            ctx.fillStyle='#fff';ctx.font='9px JetBrains Mono';ctx.textAlign='left';
+            ctx.fillText('Photoresist',left+5,prTop+10);
+        }
+
+        if(currentStep>=3){
+            // Lithography - UV light arrows and mask pattern
+            const prTop=siTop-oxH-prH;
+            // Mask openings (remove photoresist in exposed areas)
+            ctx.fillStyle=_tc().bg;
+            const openings=[[0.2,0.12],[0.5,0.15],[0.75,0.1]];
+            openings.forEach(([pos,wid])=>{
+                ctx.fillRect(left+waferW*pos,prTop,waferW*wid,prH);
+            });
+            // UV arrows
+            ctx.strokeStyle='rgba(167,139,250,0.6)';ctx.lineWidth=1;
+            for(let i=0;i<8;i++){
+                const ax=left+waferW*(i+0.5)/8;
+                const ay=prTop-40;
+                ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax,prTop-5);ctx.stroke();
+                ctx.beginPath();ctx.moveTo(ax-3,prTop-10);ctx.lineTo(ax,prTop-5);ctx.lineTo(ax+3,prTop-10);ctx.fill();
+            }
+            ctx.fillStyle=_tc().purple;ctx.font='10px Inter';ctx.textAlign='center';
+            ctx.fillText('UV Light ↓',w/2,prTop-45);
+        }
+
+        if(currentStep>=4){
+            // Etching - oxide removed where photoresist was removed
+            const oxTop=siTop-oxH;
+            const openings=[[0.2,0.12],[0.5,0.15],[0.75,0.1]];
+            ctx.fillStyle=_tc().bg;
+            openings.forEach(([pos,wid])=>{
+                ctx.fillRect(left+waferW*pos,oxTop,waferW*wid,oxH);
+            });
+            // Etch indicators
+            ctx.fillStyle='rgba(239,68,68,0.6)';ctx.font='9px Inter';ctx.textAlign='center';
+            openings.forEach(([pos,wid])=>{
+                ctx.fillText('etched',left+waferW*(pos+wid/2),oxTop+oxH/2+3);
+            });
+        }
+
+        if(currentStep>=5){
+            // Ion implantation - doped regions in silicon
+            const openings=[[0.2,0.12],[0.5,0.15],[0.75,0.1]];
+            const dopTypes=['n+','p+','n+'];
+            const dopColors=[layerPalette.ntype,layerPalette.ptype,layerPalette.ntype];
+            openings.forEach(([pos,wid],i)=>{
+                ctx.fillStyle=dopColors[i];ctx.globalAlpha=0.4;
+                ctx.fillRect(left+waferW*pos,siTop,waferW*wid,25);
+                ctx.globalAlpha=1;
+                ctx.fillStyle='#fff';ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+                ctx.fillText(dopTypes[i],left+waferW*(pos+wid/2),siTop+15);
+            });
+            // Implant arrows
+            ctx.fillStyle='rgba(6,182,212,0.5)';
+            for(let i=0;i<15;i++){
+                const ax=left+waferW*Math.random();
+                const ay=siTop-oxH-prH-20+Math.random()*20;
+                ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax-2,ay-6);ctx.lineTo(ax+2,ay-6);ctx.fill();
+            }
+        }
+
+        if(currentStep>=6){
+            // Polysilicon gate - photoresist and old layers removed, gate drawn
+            // Clean surface first (remove resist)
+            const gateY=siTop-8;
+            // Thin gate oxide
+            ctx.fillStyle='rgba(148,163,184,0.5)';
+            ctx.fillRect(left,gateY,waferW,4);
+            // Poly gates at specific positions
+            ctx.fillStyle=layerPalette.poly;
+            const gates=[[0.22,0.06],[0.55,0.06],[0.77,0.06]];
+            gates.forEach(([pos,wid])=>{
+                ctx.fillRect(left+waferW*pos,gateY-polyH,waferW*wid,polyH);
+            });
+            ctx.fillStyle=_tc().amber;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText('Poly Gates',w/2,gateY-polyH-5);
+        }
+
+        if(currentStep>=7){
+            // Metal 1 layer
+            const m1Y=siTop-oxH-30;
+            ctx.fillStyle=layerPalette.dielectric;ctx.globalAlpha=0.4;
+            ctx.fillRect(left,m1Y-5,waferW,25);ctx.globalAlpha=1;
+            ctx.fillStyle=layerPalette.metal1;
+            const m1Wires=[[0.05,0.25],[0.4,0.2],[0.7,0.25]];
+            m1Wires.forEach(([pos,wid])=>{
+                ctx.fillRect(left+waferW*pos,m1Y,waferW*wid,metalH);
+            });
+            ctx.fillStyle='#fff';ctx.font='9px JetBrains Mono';ctx.textAlign='left';
+            ctx.fillText('Metal 1 (Cu)',left+5,m1Y+11);
+
+            if(currentStep>=8){
+                // Metal 2 layer + vias
+                const m2Y=m1Y-30;
+                ctx.fillStyle=layerPalette.dielectric;ctx.globalAlpha=0.3;
+                ctx.fillRect(left,m2Y-5,waferW,25);ctx.globalAlpha=1;
+                ctx.fillStyle=layerPalette.metal2;
+                const m2Wires=[[0.1,0.35],[0.55,0.35]];
+                m2Wires.forEach(([pos,wid])=>{
+                    ctx.fillRect(left+waferW*pos,m2Y,waferW*wid,metalH);
+                });
+                // Vias
+                ctx.fillStyle=layerPalette.via;
+                [[0.15],[0.45],[0.6],[0.8]].forEach(([pos])=>{
+                    ctx.fillRect(left+waferW*pos-4,m1Y-15,8,15);
+                });
+                ctx.fillStyle='#fff';ctx.font='9px JetBrains Mono';ctx.textAlign='left';
+                ctx.fillText('Metal 2',left+5,m2Y+11);
+                ctx.fillStyle=_tc().text2;ctx.font='8px Inter';
+                ctx.fillText('Via',left+waferW*0.15+8,m1Y-8);
+            }
+        }
+
+        if(currentStep>=9){
+            // Passivation + bond pads
+            const passY=siTop-oxH-75;
+            ctx.fillStyle=layerPalette.passivation;ctx.globalAlpha=0.25;
+            ctx.fillRect(left,passY,waferW,10);ctx.globalAlpha=1;
+            ctx.fillStyle=_tc().purple;ctx.font='9px JetBrains Mono';ctx.textAlign='left';
+            ctx.fillText('Passivation',left+5,passY+8);
+            // Bond pads
+            ctx.fillStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#4a5568':'#d4d4d8');
+            [[0.15,0.08],[0.45,0.08],[0.75,0.08]].forEach(([pos,wid])=>{
+                ctx.fillRect(left+waferW*pos,passY-15,waferW*wid,15);
+                ctx.strokeStyle=_tc().amber;ctx.lineWidth=1;
+                ctx.strokeRect(left+waferW*pos,passY-15,waferW*wid,15);
+            });
+            ctx.fillStyle=_tc().text;ctx.font='8px Inter';ctx.textAlign='center';
+            ctx.fillText('Bond Pads',w/2,passY-20);
+        }
+
+        // Layer legend on right
+        const legX=right-90,legY=waferTop+10;
+        ctx.fillStyle=_tc().text3;ctx.font='bold 9px Inter';ctx.textAlign='left';
+        ctx.fillText('LAYERS:',legX,legY);
+        const legend=[
+            ['Silicon',layerPalette.silicon],['SiO₂',layerPalette.oxide],
+            ['Photoresist',layerPalette.photoresist],['N-type',layerPalette.ntype],
+            ['P-type',layerPalette.ptype],['Poly',layerPalette.poly],
+            ['Metal 1',layerPalette.metal1],['Metal 2',layerPalette.metal2]
+        ];
+        legend.forEach(([name,color],i)=>{
+            const ly=legY+14+i*14;
+            ctx.fillStyle=color;ctx.fillRect(legX,ly-6,10,10);
+            ctx.fillStyle=_tc().text3;ctx.font='8px Inter';
+            ctx.fillText(name,legX+14,ly+2);
+        });
+
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+/* ============================================================
+   LESSON 2: DRC PLAYGROUND
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('drc-canvas'),ctx=canvas.getContext('2d');
+    const slMinW=document.getElementById('drc-minw'),slMinS=document.getElementById('drc-mins');
+    const slOverlap=document.getElementById('drc-overlap'),slContact=document.getElementById('drc-contact');
+    let tech='90';
+
+    const techRules={
+        '90':{minW:90,minS:100,overlap:40,contact:65},
+        '45':{minW:45,minS:55,overlap:20,contact:40},
+        '22':{minW:22,minS:28,overlap:12,contact:22},
+        '7':{minW:7,minS:10,overlap:5,contact:10}
+    };
+
+    window.setDRCTech=function(t){
+        tech=t;
+        document.querySelectorAll('#lesson1 .toggle-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById('drc-tech-'+t).classList.add('active');
+        const r=techRules[t];
+        slMinW.value=r.minW;slMinS.value=r.minS;slOverlap.value=r.overlap;slContact.value=r.contact;
+        updateDRC();
+    };
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    function updateDRC(){
+        const minW=+slMinW.value,minS=+slMinS.value,overlap=+slOverlap.value,contact=+slContact.value;
+        document.getElementById('drc-minw-val').textContent=minW+' nm';
+        document.getElementById('drc-mins-val').textContent=minS+' nm';
+        document.getElementById('drc-overlap-val').textContent=overlap+' nm';
+        document.getElementById('drc-contact-val').textContent=contact+' nm';
+
+        // Check rules
+        const r=techRules[tech];
+        let pass=0,fail=0;
+        // 8 rules: minW metal, minW poly, minS metal, minS poly, overlap, contact size, enclosure, density
+        if(minW>=r.minW)pass++;else fail++;
+        if(minW*0.8>=r.minW*0.7)pass++;else fail++;
+        if(minS>=r.minS)pass++;else fail++;
+        if(minS*0.9>=r.minS*0.8)pass++;else fail++;
+        if(overlap>=r.overlap)pass++;else fail++;
+        if(contact>=r.contact)pass++;else fail++;
+        if(contact<=minW*0.8)pass++;else fail++;
+        const density=35+minW/5;
+        if(density>20&&density<80)pass++;else fail++;
+
+        document.getElementById('drc-pass').textContent=pass;
+        document.getElementById('drc-fail').textContent=fail;
+        document.getElementById('drc-density').textContent=density.toFixed(0);
+        document.getElementById('drc-pass').style.color=pass===8?_tc().green:_tc().amber;
+        document.getElementById('drc-fail').style.color=fail===0?_tc().green:_tc().red;
+    }
+
+    [slMinW,slMinS,slOverlap,slContact].forEach(s=>s.addEventListener('input',updateDRC));
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+        const r=techRules[tech];
+        const minW=+slMinW.value,minS=+slMinS.value,overlap=+slOverlap.value,contact=+slContact.value;
+
+        const m=30;
+        // Draw a stylized layout view
+        const scale=2; // pixels per nm at 90nm; scale adjusts
+        const sf=90/r.minW;
+
+        // Grid
+        ctx.strokeStyle='rgba(30,41,59,0.3)';ctx.lineWidth=0.5;
+        for(let x=m;x<w-m;x+=20){ctx.beginPath();ctx.moveTo(x,m);ctx.lineTo(x,h-m);ctx.stroke();}
+        for(let y=m;y<h-m;y+=20){ctx.beginPath();ctx.moveTo(m,y);ctx.lineTo(w-m,y);ctx.stroke();}
+
+        // Metal wires (horizontal)
+        const wireW=minW*sf/90*3;
+        const wireS=minS*sf/90*3;
+        const wireY1=h*0.3, wireY2=wireY1+wireW+wireS, wireY3=wireY2+wireW+wireS;
+        const wires=[wireY1,wireY2,wireY3];
+
+        wires.forEach((wy,i)=>{
+            ctx.fillStyle='rgba(59,130,246,0.4)';
+            ctx.fillRect(m+20,wy,w-2*m-40,wireW);
+            ctx.strokeStyle='rgba(59,130,246,0.7)';ctx.lineWidth=1;
+            ctx.strokeRect(m+20,wy,w-2*m-40,wireW);
+        });
+
+        // Spacing violations
+        const actualSpacing=wireS;
+        const minSpacingPx=r.minS*sf/90*3;
+        if(wireS<minSpacingPx){
+            // Draw violation markers between wires
+            for(let i=0;i<wires.length-1;i++){
+                const y1=wires[i]+wireW,y2=wires[i+1];
+                ctx.strokeStyle=_tc().red;ctx.lineWidth=2;ctx.setLineDash([4,4]);
+                ctx.beginPath();ctx.moveTo(w/2-20,y1);ctx.lineTo(w/2-20,y2);ctx.stroke();
+                ctx.beginPath();ctx.moveTo(w/2+20,y1);ctx.lineTo(w/2+20,y2);ctx.stroke();
+                ctx.setLineDash([]);
+                // X marker
+                ctx.fillStyle=_tc().red;ctx.font='bold 16px Inter';ctx.textAlign='center';
+                ctx.fillText('[X]',w/2,(y1+y2)/2+5);
+                ctx.font='9px JetBrains Mono';
+                ctx.fillText('spacing violation',w/2,(y1+y2)/2+18);
+            }
+        } else {
+            // Green check
+            for(let i=0;i<wires.length-1;i++){
+                const y1=wires[i]+wireW,y2=wires[i+1];
+                ctx.fillStyle=_tc().green;ctx.font='bold 12px Inter';ctx.textAlign='center';
+                ctx.fillText('[OK]',w/2,(y1+y2)/2+4);
+            }
+        }
+
+        // Width check
+        if(wireW<r.minW*sf/90*3*0.9){
+            ctx.fillStyle=_tc().red;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='left';
+            ctx.fillText('[!] Width < min',m+25,wires[0]-5);
+        }
+
+        // Poly gate (vertical)
+        const polyX=w*0.35, polyW=minW*sf/90*2.5;
+        ctx.fillStyle='rgba(245,158,11,0.4)';
+        ctx.fillRect(polyX,h*0.55,polyW,h*0.3);
+        ctx.strokeStyle='rgba(245,158,11,0.7)';ctx.lineWidth=1;
+        ctx.strokeRect(polyX,h*0.55,polyW,h*0.3);
+        ctx.fillStyle=_tc().amber;ctx.font='9px Inter';ctx.textAlign='center';
+        ctx.fillText('Poly',polyX+polyW/2,h*0.55-5);
+
+        // Diffusion
+        const diffX=polyX-20, diffW=polyW+40+overlap*sf/90*2;
+        ctx.fillStyle='rgba(6,182,212,0.25)';
+        ctx.fillRect(diffX,h*0.6,diffW,h*0.2);
+        ctx.strokeStyle='rgba(6,182,212,0.5)';ctx.lineWidth=1;
+        ctx.strokeRect(diffX,h*0.6,diffW,h*0.2);
+        ctx.fillStyle=_tc().cyan;ctx.font='9px Inter';ctx.textAlign='center';
+        ctx.fillText('N-Diff',diffX+diffW/2,h*0.6-5);
+
+        // Overlap check
+        const actualOverlap=(diffW-polyW)/2;
+        const minOverlapPx=r.overlap*sf/90*2;
+        if(actualOverlap<minOverlapPx){
+            ctx.fillStyle=_tc().red;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText('[!] Overlap violation',polyX+polyW/2,h*0.85+15);
+        }
+
+        // Contact
+        const ctX=w*0.65, ctY=h*0.65, ctS=contact*sf/90*2.5;
+        ctx.fillStyle='rgba(255,255,255,0.5)';
+        ctx.fillRect(ctX,ctY,ctS,ctS);
+        ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=1;
+        ctx.strokeRect(ctX,ctY,ctS,ctS);
+        ctx.fillStyle=_tc().text2;ctx.font='9px Inter';ctx.textAlign='center';
+        ctx.fillText('Contact',ctX+ctS/2,ctY-5);
+
+        // Tech node label
+        ctx.fillStyle=_tc().text3;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='right';
+        ctx.fillText(tech+'nm Process Rules',w-m-5,m+15);
+
+        // Rule summary at bottom
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='center';
+        ctx.fillText('Min Width: '+r.minW+'nm | Min Space: '+r.minS+'nm | Min Overlap: '+r.overlap+'nm | Contact: '+r.contact+'nm',w/2,h-m+10);
+
+        requestAnimationFrame(draw);
+    }
+    updateDRC();draw();
+})();
+
+/* ============================================================
+   LESSON 3: PARASITICS VISUALIZER
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('par-canvas'),ctx=canvas.getContext('2d');
+    const slLen=document.getElementById('par-len'),slWid=document.getElementById('par-wid');
+    const slLayer=document.getElementById('par-layer'),slSpace=document.getElementById('par-space');
+    let t=0;
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    function getPar(){
+        const len=+slLen.value, wid=+slWid.value, layer=+slLayer.value, space=+slSpace.value;
+        // Resistance: R = rho * L / (W * T), thicker for higher layers
+        const thickness=50+layer*30; // nm
+        const rhoM=0.0175; // copper resistivity in Ohm*um
+        const R=rhoM*len/(wid/1000*thickness/1000);
+        // Capacitance: C_ground + C_coupling
+        const eps0=8.854e-6; // fF/um
+        const epsR=3.5;
+        const Cground=eps0*epsR*len*(wid/1000)/(0.3+layer*0.2);
+        const Ccoupling=eps0*epsR*len*(thickness/1000)/(space/1000)*2;
+        const Ctotal=Cground+Ccoupling;
+        // Inductance (rough)
+        const L=0.2*len*Math.log(2*len/(wid/1000+thickness/1000));
+        const delay=0.35*R*Ctotal;
+        return {len,wid,layer,space,R,Ctotal,Cground,Ccoupling,L,delay,thickness};
+    }
+
+    function update(){
+        const p=getPar();
+        document.getElementById('par-len-val').textContent=p.len+' µm';
+        document.getElementById('par-wid-val').textContent=p.wid+' nm';
+        document.getElementById('par-layer-val').textContent='Metal '+p.layer;
+        document.getElementById('par-space-val').textContent=p.space+' nm';
+        document.getElementById('par-r').textContent=p.R<100?p.R.toFixed(1):p.R.toFixed(0);
+        document.getElementById('par-c').textContent=p.Ctotal.toFixed(1);
+        document.getElementById('par-l').textContent=p.L.toFixed(1);
+        document.getElementById('par-delay').textContent=p.delay<1?p.delay.toFixed(2):p.delay.toFixed(1);
+        document.getElementById('par-rc-formula').textContent=p.delay.toFixed(2)+' ps';
+    }
+
+    [slLen,slWid,slLayer,slSpace].forEach(s=>s.addEventListener('input',update));
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+        const p=getPar();
+        t+=0.02;
+
+        const m=40;
+        // Cross-section view (top half)
+        const csH=h*0.45;
+        const wireY=m+csH*0.35;
+        const wireH=Math.max(8,Math.min(30,p.thickness/10));
+        const wireW=Math.max(60,Math.min(w-2*m-60,p.len/500*(w-2*m)));
+        const wireX=w/2-wireW/2;
+        const neighborSpacePx=Math.max(15,Math.min(80,p.space/1000*80));
+
+        // Substrate
+        ctx.fillStyle='rgba(99,102,241,0.15)';
+        ctx.fillRect(m,wireY+wireH+30,w-2*m,csH-wireY-wireH+m-30);
+        ctx.fillStyle=_tc().purple;ctx.font='10px Inter';ctx.textAlign='center';
+        ctx.fillText('Silicon Substrate',w/2,wireY+wireH+50);
+
+        // Dielectric
+        ctx.fillStyle='rgba(51,65,85,0.3)';
+        ctx.fillRect(m,wireY-10,w-2*m,wireH+40);
+        ctx.fillStyle=_tc().text3;ctx.font='9px Inter';ctx.textAlign='left';
+        ctx.fillText('ILD (k=3.5)',m+5,wireY+wireH+20);
+
+        // Main wire
+        ctx.fillStyle='rgba(59,130,246,0.7)';
+        ctx.fillRect(wireX,wireY,wireW,wireH);
+        ctx.strokeStyle=_tc().blue;ctx.lineWidth=1.5;
+        ctx.strokeRect(wireX,wireY,wireW,wireH);
+        ctx.fillStyle='#fff';ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Metal '+p.layer+' Wire',w/2,wireY-5);
+
+        // Neighbor wires
+        ctx.fillStyle='rgba(148,163,184,0.3)';
+        const nw=wireW*0.6;
+        ctx.fillRect(wireX-neighborSpacePx-nw,wireY,nw,wireH);
+        ctx.fillRect(wireX+wireW+neighborSpacePx,wireY,nw,wireH);
+        ctx.strokeStyle='rgba(148,163,184,0.5)';ctx.lineWidth=1;
+        ctx.strokeRect(wireX-neighborSpacePx-nw,wireY,nw,wireH);
+        ctx.strokeRect(wireX+wireW+neighborSpacePx,wireY,nw,wireH);
+
+        // Parasitic R - along wire
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=1.5;
+        const rY=wireY+wireH/2;
+        ctx.beginPath();ctx.moveTo(wireX+10,rY);
+        for(let i=0;i<8;i++){
+            const rx=wireX+10+i*(wireW-20)/8;
+            ctx.lineTo(rx+(wireW-20)/16,rY-(i%2===0?6:-6));
+        }
+        ctx.lineTo(wireX+wireW-10,rY);ctx.stroke();
+        ctx.fillStyle=_tc().amber;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('R='+p.R.toFixed(1)+'Ω',w/2,wireY+wireH/2-12);
+
+        // Parasitic C to ground - field lines down
+        ctx.strokeStyle='rgba(6,182,212,0.5)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+        for(let i=0;i<5;i++){
+            const cx=wireX+wireW*(i+0.5)/5;
+            ctx.beginPath();ctx.moveTo(cx,wireY+wireH);ctx.lineTo(cx,wireY+wireH+30);ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.fillStyle=_tc().cyan;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Cground='+p.Cground.toFixed(1)+'fF',w/2,wireY+wireH+42);
+
+        // Parasitic C to neighbors - field lines sideways
+        ctx.strokeStyle='rgba(16,185,129,0.5)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+        for(let i=0;i<3;i++){
+            const cy=wireY+wireH*(i+0.5)/3;
+            ctx.beginPath();ctx.moveTo(wireX,cy);ctx.lineTo(wireX-neighborSpacePx,cy);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(wireX+wireW,cy);ctx.lineTo(wireX+wireW+neighborSpacePx,cy);ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.fillStyle=_tc().green;ctx.font='9px JetBrains Mono';
+        ctx.fillText('Cc='+p.Ccoupling.toFixed(1)+'fF',wireX-neighborSpacePx/2-nw/2,wireY-5);
+
+        // --- RC DELAY WAVEFORM (bottom half) ---
+        const wfTop=h*0.55,wfBot=h-20,wfH=wfBot-wfTop;
+        const wfLeft=m+30,wfRight=w-m;
+        ctx.strokeStyle=_tc().border;ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(wfLeft,wfTop);ctx.lineTo(wfLeft,wfBot);ctx.lineTo(wfRight,wfBot);ctx.stroke();
+
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='center';
+        ctx.fillText('Signal at wire output (RC delay effect)',w/2,wfTop-5);
+
+        // Input step (ideal)
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=1.5;ctx.setLineDash([5,5]);
+        ctx.beginPath();
+        const stepX=wfLeft+(wfRight-wfLeft)*0.2;
+        ctx.moveTo(wfLeft,wfBot-5);ctx.lineTo(stepX,wfBot-5);ctx.lineTo(stepX,wfTop+10);ctx.lineTo(wfRight,wfTop+10);
+        ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle=_tc().green;ctx.font='9px Inter';ctx.textAlign='left';
+        ctx.fillText('Input (ideal)',wfLeft+5,wfTop+20);
+
+        // Output with RC delay (exponential rise)
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=2.5;ctx.beginPath();
+        const tau=p.delay*2; // scale for visibility
+        for(let px=wfLeft;px<=wfRight;px++){
+            const xNorm=(px-wfLeft)/(wfRight-wfLeft);
+            const tNorm=(xNorm-0.2)*5; // time in tau units
+            let v;
+            if(tNorm<0)v=0;
+            else v=1-Math.exp(-tNorm/Math.max(0.1,tau/2));
+            const y=wfBot-5-v*(wfH-15);
+            px===wfLeft?ctx.moveTo(px,y):ctx.lineTo(px,y);
+        }
+        ctx.stroke();
+        ctx.fillStyle=_tc().amber;ctx.font='9px Inter';ctx.textAlign='left';
+        ctx.fillText('Output (RC delayed)',wfLeft+5,wfTop+35);
+
+        // Tau marker
+        const tauPx=stepX+(wfRight-stepX)*0.2*Math.min(tau,3)/3;
+        ctx.strokeStyle=_tc().red;ctx.lineWidth=1;ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.moveTo(tauPx,wfTop);ctx.lineTo(tauPx,wfBot);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=_tc().red;ctx.font='bold 9px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('τ='+p.delay.toFixed(2)+'ps',tauPx,wfBot+12);
+
+        requestAnimationFrame(draw);
+    }
+    update();draw();
+})();
+
+/* ============================================================
+   LESSON 4: CHIP PACKAGING
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('pkg-canvas'),ctx=canvas.getContext('2d');
+    let pkgType='qfp',t=0;
+
+    const pkgData={
+        qfp:{pins:208,thermal:15,bw:10,desc:'<strong>QFP (Quad Flat Package):</strong> Leads extend from all four sides of the package. The die is attached to a lead frame with wire bonds connecting pads to pins. Affordable, easy to solder, but limited pin count and higher inductance. Common for microcontrollers and mid-range ICs.'},
+        bga:{pins:625,thermal:8,bw:50,desc:'<strong>BGA (Ball Grid Array):</strong> Solder balls on the bottom provide connections. Much higher pin density than QFP. Better thermal performance due to direct heat path through balls. Self-aligning during reflow soldering. Standard for processors and complex ICs.'},
+        flipchip:{pins:2000,thermal:4,bw:200,desc:'<strong>Flip-Chip:</strong> The die is flipped upside down and connected directly to the substrate via tiny solder bumps (C4 bumps). Shortest possible interconnects give lowest inductance and best signal integrity. Used in high-performance CPUs and GPUs.'},
+        chiplet:{pins:5000,thermal:3,bw:1000,desc:'<strong>Chiplet / 2.5D Packaging:</strong> Multiple smaller dies (chiplets) are placed on a silicon interposer or organic substrate. Each chiplet can use a different process node. Connected via Through-Silicon Vias (TSVs) or micro-bumps. Used in AMD EPYC, Apple M-series, and advanced AI chips.'}
+    };
+
+    window.selectPackage=function(type){
+        pkgType=type;
+        document.querySelectorAll('#lesson3 .toggle-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById('pkg-'+type).classList.add('active');
+        const d=pkgData[type];
+        document.getElementById('pkg-pins').textContent=d.pins;
+        document.getElementById('pkg-thermal').textContent=d.thermal;
+        document.getElementById('pkg-bw').textContent=d.bw;
+        document.getElementById('pkg-desc').innerHTML=d.desc;
+    };
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+        t+=0.015;
+
+        const cx=w/2,cy=h/2;
+
+        if(pkgType==='qfp') drawQFP(w,h,cx,cy);
+        else if(pkgType==='bga') drawBGA(w,h,cx,cy);
+        else if(pkgType==='flipchip') drawFlipChip(w,h,cx,cy);
+        else drawChiplet(w,h,cx,cy);
+
+        requestAnimationFrame(draw);
+    }
+
+    function drawQFP(w,h,cx,cy){
+        const pkgW=200,pkgH=140,dieW=80,dieH=60;
+        // Package body
+        ctx.fillStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#dde0e8':'#1a1a2e');
+        ctx.beginPath();ctx.roundRect(cx-pkgW/2,cy-pkgH/2,pkgW,pkgH,8);ctx.fill();
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.roundRect(cx-pkgW/2,cy-pkgH/2,pkgW,pkgH,8);ctx.stroke();
+        // Die
+        ctx.fillStyle='rgba(99,102,241,0.6)';
+        ctx.fillRect(cx-dieW/2,cy-dieH/2,dieW,dieH);
+        ctx.strokeStyle=_tc().purple;ctx.lineWidth=1;
+        ctx.strokeRect(cx-dieW/2,cy-dieH/2,dieW,dieH);
+        ctx.fillStyle='#fff';ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Silicon Die',cx,cy+4);
+        // Die attach pad
+        ctx.fillStyle='rgba(148,163,184,0.2)';
+        ctx.fillRect(cx-dieW/2-5,cy-dieH/2-5,dieW+10,dieH+10);
+        // Bond wires
+        ctx.strokeStyle='rgba(245,158,11,0.6)';ctx.lineWidth=1;
+        for(let i=0;i<8;i++){
+            const dieX=cx-dieW/2+dieW*(i+0.5)/8;
+            const pinX=cx-pkgW/2+pkgW*(i+0.5)/8;
+            // Top wires
+            ctx.beginPath();ctx.moveTo(dieX,cy-dieH/2);
+            ctx.quadraticCurveTo(dieX,cy-pkgH/2+20,pinX,cy-pkgH/2+5);ctx.stroke();
+            // Bottom wires
+            ctx.beginPath();ctx.moveTo(dieX,cy+dieH/2);
+            ctx.quadraticCurveTo(dieX,cy+pkgH/2-20,pinX,cy+pkgH/2-5);ctx.stroke();
+        }
+        // Leads on all 4 sides
+        ctx.fillStyle='rgba(148,163,184,0.7)';
+        for(let i=0;i<10;i++){
+            const x=cx-pkgW/2+pkgW*(i+0.5)/10;
+            ctx.fillRect(x-3,cy-pkgH/2-15,6,15);// top
+            ctx.fillRect(x-3,cy+pkgH/2,6,15);// bottom
+        }
+        for(let i=0;i<6;i++){
+            const y=cy-pkgH/2+pkgH*(i+0.5)/6;
+            ctx.fillRect(cx-pkgW/2-15,y-3,15,6);// left
+            ctx.fillRect(cx+pkgW/2,y-3,15,6);// right
+        }
+        // Labels
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText('QFP - Quad Flat Package',cx,cy+pkgH/2+35);
+        ctx.fillStyle=_tc().amber;ctx.font='9px Inter';
+        ctx.fillText('Bond Wires',cx+pkgW/2-30,cy-20);
+        ctx.fillStyle=_tc().text3;
+        ctx.fillText('Leads (pins)',cx,cy-pkgH/2-22);
+    }
+
+    function drawBGA(w,h,cx,cy){
+        const pkgW=180,pkgH=130,dieW=70,dieH=50;
+        // Package body
+        ctx.fillStyle=(document.documentElement.getAttribute('data-theme')==='light'?'#d5ecd5':'#1a2e1a');
+        ctx.beginPath();ctx.roundRect(cx-pkgW/2,cy-pkgH/2-10,pkgW,pkgH,8);ctx.fill();
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.roundRect(cx-pkgW/2,cy-pkgH/2-10,pkgW,pkgH,8);ctx.stroke();
+        // Die (on top inside)
+        ctx.fillStyle='rgba(99,102,241,0.6)';
+        ctx.fillRect(cx-dieW/2,cy-dieH/2-15,dieW,dieH);
+        ctx.strokeStyle=_tc().purple;ctx.lineWidth=1;
+        ctx.strokeRect(cx-dieW/2,cy-dieH/2-15,dieW,dieH);
+        ctx.fillStyle='#fff';ctx.font='bold 9px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Die',cx,cy-12);
+        // Bond wires inside
+        ctx.strokeStyle='rgba(245,158,11,0.4)';ctx.lineWidth=0.8;
+        for(let i=0;i<6;i++){
+            const dx=cx-dieW/2+dieW*(i+0.5)/6;
+            ctx.beginPath();ctx.moveTo(dx,cy-dieH/2-15);ctx.quadraticCurveTo(dx-10,cy-pkgH/2,cx-pkgW/2+20+i*25,cy-pkgH/2);ctx.stroke();
+        }
+        // Substrate
+        ctx.fillStyle='rgba(16,185,129,0.15)';
+        ctx.fillRect(cx-pkgW/2+5,cy+pkgH/2-40,pkgW-10,20);
+        ctx.fillStyle=_tc().green;ctx.font='8px Inter';
+        ctx.fillText('Substrate',cx,cy+pkgH/2-28);
+        // Solder balls (grid)
+        const ballR=5;
+        for(let r=0;r<5;r++){
+            for(let c=0;c<7;c++){
+                const bx=cx-pkgW/2+25+c*22;
+                const by=cy+pkgH/2-10+r*12;
+                const pulse=Math.sin(t*2+r*0.3+c*0.2)*0.15+0.85;
+                ctx.fillStyle=`rgba(148,163,184,${pulse})`;
+                ctx.beginPath();ctx.arc(bx,by,ballR,0,Math.PI*2);ctx.fill();
+            }
+        }
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText('BGA - Ball Grid Array',cx,cy+pkgH/2+55);
+        ctx.fillStyle=_tc().text3;ctx.font='9px Inter';
+        ctx.fillText('Solder Balls',cx,cy+pkgH/2+8);
+    }
+
+    function drawFlipChip(w,h,cx,cy){
+        const pkgW=200,pkgH=100,dieW=120,dieH=40;
+        // Substrate
+        ctx.fillStyle='rgba(16,185,129,0.15)';
+        ctx.beginPath();ctx.roundRect(cx-pkgW/2,cy+10,pkgW,50,6);ctx.fill();
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=1;
+        ctx.beginPath();ctx.roundRect(cx-pkgW/2,cy+10,pkgW,50,6);ctx.stroke();
+        ctx.fillStyle=_tc().green;ctx.font='10px Inter';ctx.textAlign='center';
+        ctx.fillText('Organic Substrate',cx,cy+40);
+        // Flipped die (above substrate, face down)
+        ctx.fillStyle='rgba(99,102,241,0.6)';
+        ctx.fillRect(cx-dieW/2,cy-dieH+5,dieW,dieH);
+        ctx.strokeStyle=_tc().purple;ctx.lineWidth=1.5;
+        ctx.strokeRect(cx-dieW/2,cy-dieH+5,dieW,dieH);
+        ctx.fillStyle='#fff';ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Die (flipped)',cx,cy-dieH/2+10);
+        // Micro bumps between die and substrate
+        ctx.fillStyle='rgba(245,158,11,0.7)';
+        for(let i=0;i<10;i++){
+            const bx=cx-dieW/2+15+i*(dieW-30)/9;
+            ctx.beginPath();ctx.arc(bx,cy+7,3,0,Math.PI*2);ctx.fill();
+        }
+        ctx.fillStyle=_tc().amber;ctx.font='8px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('C4 Bumps',cx,cy+2);
+        // Heat spreader on top
+        ctx.fillStyle='rgba(148,163,184,0.2)';
+        ctx.beginPath();ctx.roundRect(cx-pkgW/2+10,cy-dieH-20,pkgW-20,20,4);ctx.fill();
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=1;
+        ctx.beginPath();ctx.roundRect(cx-pkgW/2+10,cy-dieH-20,pkgW-20,20,4);ctx.stroke();
+        ctx.fillStyle=_tc().text3;ctx.font='9px Inter';
+        ctx.fillText('Heat Spreader / IHS',cx,cy-dieH-8);
+        // BGA balls underneath substrate
+        for(let i=0;i<8;i++){
+            const bx=cx-pkgW/2+20+i*24;
+            ctx.fillStyle='rgba(148,163,184,0.6)';
+            ctx.beginPath();ctx.arc(bx,cy+65,4,0,Math.PI*2);ctx.fill();
+        }
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText('Flip-Chip BGA',cx,cy+90);
+    }
+
+    function drawChiplet(w,h,cx,cy){
+        const pkgW=240,intW=200,dieW=55,dieH=35;
+        // Package substrate
+        ctx.fillStyle='rgba(16,185,129,0.1)';
+        ctx.beginPath();ctx.roundRect(cx-pkgW/2,cy+30,pkgW,50,6);ctx.fill();
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=1;
+        ctx.beginPath();ctx.roundRect(cx-pkgW/2,cy+30,pkgW,50,6);ctx.stroke();
+        ctx.fillStyle=_tc().green;ctx.font='9px Inter';ctx.textAlign='center';
+        ctx.fillText('Package Substrate',cx,cy+60);
+        // Silicon interposer
+        ctx.fillStyle='rgba(139,92,246,0.15)';
+        ctx.beginPath();ctx.roundRect(cx-intW/2,cy-5,intW,35,4);ctx.fill();
+        ctx.strokeStyle=_tc().purple;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.roundRect(cx-intW/2,cy-5,intW,35,4);ctx.stroke();
+        ctx.fillStyle=_tc().purple;ctx.font='9px JetBrains Mono';
+        ctx.fillText('Silicon Interposer (TSVs)',cx,cy+15);
+        // Chiplets (3 dies)
+        const chipColors=['rgba(59,130,246,0.6)','rgba(239,68,68,0.5)','rgba(6,182,212,0.5)'];
+        const chipLabels=['CPU\nChiplet','I/O\nDie','CPU\nChiplet'];
+        for(let i=0;i<3;i++){
+            const dx=cx-intW/2+20+i*(intW-40)/3+10;
+            ctx.fillStyle=chipColors[i];
+            ctx.fillRect(dx,cy-dieH-10,dieW,dieH);
+            ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;
+            ctx.strokeRect(dx,cy-dieH-10,dieW,dieH);
+            ctx.fillStyle='#fff';ctx.font='bold 8px Inter';ctx.textAlign='center';
+            const lines=chipLabels[i].split('\n');
+            lines.forEach((l,li)=>ctx.fillText(l,dx+dieW/2,cy-dieH/2-8+li*12));
+            // Micro bumps to interposer
+            for(let b=0;b<4;b++){
+                ctx.fillStyle='rgba(245,158,11,0.6)';
+                ctx.beginPath();ctx.arc(dx+10+b*12,cy-8,2,0,Math.PI*2);ctx.fill();
+            }
+        }
+        // TSVs through interposer
+        ctx.strokeStyle='rgba(139,92,246,0.4)';ctx.lineWidth=1;ctx.setLineDash([2,2]);
+        for(let i=0;i<8;i++){
+            const tx=cx-intW/2+25+i*25;
+            ctx.beginPath();ctx.moveTo(tx,cy-5);ctx.lineTo(tx,cy+30);ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        // HBM stack
+        const hbmX=cx+intW/2-45;
+        ctx.fillStyle='rgba(245,158,11,0.3)';
+        for(let s=0;s<4;s++){
+            ctx.fillRect(hbmX,cy-dieH-10-s*8,40,7);
+        }
+        ctx.strokeStyle=_tc().amber;ctx.lineWidth=1;
+        ctx.strokeRect(hbmX,cy-dieH-10-24,40,31);
+        ctx.fillStyle=_tc().amber;ctx.font='bold 7px Inter';ctx.textAlign='center';
+        ctx.fillText('HBM',hbmX+20,cy-dieH-15);
+        // Labels
+        ctx.fillStyle=_tc().text2;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText('2.5D Chiplet Architecture',cx,cy+90);
+        // BGA
+        for(let i=0;i<10;i++){
+            ctx.fillStyle='rgba(148,163,184,0.5)';
+            ctx.beginPath();ctx.arc(cx-pkgW/2+20+i*22,cy+85,3.5,0,Math.PI*2);ctx.fill();
+        }
+    }
+
+    selectPackage('qfp');
+    draw();
+})();
+
+/* ===================== THEORY MODAL ===================== */
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        {
+            title: 'Fabrication Process',
+            content: `
+                <h3>Overview of Chip Manufacturing</h3>
+                <p>Semiconductor fabrication is a complex, multi-step process that transforms raw silicon wafers into functional integrated circuits. Modern fabs (fabrication plants) operate in cleanroom environments to prevent contamination. The entire process involves photolithography, dopant diffusion, oxidation, deposition, and etching to build up dozens of layers.</p>
+
+                <h3>Wafer Starting Material</h3>
+                <p>The process begins with a single-crystal silicon wafer, typically 300 mm (12 inches) in diameter and about 0.75 mm thick. Pure silicon is grown using the Czochralski method - a crystal is pulled from molten silicon, creating a single-crystal ingot with controlled dopant concentration (p-type or n-type). The wafer surface is polished to atomic smoothness (nanometer-scale roughness).</p>
+                <div class="t-formula">Wafer specs: 300 mm diameter, 0.75 mm thickness, <100> crystal orientation</div>
+
+                <h3>Photolithography - The Reticle</h3>
+                <p>Photolithography is the core patterning technology. A reticle (photomask) contains the circuit pattern at 4-5× the desired final size. UV light (or EUV at 13.5 nm for advanced nodes) shines through the reticle onto photoresist-coated silicon. A stepper lens reduces the pattern and repeats it across the wafer. Modern nodes use extreme ultraviolet (EUV) or multiple patterning techniques to achieve sub-5 nm features.</p>
+                <div class="t-note"><strong>Photoresist:</strong> A light-sensitive polymer that hardens (or dissolves) when exposed. Positive resist hardens in exposed areas; negative resist hardens in unexposed areas.</div>
+
+                <h3>Oxidation - Creating SiO₂</h3>
+                <p>Silicon dioxide (SiO₂) is created by heating silicon in an oxygen-rich environment. This thermal oxide grows on the surface and serves as an excellent insulator. The growth rate depends on temperature and time. Thin gate oxides (≤ 1 nm in modern devices) are critical because they control transistor switching characteristics.</p>
+                <div class="t-formula">Oxidation reaction: Si + O₂ → SiO₂ (or Si + H₂O → SiO₂ + H₂)</div>
+
+                <h3>Doping - N-type and P-type</h3>
+                <p>Dopant atoms (phosphorus for n-type, boron for p-type) are introduced into silicon using ion implantation or diffusion. Ion implantation shoots dopant ions at high energy into the surface, then heating drives them deeper. The dopant concentration determines junction depth and conductivity.</p>
+                <div class="t-formula">Junction depth (R<sub>p</sub>) ~ 50-200 nm for modern processes</div>
+
+                <h3>Metallization - Metal Layers</h3>
+                <p>Multiple metal layers (typically 8-12 in advanced nodes) carry signals and power. Copper (Cu) is preferred for lower resistivity than aluminum. Each metal is separated by dielectric material (SiO₂ or low-k dielectrics like SiCOH). Vias connect layers vertically.</p>
+                <table class="t-table">
+                    <tr><th>Metal Layer</th><th>Thickness</th><th>Resistivity</th><th>Use</th></tr>
+                    <tr><td>Metal 1</td><td>~30 nm</td><td>Low</td><td>Local interconnect, gates</td></tr>
+                    <tr><td>Metal 2-3</td><td>~40 nm</td><td>Medium</td><td>Medium-distance routing</td></tr>
+                    <tr><td>Metal 6+</td><td>~100+ nm</td><td>Very low</td><td>Long-distance power/signals</td></tr>
+                </table>
+
+                <h3>Etch and Deposit Cycles</h3>
+                <p>Patterning requires iterative cycles: deposit a material layer, coat with photoresist, expose and develop the resist, etch away uncovered material using plasma or wet etch, strip the resist, and repeat. Each cycle adds structure and complexity.</p>
+
+                <h3>Yield and Defects</h3>
+                <p>Manufacturing defects (particles, process variations, lithography errors) reduce yield. Modern nodes target 80-95% yield. Defects cause open circuits, shorts, or parametric failures. Yield improves with fab maturity and tighter process control.</p>
+                <div class="t-warn"><strong>Key challenge:</strong> As nodes shrink to 3 nm and below, maintaining yield becomes increasingly difficult due to random dopant fluctuations, line-edge roughness, and quantum mechanical effects.</div>
+            `
+        },
+        {
+            title: 'Design Rule Check (DRC)',
+            content: `
+                <h3>What is DRC?</h3>
+                <p>Design Rule Check (DRC) is an automated verification step that ensures a layout respects manufacturing constraints. The foundry defines design rules based on their process capabilities. Layout tools run DRC to catch errors before tape-out, preventing costly fabrication masks.</p>
+
+                <h3>Common Design Rules</h3>
+                <p>Design rules define minimum dimensions and spacing to ensure patterns are manufacturable. They account for lithography diffraction limits, etching isotropic behavior, and electrical isolation requirements.</p>
+                <table class="t-table">
+                    <tr><th>Rule Type</th><th>Typical Value</th><th>Purpose</th></tr>
+                    <tr><td>Minimum width</td><td>18 nm (5 nm tech)</td><td>Features can't be too thin</td></tr>
+                    <tr><td>Minimum spacing</td><td>24 nm</td><td>Neighbors must stay apart</td></tr>
+                    <tr><td>Via spacing</td><td>30 nm</td><td>Vias connecting layers</td></tr>
+                    <tr><td>End-of-line extension</td><td>15 nm</td><td>Metal must extend beyond via</td></tr>
+                    <tr><td>Density limits</td><td>~25-30% metal fill</td><td>Prevent CMP dishing</td></tr>
+                </table>
+
+                <h3>Why Rules Exist</h3>
+                <p><strong>Lithography limits:</strong> Features below ~0.5× wavelength of light cannot be resolved. Extreme UV (13.5 nm) enables 13.5 nm features, but diffraction and resist roughness still impose constraints.</p>
+                <p><strong>Etching:</strong> Plasma etching is isotropic (eats into sides as well as down), so tight spacing can cause short circuits or undercut.</p>
+                <p><strong>Uniformity:</strong> Chemical-mechanical polishing (CMP) works better on layouts with uniform density. Sparse areas may suffer from dishing or erosion.</p>
+
+                <h3>Physical vs. Electrical Rules</h3>
+                <p>Physical rules ensure geometric correctness (minimum width, spacing, area). Electrical rules protect against signal integrity (maximum resistance, capacitance, current density).</p>
+                <div class="t-note"><strong>DRC error:</strong> Two metal wires 22 nm apart in a 5 nm tech violate the 24 nm spacing rule. The designer must increase separation or move to a wider metal layer with looser rules.</div>
+
+                <h3>Rule Hierarchy</h3>
+                <p>Foundries define rules per layer and layer pair. Polysilicon has different rules from metal. Metal-to-via spacing differs from metal-to-metal. More advanced rules (called density checks) ensure metal coverage is within limits to prevent CMP defects.</p>
+
+                <h3>Checking Flow</h3>
+                <p>Modern DRC tools use hierarchical verification - they check cells first, cache results, then check larger blocks without re-checking internals. This scales to billion-transistor designs in minutes.</p>
+                <div class="t-example"><strong>Typical DRC run:</strong> A 10 mm × 10 mm chip with 50 billion transistors takes ~1-5 minutes to fully verify on a 32-core workstation.</div>
+            `
+        },
+        {
+            title: 'Parasitic Effects',
+            content: `
+                <h3>What Are Parasitics?</h3>
+                <p>Parasitics are unwanted resistive, capacitive, and inductive effects in interconnects and devices. Unlike ideal wires (zero resistance, zero inductance) and ideal capacitors, real metal wires and transistor structures exhibit these properties. At nanometer scales and GHz frequencies, parasitics dominate circuit delay and power consumption.</p>
+
+                <h3>Wire Resistance (R)</h3>
+                <p>Metal wires have finite conductivity. Resistance depends on material resistivity (ρ), length (L), and cross-sectional area (A).</p>
+                <div class="t-formula">R = ρ × (L / A)</div>
+                <p>Copper has ~2 µΩ⋅cm; aluminum ~3 µΩ⋅cm. Narrower or longer wires have higher resistance. At advanced nodes, wire resistance can exceed gate delay - a fundamental design constraint.</p>
+                <table class="t-table">
+                    <tr><th>Metal Layer</th><th>Width (nm)</th><th>Thickness (nm)</th><th>Resistivity (Ω/sq)</th></tr>
+                    <tr><td>Metal 1</td><td>24</td><td>30</td><td>~50 Ω/sq</td></tr>
+                    <tr><td>Metal 6</td><td>50</td><td>100</td><td>~3 Ω/sq</td></tr>
+                    <tr><td>Power grid (M9)</td><td>400</td><td>200</td><td>~0.05 Ω/sq</td></tr>
+                </table>
+
+                <h3>Wire Capacitance (C)</h3>
+                <p>A wire suspended above a ground plane acts as a capacitor. Capacitance arises from sidewall coupling to neighbors and fringing to the substrate. Total capacitance includes:</p>
+                <div class="t-formula">C<sub>total</sub> = C<sub>coupling</sub> + C<sub>ground</sub></div>
+                <p><strong>C<sub>coupling</sub>:</strong> Capacitance between adjacent wires. Can reach 50-80% of total C in dense routing.</p>
+                <p><strong>C<sub>ground</sub>:</strong> Capacitance from wire to substrate/ground plane. Depends on height above ground and dielectric constant.</p>
+                <div class="t-note"><strong>Crosstalk risk:</strong> High coupling capacitance means signals on neighboring wires can interfere, causing noise and timing errors.</div>
+
+                <h3>Wire Inductance (L)</h3>
+                <p>At GHz frequencies, wire inductance becomes significant. Self-inductance (from own current) and mutual inductance (coupling to neighbors) both matter. For a rectangular trace:</p>
+                <div class="t-formula">L ≈ (μ₀/π) × ln(2L / (w + t))</div>
+                <p>where L = wire length, w = width, t = thickness. Inductance is typically smaller than R and C effects at 5 nm, but becomes critical in power distribution and high-speed interfaces.</p>
+
+                <h3>RC Delay</h3>
+                <p>The dominant delay in an interconnect is the RC delay - time to charge/discharge the capacitive load through the resistive wire.</p>
+                <div class="t-formula">τ ≈ 0.4 × R × C</div>
+                <p>For a 100 µm wire at Metal 1 (50 Ω/sq, ~5 pF/µm total cap), RC delay is ~250 ps - comparable to gate delay. This drives the use of higher metal layers for long-distance interconnects.</p>
+
+                <h3>Crosstalk and Noise</h3>
+                <p>When one wire switches, capacitive coupling to neighbors induces noise. If the neighbor is quiet, noise appears as a spike. If switching in the same direction, coupling accelerates switching (constructive). If opposite, it decelerates (destructive).</p>
+                <div class="t-formula">V<sub>noise</sub> = C<sub>coupling</sub> × dV/dt</div>
+                <div class="t-warn"><strong>Crosstalk-induced delay:</strong> A victim wire can be delayed by 30-50% due to aggressor switching, requiring derating in static timing analysis.</div>
+
+                <h3>Power Distribution Network (PDN)</h3>
+                <p>Parasitic resistance and inductance in power delivery networks cause voltage drops and noise. Supply noise (Vdd/Gnd ripple) is critical for reliable operation. Advanced designs use decoupling capacitors and multi-layer power grids to minimize parasitic effects.</p>
+                <div class="t-example"><strong>PDN target:</strong> Keep on-die voltage noise under 10% of nominal Vdd. A 0.8V supply tolerates ~80 mV ripple.</div>
+            `
+        },
+        {
+            title: 'Chip Packaging',
+            content: `
+                <h3>Why Packaging Matters</h3>
+                <p>A bare silicon die cannot be used directly. It must be protected, connected, and cooled. The package provides mechanical support, electrical connections (pins/bumps), thermal dissipation, and electrical isolation. Package choice affects cost, performance, thermal management, and reliability.</p>
+
+                <h3>QFP (Quad Flat Package)</h3>
+                <p>One of the oldest and most common package types. The die is glued to a lead frame (metal structure), and thin wires (typically 25-50 µm diameter) bond pads on the die to leads on the frame. Leads fold outward from all four sides of the package.</p>
+                <table class="t-table">
+                    <tr><th>Parameter</th><th>Value</th></tr>
+                    <tr><td>Pin count</td><td>40-208 (LQFP, TQFP)</td></tr>
+                    <tr><td>Bond wire diameter</td><td>25-50 µm</td></tr>
+                    <tr><td>Thermal resistance</td><td>15-25 °C/W</td></tr>
+                    <tr><td>Package inductance</td><td>1-2 nH</td></tr>
+                    <tr><td>Cost</td><td>Low</td></tr>
+                </table>
+                <p><strong>Pros:</strong> Low cost, simple assembly, through-hole friendly, easy to handle.</p>
+                <p><strong>Cons:</strong> Limited I/O count, high parasitic inductance, poor thermal dissipation.</p>
+
+                <h3>BGA (Ball Grid Array)</h3>
+                <p>A significant improvement over QFP. Solder balls are arranged in a grid on the back side of the substrate, connecting directly to traces. This distributed connection reduces parasitic inductance.</p>
+                <table class="t-table">
+                    <tr><th>Parameter</th><th>Value</th></tr>
+                    <tr><td>Pin count</td><td>144-1156+</td></tr>
+                    <tr><td>Ball pitch (spacing)</td><td>0.8-1.5 mm</td></tr>
+                    <tr><td>Thermal resistance</td><td>5-15 °C/W</td></tr>
+                    <tr><td>Package inductance</td><td>0.5-1 nH</td></tr>
+                    <tr><td>Cost</td><td>Medium</td></tr>
+                </table>
+                <p><strong>Pros:</strong> High I/O count, lower parasitic inductance, better thermal dissipation, supports flip-chip.</p>
+                <p><strong>Cons:</strong> Requires PCB via drilling, no through-hole (requires SMT), higher cost.</p>
+
+                <h3>Flip-Chip</h3>
+                <p>The die is flipped face-down onto the substrate. Solder bumps (typically Cu/Sn, 100-200 µm diameter) connect die pads directly to substrate traces, eliminating bond wires. Underfill material fills the gap between die and substrate for mechanical strength.</p>
+                <table class="t-table">
+                    <tr><th>Parameter</th><th>Value</th></tr>
+                    <tr><td>Bump pitch</td><td>70-200 µm</td></tr>
+                    <tr><td>Thermal resistance</td><td>2-8 °C/W</td></tr>
+                    <tr><td>Inductance per signal</td><td>50-200 pH</td></tr>
+                    <tr><td>Cost</td><td>Medium-High</td></tr>
+                </table>
+                <p><strong>Pros:</strong> Minimal parasitic inductance, excellent thermal performance (heat spreader backing), small form factor, supports highest I/O.</p>
+                <p><strong>Cons:</strong> Complex assembly, requires underfill, higher cost, rework difficulty.</p>
+
+                <h3>2.5D and 3D Packaging</h3>
+                <p><strong>2.5D (Chiplets on Interposer):</strong> Multiple dies are placed on a high-density silicon or glass interposer. Dies are connected via micro-bumps (5-10 µm pitch). The interposer provides dense, low-inductance interconnects and connects to a BGA or flip-chip base.</p>
+                <p><strong>3D (Die Stacking):</strong> Multiple dies are stacked vertically, connected via through-silicon vias (TSVs). TSVs are tiny holes (2-5 µm) that penetrate the die, enabling short interconnects between layers.</p>
+                <table class="t-table">
+                    <tr><th>Technology</th><th>Density</th><th>Latency</th><th>Power/mm</th><th>Cost</th></tr>
+                    <tr><td>2D (monolithic)</td><td>Low</td><td>High</td><td>Medium</td><td>Low</td></tr>
+                    <tr><td>2.5D (chiplets)</td><td>Medium</td><td>Medium</td><td>Medium</td><td>Medium</td></tr>
+                    <tr><td>3D (stacking)</td><td>High</td><td>Low</td><td>High</td><td>High</td></tr>
+                </table>
+                <div class="t-example"><strong>GPU memory stacking:</strong> High-bandwidth memory (HBM) is stacked on top of logic, providing 256 GB/s bandwidth and compact form factor. Used in NVIDIA H100, AMD MI300.</div>
+
+                <h3>Thermal Management</h3>
+                <p>Modern high-performance chips dissipate 100-400 W in a small area. Thermal management is critical. Heat flows from the die through the package to the environment. Key pathways:</p>
+                <p><strong>Die to substrate:</strong> Through direct contact (flip-chip) or underfill (BGA/flip-chip).</p>
+                <p><strong>Substrate to environment:</strong> Via heat spreader, thermal interface material (TIM), and mechanical attachment to a heatsink.</p>
+                <div class="t-note"><strong>TIM thickness:</strong> Typically 50-100 µm of grease or phase-change material. Even thin air gaps drastically increase thermal resistance.</div>
+
+                <h3>Electrical Performance</h3>
+                <p>Package parasitics (inductance, capacitance, resistance) affect signal integrity and power delivery. High-speed signals face impedance mismatch at PCB-to-package transition. Power delivery must overcome package inductance to supply clean, stable voltage during current transients.</p>
+                <div class="t-formula">Voltage drop in package = L × dI/dt</div>
+                <p>A 1 nH inductance with 100 A/ns current change causes 100 mV drop - significant for low-voltage supplies.</p>
+            `
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (lessonIndex >= 0 && lessonIndex < theories.length) {
+            const theory = theories[lessonIndex];
+            titleEl.textContent = theory.title;
+            bodyEl.innerHTML = theory.content;
+            overlay.classList.add('open');
+        }
+    };
+
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+    };
+
+    overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) closeTheory();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory();
+    });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "order", "q": "Arrange CMOS fabrication steps in correct process order.", "items": ["Wafer preparation (clean silicon)", "Thermal oxidation (gate oxide)", "Photolithography (pattern transfer)", "Ion implantation (doping)", "Metallization (interconnect wiring)", "Passivation (protective coating)"], "answer": [0, 1, 2, 3, 4, 5], "explain_correct": "The basic CMOS flow: start with clean wafer, grow oxide, pattern with photolithography, implant dopants, add metal wiring layers, and finally passivate for protection.", "explain_incorrect": "Flow: wafer prep -> oxidation -> lithography -> implantation -> metallization -> passivation."}, {"type": "fill", "q": "DRC: two metal-1 traces are 0.12um apart, minimum spacing rule is 0.14um. How far must you move one trace?", "config": {"unit": "nm", "answer": 20, "tolerance": 2}, "explain_correct": "Gap needed = 0.14um - 0.12um = 0.02um = 20nm. Move one trace at least 20nm away.", "explain_incorrect": "0.14 - 0.12 = 0.02um = 20nm additional spacing needed."}, {"type": "fill", "q": "Metal interconnect: R=500 ohm, C=2pF to ground. Estimate the RC delay.", "config": {"unit": "ps", "answer": 500, "tolerance": 50}, "explain_correct": "For a distributed RC line, the Elmore delay approximately R*C/2 = 500*2e-12/2 = 500ps. (For a lumped model: tau = RC = 1000ps, but distributed is approximately half that.)", "explain_incorrect": "Distributed RC delay approximately 0.5*R*C = 0.5*500*2e-12 = 500ps."}, {"type": "match", "q": "Match each photolithography step to its function.", "pairs": [["Spin coat", "Apply photoresist layer uniformly"], ["UV Exposure", "Transfer mask pattern to photoresist"], ["Develop", "Remove exposed (or unexposed) resist"], ["Etch", "Remove underlying material through resist openings"]], "explain_correct": "Spin coat applies uniform resist. Exposure uses UV through a mask to selectively alter resist chemistry. Developing removes the exposed (positive) or unexposed (negative) resist. Etching removes the material not protected by remaining resist.", "explain_incorrect": "Spin coat=apply resist, exposure=pattern transfer, develop=remove resist, etch=remove material."}, {"type": "fill", "q": "A via has 10 ohm contact resistance. Adding a 4-via array in parallel: new resistance?", "config": {"unit": "ohm", "answer": 2.5, "tolerance": 0.2}, "explain_correct": "4 vias in parallel: R_total = R_single / N = 10/4 = 2.5 ohm.", "explain_incorrect": "Parallel resistance: 10 ohm / 4 = 2.5 ohm."}, {"type": "mc", "q": "Wire bonding vs flip-chip for high-frequency IC. Which has lower parasitic inductance?", "options": ["Flip-chip - shorter connections via solder bumps directly on die", "Wire bonding - wires are more controlled", "Both are equivalent", "Depends on wire material only"], "answer": 0, "explain_correct": "Flip-chip uses short solder bumps (50-100um) directly connecting die pads to the substrate. Wire bonds are 1-5mm long wires with significant inductance (1-5nH). Flip-chip bumps have 10-100x less inductance.", "explain_incorrect": "Flip-chip: ~10-50pH per bump. Wire bond: ~1-5nH per wire. Flip-chip wins by 10-100x for inductance."}, {"type": "order", "q": "Sort these metal layers from LOWEST to HIGHEST resistance per square.", "items": ["Copper thick top metal (lowest R)", "Copper thin M1", "Aluminum (higher R than Cu)", "Tungsten contacts (highest R)"], "answer": [0, 1, 2, 3], "explain_correct": "Thick top metal copper has the lowest resistance (thickest, copper). Thin M1 copper is higher (thinner). Aluminum has higher resistivity than copper. Tungsten contacts/vias have the highest resistance.", "explain_incorrect": "Thick Cu < thin Cu M1 < Aluminum < Tungsten, ordered by resistance per square."}, {"type": "fill", "q": "3D-IC: 1000 TSVs, each 0.5pF capacitance. Total capacitive load on power grid?", "config": {"unit": "pF", "answer": 500, "tolerance": 10}, "explain_correct": "Total C = N * C_each = 1000 * 0.5pF = 500pF.", "explain_incorrect": "1000 TSVs * 0.5pF = 500pF total."}, {"type": "mc", "q": "Process: 7nm node, but transistor gate length is 5nm. What explains the difference?", "options": ["The node name is a marketing term, not actual gate length", "Multi-patterning shrinks features beyond the node", "FinFET geometry makes gates narrower", "Measurement error"], "answer": 0, "explain_correct": "Since the 22nm node, the 'node name' has become a marketing/generation label rather than an actual physical dimension. The 7nm node refers to a technology generation with certain density and performance targets, not the literal minimum feature size.", "explain_incorrect": "Node names (7nm, 5nm, 3nm) are marketing generations, not physical dimensions. Actual gate lengths and metal pitches vary and are often different from the node name."}, {"type": "fill", "q": "Electromigration limit: M1 trace is 0.1um wide, max current density 1mA/um. What is the max current?", "config": {"unit": "uA", "answer": 100, "tolerance": 5}, "explain_correct": "Max current = width * current_density = 0.1um * 1mA/um = 0.1mA = 100uA.", "explain_incorrect": "I_max = 0.1um * 1mA/um = 0.1mA = 100uA."}, {"type": "order", "q": "Sort thermal mitigation strategies from most to least effective for a chip hotspot.", "items": ["Metal heat spreader on package", "Thermal via array under hotspot", "Substrate thinning", "Layout redistribution (spread logic)", "Reduced switching activity (clock gating)"], "answer": [0, 1, 2, 3, 4], "explain_correct": "Package-level heat spreader moves the most heat. Thermal vias provide local heat paths to the package. Substrate thinning reduces thermal resistance. Layout redistribution spreads the heat source. Clock gating reduces heat generation but doesn't help with existing heat.", "explain_incorrect": "Heat spreading > thermal vias > thinner substrate > layout spreading > reduced generation."}, {"type": "match", "q": "Match each packaging technology to its typical application.", "pairs": [["QFN (Quad Flat No-lead)", "Low-cost consumer electronics"], ["BGA (Ball Grid Array)", "High pin-count processors"], ["WLCSP (Wafer-Level CSP)", "Smallest possible footprint (mobile)"], ["CoWoS (Chip-on-Wafer-on-Substrate)", "High-performance computing / AI"]], "explain_correct": "QFN: cheap, low pin count. BGA: many pins for complex ICs. WLCSP: die-size package for mobile. CoWoS: advanced 2.5D integration for HPC/AI chips.", "explain_incorrect": "QFN=consumer, BGA=high-pin, WLCSP=mobile, CoWoS=HPC/AI."}, {"type": "mc", "q": "Antenna rule DRC violation: long metal-3 wire connected to a poly gate. What is the fix?", "options": ["Add a protection diode to the gate node", "Shorten the wire", "Use a different metal layer", "Increase gate oxide thickness"], "answer": 0, "explain_correct": "During plasma etching, long metal antennas collect charge that can damage thin gate oxide. A protection diode (typically connected to the substrate) provides a discharge path for the accumulated charge, preventing oxide breakdown.", "explain_incorrect": "Antenna effect: charge accumulates on long metal during plasma etch, threatening gate oxide. A protection diode bleeds charge safely to the substrate."}, {"type": "mc", "q": "What is the purpose of CMP (Chemical Mechanical Polishing) in fabrication?", "options": ["Planarize the wafer surface between metal layers for uniform lithography", "Polish the final chip surface for appearance", "Remove defects from the silicon crystal", "Clean chemical residue from etching"], "answer": 0, "explain_correct": "After depositing and patterning a metal layer, the surface is uneven. CMP flattens (planarizes) it so the next layer can be deposited and patterned with uniform lithography focus. Without CMP, height variations would cause defocus and pattern errors.", "explain_incorrect": "CMP planarizes the surface between metal layers, ensuring the next layer of lithography has a flat, uniform surface for accurate pattern transfer."}, {"type": "fill", "q": "A chip coupling capacitance between two adjacent wires is 50fF. Inserting a grounded shield wire reduces it to approximately what? (Assume shield captures most field lines)", "config": {"unit": "fF", "answer": 5, "tolerance": 3}, "explain_correct": "A grounded shield wire between two signal wires intercepts most of the electric field lines that would otherwise couple between them. Typically reduces coupling by 10-20x, bringing 50fF down to approximately 2.5-5fF.", "explain_incorrect": "Shielding typically reduces coupling by 10-20x: 50fF / 10 approximately 5fF."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

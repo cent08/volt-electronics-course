@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 6: MOSFETs - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--blue);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1.2fr;gap:2rem;align-items:start}
+        @media(max-width:860px){.sim-row{grid-template-columns:1fr}}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 10px rgba(59,130,246,0.4)}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700}
+        .gauge-unit{font-size:0.75rem;color:var(--text3);margin-top:0.2rem}
+        .gauge-name{font-size:0.8rem;color:var(--text2)}
+        .toggle-row{display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s}
+        .toggle-btn:hover{background:var(--bg4)}
+        .toggle-btn.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1.2rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700}
+
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:var(--blue);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(59,130,246,0.22);border-color:rgba(59,130,246,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(59,130,246,0.08);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="../index.html" class="nav-logo">CircuitViz</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-module">Module 06: MOSFETs</span>
+</nav>
+
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><line x1="2" y1="8" x2="5" y2="8"/><line x1="6" y1="4" x2="6" y2="12"/><line x1="7.5" y1="4.5" x2="7.5" y2="11.5"/><path d="M7.5 5h4v-3"/><path d="M7.5 11h4v3"/><path d="M7.5 8H12"/></svg> MOSFETs</h1>
+    <p>The building block of every modern chip. Watch the inversion channel form, trace I-V characteristics, and build CMOS logic gates from complementary transistor pairs.</p>
+</div>
+
+<div class="lesson-tabs">
+    <div class="lesson-tab active" data-lesson="channel"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="3" y="2" width="10" height="12" rx="1"/><path d="M3 8h10"/><path d="M6 5v6" stroke-dasharray="1.5 1.5"/></svg> Channel Formation</div>
+    <div class="lesson-tab" data-lesson="iv"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 14V2h12"/><path d="M3 13c2-1 4-2 5-5 1-3 2-4 4-5"/></svg> I-V Characteristics</div>
+    <div class="lesson-tab" data-lesson="cmos"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 3v10"/><path d="M4 5h4l4 3-4 3H4"/><line x1="12" y1="8" x2="15" y2="8"/><circle cx="12.5" cy="8" r="1.5"/></svg> CMOS Inverter</div>
+    <div class="lesson-tab" data-lesson="gates"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="5" y="9" width="6" height="6" rx="1"/><path d="M4 7v2h4M12 7v2h-4M8 9"/></svg> CMOS Logic Gates</div>
+    <div class="lesson-tab" data-lesson="quiz"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+
+<div class="lesson-content">
+
+<!-- ============ CHANNEL FORMATION ============ -->
+<div class="lesson-panel active" id="lesson-channel">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>NMOS Channel Formation</h2>
+            <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Increase V_GS past the threshold - watch the inversion layer form</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> Gate-Source Voltage (V_GS)</span><span class="val" id="ch-vgs-val">0.0 V</span></div>
+                    <input type="range" id="ch-vgs" min="0" max="5" step="0.05" value="0">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> Drain-Source Voltage (V_DS)</span><span class="val" id="ch-vds-val">3.0 V</span></div>
+                    <input type="range" id="ch-vds" min="0" max="5" step="0.1" value="3">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="ch-g-vth">1.5</div>
+                        <div class="gauge-unit">V</div>
+                        <div class="gauge-name">V_th (threshold)</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="ch-g-id">0.00</div>
+                        <div class="gauge-unit">mA</div>
+                        <div class="gauge-name">I_D (drain)</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="ch-g-region">Cutoff</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Region</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:1rem" id="ch-formula">
+                        V_GS &lt; V_th → No channel → No current
+                    </div>
+                </div>
+
+                <div class="info-card" id="ch-info">
+                    <strong>Cutoff:</strong> The gate voltage is below the threshold (V_th ≈ 1.5V). No inversion layer exists between source and drain - the transistor is OFF. Increase V_GS to attract electrons and form a conductive channel.
+                </div>
+            </div>
+            <div>
+                <canvas id="ch-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ I-V CHARACTERISTICS ============ -->
+<div class="lesson-panel" id="lesson-iv">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>MOSFET I-V Characteristics</h2>
+            <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Drag V_GS and V_DS - watch the operating point move across regions</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--amber)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> V_GS</span><span class="val" id="iv-vgs-val">2.5 V</span></div>
+                    <input type="range" id="iv-vgs" min="0" max="5" step="0.05" value="2.5">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span style="color:var(--blue)"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="5" cy="5" r="4" fill="currentColor" stroke="none"/></svg> V_DS</span><span class="val" id="iv-vds-val">2.0 V</span></div>
+                    <input type="range" id="iv-vds" min="0" max="5" step="0.05" value="2">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="iv-g-id">0.50</div>
+                        <div class="gauge-unit">mA</div>
+                        <div class="gauge-name">I_D</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="iv-g-region">Saturation</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Region</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--purple)" id="iv-g-vov">1.00</div>
+                        <div class="gauge-unit">V</div>
+                        <div class="gauge-name">Overdrive (V_GS−V_th)</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:0.95rem" id="iv-formula">
+                        Saturation: I_D = ½ k'(W/L)(V_GS − V_th)²
+                    </div>
+                </div>
+
+                <div class="info-card" id="iv-info">
+                    <strong>Saturation Region:</strong> When V_DS > V_GS − V_th, the channel is pinched off at the drain end. Current becomes nearly independent of V_DS - this is the region used for amplification.
+                </div>
+            </div>
+            <div>
+                <canvas id="iv-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ CMOS INVERTER ============ -->
+<div class="lesson-panel" id="lesson-cmos">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>CMOS Inverter</h2>
+            <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Sweep the input voltage - watch which transistor turns on and the output flip</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> Input Voltage (V_in)</span><span class="val" id="cmos-vin-val">0.0 V</span></div>
+                    <input type="range" id="cmos-vin" min="0" max="5" step="0.05" value="0">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="cmos-g-vout">5.00</div>
+                        <div class="gauge-unit">V</div>
+                        <div class="gauge-name">V_out</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--blue)" id="cmos-g-nmos">OFF</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">NMOS</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--red)" id="cmos-g-pmos">ON</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">PMOS</div>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:1.1rem" id="cmos-formula">
+                        V_in = LOW → PMOS ON, NMOS OFF → V_out = HIGH
+                    </div>
+                </div>
+
+                <div class="info-card" id="cmos-info">
+                    <strong>Input LOW:</strong> PMOS is ON (connects output to V_DD), NMOS is OFF (disconnects from ground). Output is pulled HIGH. This is the key to CMOS - at any stable state, one transistor is always OFF, so no static current flows!
+                </div>
+            </div>
+            <div>
+                <canvas id="cmos-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ CMOS LOGIC GATES ============ -->
+<div class="lesson-panel" id="lesson-gates">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>CMOS Logic Gate Builder</h2>
+            <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Toggle inputs A and B - see which transistors conduct and verify the truth table</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="toggle-row">
+                    <button class="toggle-btn active" id="gate-btn-nand" onclick="setGate('nand')">NAND</button>
+                    <button class="toggle-btn" id="gate-btn-nor" onclick="setGate('nor')">NOR</button>
+                    <button class="toggle-btn" id="gate-btn-and" onclick="setGate('and')">AND</button>
+                    <button class="toggle-btn" id="gate-btn-or" onclick="setGate('or')">OR</button>
+                </div>
+                <div class="toggle-row">
+                    <button class="toggle-btn" id="gate-btn-a" onclick="toggleGateInput('a')" style="min-width:120px;text-align:center">
+                        Input A: 0
+                    </button>
+                    <button class="toggle-btn" id="gate-btn-b" onclick="toggleGateInput('b')" style="min-width:120px;text-align:center">
+                        Input B: 0
+                    </button>
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="gate-g-a">0</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Input A</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--purple)" id="gate-g-b">0</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Input B</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="gate-g-out">1</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Output</div>
+                    </div>
+                </div>
+
+                <!-- Truth table -->
+                <div style="background:var(--bg3);border-radius:12px;padding:1rem;margin:1rem 0">
+                    <table style="width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:0.85rem;text-align:center">
+                        <thead>
+                            <tr style="color:var(--text3)">
+                                <th style="padding:6px">A</th><th style="padding:6px">B</th><th style="padding:6px" id="gate-th-out">NAND</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gate-truth-body">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="info-card" id="gate-info">
+                    <strong>NAND Gate:</strong> The universal gate - you can build any logic function from NAND gates alone. In CMOS, it uses 2 PMOS in parallel (pull-up) and 2 NMOS in series (pull-down).
+                </div>
+            </div>
+            <div>
+                <canvas id="gate-canvas" width="560" height="480"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m5-bjt-transistors.html">← Module 5: BJT Transistors</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m7-opamps.html">Next: Module 7 - Op-Amps →</a>
+</div>
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+// Tab switching
+document.querySelectorAll('.lesson-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.lesson-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('lesson-' + tab.dataset.lesson).classList.add('active');
+    });
+});
+
+const Vth = 1.5;
+const kprime = 0.5; // mA/V^2
+
+function mosId(vgs, vds) {
+    if (vgs < Vth) return 0;
+    const vov = vgs - Vth;
+    if (vds < vov) return kprime * (vov * vds - 0.5 * vds * vds);
+    return 0.5 * kprime * vov * vov * (1 + 0.02 * (vds - vov));
+}
+
+// ===================== CHANNEL FORMATION =====================
+(function() {
+    const canvas = document.getElementById('ch-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+    let electrons = [];
+    for (let i = 0; i < 50; i++) electrons.push({ x: 0, y: 0, active: false });
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const vgs = parseFloat(document.getElementById('ch-vgs').value);
+        const vds = parseFloat(document.getElementById('ch-vds').value);
+        const Id = mosId(vgs, vds);
+        const channelStrength = Math.min(Math.max((vgs - Vth) / 2, 0), 1);
+
+        document.getElementById('ch-vgs-val').textContent = vgs.toFixed(2) + ' V';
+        document.getElementById('ch-vds-val').textContent = vds.toFixed(1) + ' V';
+        document.getElementById('ch-g-id').textContent = Id.toFixed(3);
+
+        let region;
+        if (vgs < Vth) { region = 'Cutoff'; document.getElementById('ch-g-region').style.color = _tc().text3; }
+        else if (vds < vgs - Vth) { region = 'Linear (Triode)'; document.getElementById('ch-g-region').style.color = _tc().blue; }
+        else { region = 'Saturation'; document.getElementById('ch-g-region').style.color = _tc().green; }
+        document.getElementById('ch-g-region').textContent = region;
+
+        if (vgs < Vth) {
+            document.getElementById('ch-formula').textContent = 'V_GS (' + vgs.toFixed(2) + 'V) < V_th (1.5V) → No channel';
+            document.getElementById('ch-info').innerHTML = '<strong>Cutoff:</strong> Gate voltage is below threshold. No inversion layer forms - the P-type substrate blocks current between the N-type source and drain. Increase V_GS past ' + Vth + 'V to form a channel.';
+        } else if (vds < vgs - Vth) {
+            document.getElementById('ch-formula').textContent = 'Linear: I_D = k\'[(V_GS−V_th)V_DS − V_DS²/2]';
+            document.getElementById('ch-info').innerHTML = '<strong>Linear (Triode) Region:</strong> The channel extends fully from source to drain. The MOSFET acts like a voltage-controlled resistor. Current increases linearly with V_DS.';
+        } else {
+            document.getElementById('ch-formula').textContent = 'Saturation: I_D = ½k\'(V_GS−V_th)² = ' + Id.toFixed(3) + 'mA';
+            document.getElementById('ch-info').innerHTML = '<strong>Saturation:</strong> The channel is pinched off near the drain. Current is controlled primarily by V_GS and is nearly independent of V_DS. This is the amplification region.';
+        }
+
+        // Cross-section drawing
+        const csTop = 60, csBot = 380, csLeft = 40, csRight = W - 40;
+        const csW = csRight - csLeft, csH = csBot - csTop;
+
+        // P-type substrate
+        ctx.fillStyle = 'rgba(239,68,68,0.08)';
+        ctx.fillRect(csLeft, csTop + csH * 0.4, csW, csH * 0.6);
+        ctx.fillStyle = _tc().red;
+        ctx.font = '600 14px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('P-type Substrate', csLeft + csW / 2, csBot - 15);
+
+        // N+ Source region (left)
+        const srcX = csLeft + 30, srcW = 100, srcH = 60;
+        const srcY = csTop + csH * 0.4;
+        ctx.fillStyle = 'rgba(59,130,246,0.25)';
+        ctx.fillRect(srcX, srcY, srcW, srcH);
+        ctx.strokeStyle = _tc().blue;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(srcX, srcY, srcW, srcH);
+        ctx.fillStyle = _tc().blue;
+        ctx.font = '700 13px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('N+ Source', srcX + srcW / 2, srcY + srcH / 2 + 5);
+
+        // N+ Drain region (right)
+        const drnX = csRight - 130, drnW = 100, drnH = 60;
+        const drnY = csTop + csH * 0.4;
+        ctx.fillStyle = 'rgba(59,130,246,0.25)';
+        ctx.fillRect(drnX, drnY, drnW, drnH);
+        ctx.strokeStyle = _tc().blue;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(drnX, drnY, drnW, drnH);
+        ctx.fillStyle = _tc().blue;
+        ctx.font = '700 13px Inter';
+        ctx.fillText('N+ Drain', drnX + drnW / 2, drnY + drnH / 2 + 5);
+
+        // Gate oxide (insulator)
+        const oxY = srcY - 20, oxH = 20;
+        const oxLeft = srcX + srcW - 10, oxRight = drnX + 10;
+        ctx.fillStyle = 'rgba(245,158,11,0.15)';
+        ctx.fillRect(oxLeft, oxY, oxRight - oxLeft, oxH);
+        ctx.strokeStyle = _tc().amber;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(oxLeft, oxY, oxRight - oxLeft, oxH);
+        ctx.fillStyle = _tc().amber;
+        ctx.font = '600 11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('SiO₂ (Oxide)', (oxLeft + oxRight) / 2, oxY + oxH / 2 + 4);
+
+        // Gate electrode (metal)
+        const gateY = oxY - 30, gateH = 30;
+        ctx.fillStyle = 'rgba(148,163,184,0.3)';
+        ctx.fillRect(oxLeft + 10, gateY, oxRight - oxLeft - 20, gateH);
+        ctx.strokeStyle = _tc().text2;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(oxLeft + 10, gateY, oxRight - oxLeft - 20, gateH);
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#334155':'#e2e8f0');
+        ctx.font = '700 13px Inter';
+        ctx.fillText('Gate (Metal)', (oxLeft + oxRight) / 2, gateY + gateH / 2 + 5);
+
+        // Gate terminal
+        ctx.strokeStyle = _tc().text2; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo((oxLeft + oxRight) / 2, gateY);
+        ctx.lineTo((oxLeft + oxRight) / 2, gateY - 30);
+        ctx.stroke();
+        ctx.fillStyle = _tc().amber; ctx.font = '700 14px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('G', (oxLeft + oxRight) / 2, gateY - 35);
+        ctx.font = '11px JetBrains Mono';
+        ctx.fillText('V_GS = ' + vgs.toFixed(2) + 'V', (oxLeft + oxRight) / 2, gateY - 50);
+
+        // Source terminal
+        ctx.strokeStyle = _tc().blue; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(srcX + srcW / 2, srcY); ctx.lineTo(srcX + srcW / 2, srcY - 50); ctx.stroke();
+        ctx.fillStyle = _tc().blue; ctx.font = '700 14px JetBrains Mono';
+        ctx.fillText('S', srcX + srcW / 2, srcY - 55);
+
+        // Drain terminal
+        ctx.strokeStyle = _tc().blue; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(drnX + drnW / 2, drnY); ctx.lineTo(drnX + drnW / 2, drnY - 50); ctx.stroke();
+        ctx.fillStyle = _tc().cyan; ctx.font = '700 14px JetBrains Mono';
+        ctx.fillText('D', drnX + drnW / 2, drnY - 55);
+        ctx.font = '11px JetBrains Mono';
+        ctx.fillText('V_DS = ' + vds.toFixed(1) + 'V', drnX + drnW / 2, drnY - 70);
+
+        // Inversion channel
+        if (channelStrength > 0) {
+            const chY = srcY;
+            const chH = 8 + channelStrength * 8;
+            // Channel width tapers if in saturation (pinch-off)
+            const pinchOff = vds >= vgs - Vth && vgs > Vth;
+
+            ctx.fillStyle = `rgba(6,182,212,${0.15 + channelStrength * 0.35})`;
+            ctx.beginPath();
+            ctx.moveTo(srcX + srcW, chY);
+            if (pinchOff) {
+                // Tapered channel - pinched off at drain end
+                ctx.lineTo(srcX + srcW, chY + chH);
+                ctx.lineTo(drnX, chY + 2); // narrows to almost nothing
+                ctx.lineTo(drnX, chY);
+            } else {
+                // Full channel
+                ctx.lineTo(srcX + srcW, chY + chH);
+                ctx.lineTo(drnX, chY + chH);
+                ctx.lineTo(drnX, chY);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // Channel label
+            ctx.fillStyle = _tc().cyan;
+            ctx.font = '600 11px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText(pinchOff ? 'Channel (pinched off)' : 'Inversion Channel', (srcX + srcW + drnX) / 2, chY + chH + 18);
+
+            // Electron flow through channel
+            const numE = Math.floor(channelStrength * 30);
+            const speed = Id * 0.8;
+            electrons.forEach((e, i) => {
+                if (i >= numE) { e.active = false; return; }
+                if (!e.active) {
+                    e.active = true;
+                    e.x = srcX + srcW;
+                    e.y = chY + 2 + Math.random() * (chH - 4);
+                }
+                e.x += speed + Math.random() * 0.5;
+                if (e.x > drnX) {
+                    e.x = srcX + srcW;
+                    e.y = chY + 2 + Math.random() * (chH - 4);
+                }
+                // In pinch-off, electrons near drain get accelerated (shown by thinning y range)
+                if (pinchOff) {
+                    const frac = (e.x - srcX - srcW) / (drnX - srcX - srcW);
+                    const localH = chH * (1 - frac * 0.8);
+                    if (e.y > chY + localH) e.y = chY + localH - 1;
+                }
+                ctx.fillStyle = 'rgba(6,182,212,0.9)';
+                ctx.beginPath(); ctx.arc(e.x, e.y, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(6,182,212,0.2)';
+                ctx.beginPath(); ctx.arc(e.x, e.y, 7, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // E-field arrows from gate
+            if (channelStrength > 0.2) {
+                ctx.strokeStyle = 'rgba(245,158,11,0.25)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < 5; i++) {
+                    const ax = oxLeft + 30 + i * ((oxRight - oxLeft - 60) / 4);
+                    ctx.beginPath();
+                    ctx.moveTo(ax, oxY + oxH);
+                    ctx.lineTo(ax, chY);
+                    ctx.stroke();
+                    // Arrow head
+                    ctx.fillStyle = 'rgba(245,158,11,0.3)';
+                    ctx.beginPath();
+                    ctx.moveTo(ax - 3, chY - 5);
+                    ctx.lineTo(ax + 3, chY - 5);
+                    ctx.lineTo(ax, chY);
+                    ctx.fill();
+                }
+                ctx.fillStyle = 'rgba(245,158,11,0.4)';
+                ctx.font = '10px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('Electric field attracts electrons', (oxLeft + oxRight) / 2, oxY + oxH + 12);
+            }
+        }
+
+        // Substrate contact
+        ctx.fillStyle = _tc().red; ctx.font = '700 12px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('B (substrate)', csLeft + csW / 2, csBot + 15);
+
+        // Current indicator
+        if (Id > 0.001) {
+            ctx.fillStyle = _tc().cyan;
+            ctx.font = '700 14px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.fillText('I_D = ' + Id.toFixed(3) + ' mA', csLeft + csW / 2, H - 15);
+            // Arrow
+            ctx.strokeStyle = _tc().cyan; ctx.lineWidth = Math.min(1.5 + Id * 2, 5);
+            ctx.beginPath();
+            ctx.moveTo(drnX + drnW / 2, drnY - 45);
+            ctx.lineTo(drnX + drnW / 2, drnY - 25);
+            ctx.stroke();
+            ctx.fillStyle = _tc().cyan;
+            ctx.beginPath();
+            ctx.moveTo(drnX + drnW / 2, drnY - 20);
+            ctx.lineTo(drnX + drnW / 2 - 5, drnY - 28);
+            ctx.lineTo(drnX + drnW / 2 + 5, drnY - 28);
+            ctx.fill();
+        }
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    ['ch-vgs', 'ch-vds'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+})();
+
+// ===================== I-V CHARACTERISTICS =====================
+(function() {
+    const canvas = document.getElementById('iv-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const vgs = parseFloat(document.getElementById('iv-vgs').value);
+        const vds = parseFloat(document.getElementById('iv-vds').value);
+        const Id = mosId(vgs, vds);
+        const vov = Math.max(vgs - Vth, 0);
+
+        document.getElementById('iv-vgs-val').textContent = vgs.toFixed(2) + ' V';
+        document.getElementById('iv-vds-val').textContent = vds.toFixed(2) + ' V';
+        document.getElementById('iv-g-id').textContent = Id.toFixed(3);
+        document.getElementById('iv-g-vov').textContent = vov.toFixed(2);
+
+        let region;
+        if (vgs < Vth) { region = 'Cutoff'; document.getElementById('iv-g-region').style.color = _tc().text3; }
+        else if (vds < vov) { region = 'Linear'; document.getElementById('iv-g-region').style.color = _tc().blue; }
+        else { region = 'Saturation'; document.getElementById('iv-g-region').style.color = _tc().green; }
+        document.getElementById('iv-g-region').textContent = region;
+
+        if (region === 'Cutoff') {
+            document.getElementById('iv-formula').textContent = 'Cutoff: V_GS < V_th → I_D ≈ 0';
+            document.getElementById('iv-info').innerHTML = '<strong>Cutoff:</strong> Gate voltage is below threshold. No channel, no current.';
+        } else if (region === 'Linear') {
+            document.getElementById('iv-formula').textContent = 'Linear: I_D = k\'[(V_GS−V_th)V_DS − V_DS²/2]';
+            document.getElementById('iv-info').innerHTML = '<strong>Linear (Triode):</strong> V_DS < V_GS − V_th. The transistor acts like a resistor. Current increases approximately linearly with V_DS. Used in analog switches and variable resistors.';
+        } else {
+            document.getElementById('iv-formula').textContent = 'Saturation: I_D = ½k\'(V_GS−V_th)² = ' + Id.toFixed(3) + 'mA';
+            document.getElementById('iv-info').innerHTML = '<strong>Saturation:</strong> V_DS ≥ V_GS − V_th (' + vov.toFixed(2) + 'V). Channel pinched off. Current is set by V_GS only. This is the amplification region - small V_GS change → large I_D change.';
+        }
+
+        // Plot
+        const pL = 70, pR = W - 30, pT = 30, pB = H - 50;
+        const pW = pR - pL, pH = pB - pT;
+        const maxId = 3, maxVds = 5;
+
+        // Axes
+        ctx.strokeStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155'); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.stroke();
+
+        ctx.fillStyle = _tc().text2; ctx.font = '12px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('V_DS (V)', (pL + pR) / 2, H - 10);
+        ctx.save(); ctx.translate(18, (pT + pB) / 2); ctx.rotate(-Math.PI / 2);
+        ctx.textBaseline='middle';
+        ctx.fillText('I_D (mA)', 0, 0); ctx.restore();
+
+        // Grid
+        for (let v = 0; v <= 5; v++) {
+            const px = pL + (v / maxVds) * pW;
+            ctx.strokeStyle = _tc().bg3; ctx.beginPath(); ctx.moveTo(px, pT); ctx.lineTo(px, pB); ctx.stroke();
+            ctx.fillStyle = _tc().text3; ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'center';
+            ctx.fillText(v.toString(), px, pB + 15);
+        }
+        for (let i = 0; i <= maxId; i += 0.5) {
+            const py = pB - (i / maxId) * pH;
+            ctx.strokeStyle = _tc().bg3; ctx.beginPath(); ctx.moveTo(pL, py); ctx.lineTo(pR, py); ctx.stroke();
+            if (i === Math.floor(i)) {
+                ctx.fillStyle = _tc().text3; ctx.textAlign = 'right'; ctx.fillText(i.toFixed(1), pL - 8, py + 4);
+            }
+        }
+
+        // Family of V_GS curves
+        for (let vg = 2.0; vg <= 4.0; vg += 0.5) {
+            const isActive = Math.abs(vg - vgs) < 0.26;
+            ctx.strokeStyle = isActive ? '#3b82f6aa' : '#3b82f622';
+            ctx.lineWidth = isActive ? 2.5 : 1;
+            ctx.beginPath();
+            let first = true;
+            for (let vd = 0; vd <= maxVds; vd += 0.05) {
+                const id = mosId(vg, vd);
+                const px = pL + (vd / maxVds) * pW;
+                const py = pB - (Math.min(id, maxId) / maxId) * pH;
+                if (first) { ctx.moveTo(px, py); first = false; }
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            // Label
+            const labelId = mosId(vg, maxVds);
+            const ly = pB - (Math.min(labelId, maxId) / maxId) * pH;
+            ctx.fillStyle = isActive ? _tc().blue : '#3b82f644';
+            ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'left';
+            ctx.fillText(vg.toFixed(1) + 'V', pR + 3, Math.max(ly, pT + 10));
+        }
+
+        // V_DS = V_GS - V_th boundary (parabola)
+        ctx.strokeStyle = '#f59e0b44';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        let first = true;
+        for (let vg = Vth; vg <= 5; vg += 0.1) {
+            const vd = vg - Vth;
+            const id = mosId(vg, vd);
+            const px = pL + (vd / maxVds) * pW;
+            const py = pB - (Math.min(id, maxId) / maxId) * pH;
+            if (first) { ctx.moveTo(px, py); first = false; }
+            else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f59e0b66';
+        ctx.font = '10px Inter'; ctx.textAlign = 'left';
+        ctx.fillText('V_DS = V_GS − V_th', pL + pW * 0.55, pT + 25);
+        ctx.fillText('(boundary)', pL + pW * 0.55, pT + 38);
+
+        // Region labels
+        ctx.fillStyle = '#3b82f622'; ctx.font = '11px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('Linear', pL + pW * 0.12, pT + 20);
+        ctx.fillStyle = '#10b98122';
+        ctx.fillText('Saturation', pL + pW * 0.75, pT + 20);
+
+        // Operating point
+        const opX = pL + (vds / maxVds) * pW;
+        const opY = pB - (Math.min(Id, maxId) / maxId) * pH;
+
+        ctx.fillStyle = '#f59e0b33';
+        ctx.beginPath(); ctx.arc(opX, opY, 16 + Math.sin(time * 0.08) * 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = _tc().amber;
+        ctx.beginPath(); ctx.arc(opX, opY, 7, 0, Math.PI * 2); ctx.fill();
+
+        // Crosshairs
+        ctx.strokeStyle = 'rgba(245,158,11,0.3)'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+        ctx.beginPath(); ctx.moveTo(opX, pB); ctx.lineTo(opX, opY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pL, opY); ctx.lineTo(opX, opY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = _tc().amber; ctx.font = '700 11px JetBrains Mono'; ctx.textAlign = 'left';
+        ctx.fillText('(' + vds.toFixed(1) + 'V, ' + Id.toFixed(2) + 'mA)', opX + 12, opY - 8);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    ['iv-vgs', 'iv-vds'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+    draw();
+})();
+
+// ===================== CMOS INVERTER =====================
+(function() {
+    const canvas = document.getElementById('cmos-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+    let particles = [];
+    for (let i = 0; i < 15; i++) particles.push({ t: Math.random() });
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const vin = parseFloat(document.getElementById('cmos-vin').value);
+        const vdd = 5;
+        const vthN = 1.0, vthP = 1.0;
+
+        // Simple model: pmos on when vin < vdd-vthP, nmos on when vin > vthN
+        const nmosOn = vin > vthN;
+        const pmosOn = vin < (vdd - vthP);
+
+        let vout;
+        if (!nmosOn && pmosOn) vout = vdd;
+        else if (nmosOn && !pmosOn) vout = 0;
+        else if (nmosOn && pmosOn) {
+            // Both partially on - transition region
+            const nStr = (vin - vthN) / (vdd - vthN);
+            vout = vdd * (1 - nStr);
+        } else {
+            vout = vdd / 2;
+        }
+        vout = Math.max(0, Math.min(vdd, vout));
+
+        document.getElementById('cmos-vin-val').textContent = vin.toFixed(2) + ' V';
+        document.getElementById('cmos-g-vout').textContent = vout.toFixed(2);
+        document.getElementById('cmos-g-nmos').textContent = nmosOn ? 'ON' : 'OFF';
+        document.getElementById('cmos-g-nmos').style.color = nmosOn ? _tc().green : _tc().text3;
+        document.getElementById('cmos-g-pmos').textContent = pmosOn ? 'ON' : 'OFF';
+        document.getElementById('cmos-g-pmos').style.color = pmosOn ? _tc().green : _tc().text3;
+
+        if (vin < vthN) {
+            document.getElementById('cmos-formula').textContent = 'V_in = LOW → PMOS ON, NMOS OFF → V_out = HIGH';
+            document.getElementById('cmos-info').innerHTML = '<strong>Input LOW:</strong> PMOS is ON (connects output to V_DD = 5V), NMOS is OFF. Output is HIGH. Zero static power consumption - this is the beauty of CMOS!';
+        } else if (vin > vdd - vthP) {
+            document.getElementById('cmos-formula').textContent = 'V_in = HIGH → PMOS OFF, NMOS ON → V_out = LOW';
+            document.getElementById('cmos-info').innerHTML = '<strong>Input HIGH:</strong> NMOS is ON (connects output to GND), PMOS is OFF. Output is LOW. Again, zero static power - current only flows during transitions.';
+        } else {
+            document.getElementById('cmos-formula').textContent = 'Transition region - both partially ON (brief current spike)';
+            document.getElementById('cmos-info').innerHTML = '<strong>Transition:</strong> Both transistors are partially ON. A brief "short-circuit" current flows from V_DD to GND. This is the only time CMOS draws significant power - that\'s why higher clock speeds mean more power consumption!';
+        }
+
+        // Schematic
+        const cx = W / 2 - 20;
+        const vddY = 30, gndY = H - 30;
+        const pmosY = 140, nmosY = 320;
+        const outX = cx + 80;
+
+        // VDD rail
+        ctx.strokeStyle = _tc().red; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx - 60, vddY); ctx.lineTo(cx + 60, vddY); ctx.stroke();
+        ctx.fillStyle = _tc().red; ctx.font = '700 14px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText('V_DD = 5V', cx, vddY - 10);
+
+        // GND rail
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx - 60, gndY); ctx.lineTo(cx + 60, gndY); ctx.stroke();
+        ctx.fillStyle = _tc().text3; ctx.font = '700 14px JetBrains Mono';
+        ctx.fillText('GND', cx, gndY + 20);
+
+        // Wire from VDD to PMOS
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, vddY); ctx.lineTo(cx, pmosY - 30); ctx.stroke();
+
+        // PMOS box
+        const pmosColor = pmosOn ? _tc().red : _tc().text3;
+        ctx.fillStyle = pmosOn ? 'rgba(239,68,68,0.1)' : 'transparent';
+        ctx.strokeStyle = pmosColor; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(cx - 35, pmosY - 30, 70, 60, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = pmosColor; ctx.font = '700 14px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('PMOS', cx, pmosY + 5);
+        ctx.font = '11px JetBrains Mono';
+        ctx.fillText(pmosOn ? 'ON' : 'OFF', cx, pmosY + 22);
+        // Bubble (inversion indicator)
+        ctx.strokeStyle = pmosColor; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx - 42, pmosY, 5, 0, Math.PI * 2); ctx.stroke();
+
+        // Wire from PMOS to NMOS (output node)
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, pmosY + 30); ctx.lineTo(cx, nmosY - 30); ctx.stroke();
+
+        // Output tap
+        ctx.strokeStyle = _tc().green; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, (pmosY + 30 + nmosY - 30) / 2); ctx.lineTo(outX + 30, (pmosY + 30 + nmosY - 30) / 2); ctx.stroke();
+        ctx.fillStyle = _tc().green; ctx.beginPath(); ctx.arc(cx, (pmosY + 30 + nmosY - 30) / 2, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 16px JetBrains Mono'; ctx.textAlign = 'left';
+        ctx.fillText('V_out = ' + vout.toFixed(2) + 'V', outX + 35, (pmosY + 30 + nmosY - 30) / 2 + 5);
+
+        // NMOS box
+        const nmosColor = nmosOn ? _tc().blue : _tc().text3;
+        ctx.fillStyle = nmosOn ? 'rgba(59,130,246,0.1)' : 'transparent';
+        ctx.strokeStyle = nmosColor; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(cx - 35, nmosY - 30, 70, 60, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = nmosColor; ctx.font = '700 14px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('NMOS', cx, nmosY + 5);
+        ctx.font = '11px JetBrains Mono';
+        ctx.fillText(nmosOn ? 'ON' : 'OFF', cx, nmosY + 22);
+
+        // Wire NMOS to GND
+        ctx.strokeStyle = _tc().text3; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, nmosY + 30); ctx.lineTo(cx, gndY); ctx.stroke();
+
+        // Input wire to both gates
+        ctx.strokeStyle = _tc().amber; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 80, (pmosY + nmosY) / 2);
+        ctx.lineTo(cx - 42, (pmosY + nmosY) / 2);
+        // Fork to PMOS gate
+        ctx.moveTo(cx - 55, (pmosY + nmosY) / 2);
+        ctx.lineTo(cx - 55, pmosY);
+        ctx.lineTo(cx - 47, pmosY);
+        // Fork to NMOS gate
+        ctx.moveTo(cx - 55, (pmosY + nmosY) / 2);
+        ctx.lineTo(cx - 55, nmosY);
+        ctx.lineTo(cx - 35, nmosY);
+        ctx.stroke();
+
+        ctx.fillStyle = _tc().amber; ctx.font = '700 14px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText('V_in', cx - 85, (pmosY + nmosY) / 2 + 5);
+        ctx.font = '600 12px JetBrains Mono';
+        ctx.fillText(vin.toFixed(2) + 'V', cx - 85, (pmosY + nmosY) / 2 + 22);
+
+        // VTC (Voltage Transfer Curve) - small plot bottom right
+        const vtcL = W - 200, vtcR = W - 30, vtcT = H - 170, vtcB = H - 40;
+        const vtcW = vtcR - vtcL, vtcH = vtcB - vtcT;
+
+        ctx.fillStyle = 'rgba(26,34,51,0.8)';
+        ctx.beginPath(); ctx.roundRect(vtcL - 10, vtcT - 25, vtcW + 20, vtcH + 50, 8); ctx.fill();
+
+        ctx.fillStyle = _tc().text2; ctx.font = '600 11px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('Voltage Transfer Curve', vtcL + vtcW / 2, vtcT - 10);
+
+        ctx.strokeStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155'); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(vtcL, vtcB); ctx.lineTo(vtcR, vtcB); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(vtcL, vtcT); ctx.lineTo(vtcL, vtcB); ctx.stroke();
+
+        ctx.fillStyle = _tc().text3; ctx.font = '9px JetBrains Mono';
+        ctx.textAlign = 'center'; ctx.fillText('V_in', vtcL + vtcW / 2, vtcB + 12);
+        ctx.textAlign = 'right'; ctx.fillText('V_out', vtcL - 3, vtcT + vtcH / 2);
+
+        // Draw VTC curve
+        ctx.strokeStyle = _tc().purple; ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let vi = 0; vi <= 5; vi += 0.05) {
+            let vo;
+            const nOn = vi > vthN;
+            const pOn = vi < (vdd - vthP);
+            if (!nOn && pOn) vo = vdd;
+            else if (nOn && !pOn) vo = 0;
+            else {
+                const nStr = (vi - vthN) / (vdd - vthN);
+                vo = vdd * (1 - nStr);
+            }
+            vo = Math.max(0, Math.min(vdd, vo));
+            const px = vtcL + (vi / 5) * vtcW;
+            const py = vtcB - (vo / 5) * vtcH;
+            vi === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Operating point on VTC
+        const vtcOpX = vtcL + (vin / 5) * vtcW;
+        const vtcOpY = vtcB - (vout / 5) * vtcH;
+        ctx.fillStyle = _tc().amber;
+        ctx.beginPath(); ctx.arc(vtcOpX, vtcOpY, 5, 0, Math.PI * 2); ctx.fill();
+
+        // Current flow animation
+        if (pmosOn && vout > 3) {
+            // Current from VDD through PMOS to output
+            particles.forEach(p => {
+                p.t += 0.015;
+                if (p.t > 1) p.t -= 1;
+                const py = vddY + p.t * (nmosY - 30 - vddY);
+                ctx.fillStyle = 'rgba(239,68,68,0.6)';
+                ctx.beginPath(); ctx.arc(cx, py, 3, 0, Math.PI * 2); ctx.fill();
+            });
+        }
+        if (nmosOn && vout < 2) {
+            // Current from output through NMOS to GND
+            particles.forEach(p => {
+                p.t += 0.015;
+                if (p.t > 1) p.t -= 1;
+                const py = (pmosY + 30) + p.t * (gndY - pmosY - 30);
+                ctx.fillStyle = 'rgba(59,130,246,0.6)';
+                ctx.beginPath(); ctx.arc(cx, py, 3, 0, Math.PI * 2); ctx.fill();
+            });
+        }
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    document.getElementById('cmos-vin').addEventListener('input', draw);
+    draw();
+})();
+
+// ===================== CMOS LOGIC GATES =====================
+let currentGate = 'nand';
+let gateA = 0, gateB = 0;
+
+const gateDefs = {
+    nand: { name: 'NAND', fn: (a, b) => !(a && b) ? 1 : 0, desc: 'PMOS in parallel (pull-up) + NMOS in series (pull-down). Output LOW only when BOTH inputs are HIGH.' },
+    nor:  { name: 'NOR',  fn: (a, b) => !(a || b) ? 1 : 0, desc: 'PMOS in series (pull-up) + NMOS in parallel (pull-down). Output HIGH only when BOTH inputs are LOW.' },
+    and:  { name: 'AND',  fn: (a, b) => (a && b) ? 1 : 0,  desc: 'NAND + Inverter. Output HIGH only when BOTH inputs are HIGH.' },
+    or:   { name: 'OR',   fn: (a, b) => (a || b) ? 1 : 0,  desc: 'NOR + Inverter. Output HIGH when ANY input is HIGH.' }
+};
+
+function setGate(g) {
+    currentGate = g;
+    document.querySelectorAll('#lesson-gates .toggle-row:first-child .toggle-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('gate-btn-' + g).classList.add('active');
+    updateGate();
+}
+
+function toggleGateInput(input) {
+    if (input === 'a') gateA = 1 - gateA;
+    else gateB = 1 - gateB;
+    document.getElementById('gate-btn-a').textContent = 'Input A: ' + gateA;
+    document.getElementById('gate-btn-a').classList.toggle('active', gateA === 1);
+    document.getElementById('gate-btn-b').textContent = 'Input B: ' + gateB;
+    document.getElementById('gate-btn-b').classList.toggle('active', gateB === 1);
+    updateGate();
+}
+
+function updateGate() {
+    const g = gateDefs[currentGate];
+    const out = g.fn(gateA, gateB);
+
+    document.getElementById('gate-g-a').textContent = gateA;
+    document.getElementById('gate-g-b').textContent = gateB;
+    document.getElementById('gate-g-out').textContent = out;
+    document.getElementById('gate-g-out').style.color = out ? _tc().green : _tc().red;
+    document.getElementById('gate-th-out').textContent = g.name;
+    document.getElementById('gate-info').innerHTML = '<strong>' + g.name + ' Gate:</strong> ' + g.desc;
+
+    // Truth table
+    const tbody = document.getElementById('gate-truth-body');
+    tbody.innerHTML = '';
+    for (let a = 0; a <= 1; a++) {
+        for (let b = 0; b <= 1; b++) {
+            const o = g.fn(a, b);
+            const isActive = a === gateA && b === gateB;
+            const row = document.createElement('tr');
+            row.style.background = isActive ? 'rgba(59,130,246,0.1)' : 'transparent';
+            row.style.color = isActive ? _tc().text : _tc().text3;
+            row.innerHTML = '<td style="padding:6px">' + a + '</td><td style="padding:6px">' + b + '</td><td style="padding:6px;color:' + (o ? _tc().green : _tc().red) + ';font-weight:700">' + o + '</td>';
+            tbody.appendChild(row);
+        }
+    }
+}
+
+(function() {
+    const canvas = document.getElementById('gate-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const g = gateDefs[currentGate];
+        const out = g.fn(gateA, gateB);
+
+        const cx = W / 2, cy = H / 2 - 20;
+
+        // Gate symbol
+        ctx.strokeStyle = _tc().text2; ctx.lineWidth = 3;
+
+        if (currentGate === 'nand' || currentGate === 'and') {
+            // AND shape
+            ctx.beginPath();
+            ctx.moveTo(cx - 40, cy - 40);
+            ctx.lineTo(cx - 40, cy + 40);
+            ctx.lineTo(cx, cy + 40);
+            ctx.arc(cx, cy, 40, Math.PI / 2, -Math.PI / 2, true);
+            ctx.lineTo(cx - 40, cy - 40);
+            ctx.stroke();
+            if (currentGate === 'nand') {
+                ctx.beginPath(); ctx.arc(cx + 46, cy, 5, 0, Math.PI * 2); ctx.stroke();
+            }
+        } else {
+            // OR shape
+            ctx.beginPath();
+            ctx.moveTo(cx - 40, cy - 40);
+            ctx.quadraticCurveTo(cx - 20, cy, cx - 40, cy + 40);
+            ctx.quadraticCurveTo(cx + 10, cy + 40, cx + 40, cy);
+            ctx.quadraticCurveTo(cx + 10, cy - 40, cx - 40, cy - 40);
+            ctx.stroke();
+            if (currentGate === 'nor') {
+                ctx.beginPath(); ctx.arc(cx + 46, cy, 5, 0, Math.PI * 2); ctx.stroke();
+            }
+        }
+
+        // Input wires
+        const inLen = 80;
+        // A
+        ctx.strokeStyle = gateA ? _tc().amber : _tc().text3;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx - 40 - inLen, cy - 18); ctx.lineTo(cx - 40, cy - 18); ctx.stroke();
+        ctx.fillStyle = gateA ? _tc().amber : _tc().text3;
+        ctx.font = '700 16px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText('A = ' + gateA, cx - 40 - inLen - 5, cy - 13);
+        // Dot
+        ctx.fillStyle = gateA ? _tc().amber : '#333';
+        ctx.beginPath(); ctx.arc(cx - 40 - inLen, cy - 18, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
+        ctx.fillText(gateA.toString(), cx - 40 - inLen, cy - 14);
+
+        // B
+        ctx.strokeStyle = gateB ? _tc().purple : _tc().text3;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx - 40 - inLen, cy + 18); ctx.lineTo(cx - 40, cy + 18); ctx.stroke();
+        ctx.fillStyle = gateB ? _tc().purple : _tc().text3;
+        ctx.font = '700 16px JetBrains Mono'; ctx.textAlign = 'right';
+        ctx.fillText('B = ' + gateB, cx - 40 - inLen - 5, cy + 23);
+        ctx.fillStyle = gateB ? _tc().purple : '#333';
+        ctx.beginPath(); ctx.arc(cx - 40 - inLen, cy + 18, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
+        ctx.fillText(gateB.toString(), cx - 40 - inLen, cy + 22);
+
+        // Output wire
+        const outStart = currentGate === 'nand' || currentGate === 'nor' ? cx + 51 : cx + 40;
+        ctx.strokeStyle = out ? _tc().green : _tc().text3;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(outStart, cy); ctx.lineTo(outStart + inLen, cy); ctx.stroke();
+
+        // Output indicator
+        if (out) {
+            const glowR = 20 + Math.sin(time * 0.1) * 4;
+            const glow = ctx.createRadialGradient(outStart + inLen + 15, cy, 5, outStart + inLen + 15, cy, glowR);
+            glow.addColorStop(0, 'rgba(16,185,129,0.5)');
+            glow.addColorStop(1, 'rgba(16,185,129,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(outStart + inLen + 15, cy, glowR, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = out ? _tc().green : _tc().red;
+        ctx.beginPath(); ctx.arc(outStart + inLen + 15, cy, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '700 14px Inter'; ctx.textAlign = 'center';
+        ctx.fillText(out.toString(), outStart + inLen + 15, cy + 5);
+
+        ctx.fillStyle = out ? _tc().green : _tc().red;
+        ctx.font = '700 16px JetBrains Mono'; ctx.textAlign = 'left';
+        ctx.fillText('Out = ' + out, outStart + inLen + 32, cy + 5);
+
+        // CMOS transistor-level view below
+        const tlY = cy + 100;
+        ctx.fillStyle = _tc().text2; ctx.font = '600 13px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('Transistor-Level Implementation', cx, tlY);
+
+        // Draw simplified transistor network
+        const tW = 60, tH = 35, tGap = 15;
+        const tlCx = cx;
+
+        if (currentGate === 'nand') {
+            // PMOS parallel (top)
+            drawMosTile(ctx, tlCx - tW - 5, tlY + 20, tW, tH, 'P1', gateA, true, gateA === 0);
+            drawMosTile(ctx, tlCx + 5, tlY + 20, tW, tH, 'P2', gateB, true, gateB === 0);
+            ctx.fillStyle = _tc().text3; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+            ctx.fillText('(parallel - either ON pulls up)', tlCx, tlY + 70);
+            // NMOS series (bottom)
+            drawMosTile(ctx, tlCx - tW/2, tlY + 85, tW, tH, 'N1', gateA, false, gateA === 1);
+            drawMosTile(ctx, tlCx - tW/2, tlY + 85 + tH + 5, tW, tH, 'N2', gateB, false, gateB === 1);
+            ctx.fillText('(series - BOTH must be ON to pull down)', tlCx, tlY + 85 + 2*(tH+5) + 15);
+        } else if (currentGate === 'nor') {
+            // PMOS series (top)
+            drawMosTile(ctx, tlCx - tW/2, tlY + 20, tW, tH, 'P1', gateA, true, gateA === 0);
+            drawMosTile(ctx, tlCx - tW/2, tlY + 20 + tH + 5, tW, tH, 'P2', gateB, true, gateB === 0);
+            ctx.fillStyle = _tc().text3; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+            ctx.fillText('(series - BOTH must be ON to pull up)', tlCx, tlY + 20 + 2*(tH+5) + 10);
+            // NMOS parallel (bottom)
+            drawMosTile(ctx, tlCx - tW - 5, tlY + 120, tW, tH, 'N1', gateA, false, gateA === 1);
+            drawMosTile(ctx, tlCx + 5, tlY + 120, tW, tH, 'N2', gateB, false, gateB === 1);
+            ctx.fillText('(parallel - either ON pulls down)', tlCx, tlY + 170);
+        } else {
+            ctx.fillStyle = _tc().text3; ctx.font = '11px Inter'; ctx.textAlign = 'center';
+            ctx.fillText(currentGate.toUpperCase() + ' = ' + (currentGate === 'and' ? 'NAND' : 'NOR') + ' + Inverter', tlCx, tlY + 40);
+            ctx.fillText('(compound gate)', tlCx, tlY + 58);
+        }
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    function drawMosTile(ctx, x, y, w, h, label, input, isPmos, isOn) {
+        ctx.fillStyle = isOn ? (isPmos ? 'rgba(239,68,68,0.15)' : 'rgba(59,130,246,0.15)') : 'rgba(100,116,139,0.05)';
+        ctx.strokeStyle = isOn ? (isPmos ? _tc().red : _tc().blue) : (document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isOn ? (isPmos ? _tc().red : _tc().blue) : _tc().text3;
+        ctx.font = '600 11px JetBrains Mono'; ctx.textAlign = 'center';
+        ctx.fillText(label, x + w/2, y + h/2 + 4);
+        // Status
+        ctx.font = '700 9px Inter';
+        ctx.fillText(isOn ? 'ON' : 'OFF', x + w/2, y + h + 12);
+    }
+
+    updateGate();
+    draw();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // 0 - Channel Formation
+        {
+            title: 'MOSFET Structure & Channel Formation',
+            content: `
+<h3>What Is a MOSFET?</h3>
+<p>The <strong>Metal-Oxide-Semiconductor Field-Effect Transistor (MOSFET)</strong> is the most widely manufactured device in history - every modern processor contains billions of them. Unlike a BJT (which is current-controlled), a MOSFET is <strong>voltage-controlled</strong>: a voltage on the gate creates an electric field that controls current flow between source and drain.</p>
+
+<h3>Physical Structure (NMOS)</h3>
+<p>An NMOS transistor is built on a P-type silicon substrate. Two heavily doped N+ regions form the <strong>source</strong> and <strong>drain</strong>. Between them sits the <strong>channel region</strong>, covered by a thin insulating layer of silicon dioxide (SiO₂), topped by a conductive <strong>gate</strong> electrode. The oxide insulates the gate from the channel - this is why MOSFET gate current is essentially zero.</p>
+
+<table class="t-table">
+<tr><th>Component</th><th>Material</th><th>Role</th></tr>
+<tr><td>Gate</td><td>Polysilicon or metal</td><td>Control electrode - voltage here creates the channel</td></tr>
+<tr><td>Gate oxide</td><td>SiO₂ (1-5 nm thick)</td><td>Insulator - enables zero gate current</td></tr>
+<tr><td>Source / Drain</td><td>N+ doped silicon</td><td>Current terminals</td></tr>
+<tr><td>Substrate (Body)</td><td>P-type silicon</td><td>Provides holes that are repelled by gate voltage</td></tr>
+</table>
+
+<h3>Forming the Channel</h3>
+<p>With no gate voltage (V<sub>GS</sub> = 0), the P-type substrate between source and drain has no free electrons - no current can flow. As V<sub>GS</sub> increases:</p>
+<p><strong>Depletion (0 < V<sub>GS</sub> < V<sub>th</sub>):</strong> The positive gate voltage repels holes in the substrate away from the surface, creating a depleted region. Still no conduction path.</p>
+<p><strong>Inversion (V<sub>GS</sub> ≥ V<sub>th</sub>):</strong> At the <strong>threshold voltage (V<sub>th</sub>)</strong>, the electric field is strong enough to attract minority electrons from the substrate to the surface, forming a thin <strong>inversion layer</strong> - a conductive N-type channel connecting source to drain. Current can now flow.</p>
+
+<div class="t-formula">V<sub>th</sub> typically 0.3V-0.7V in modern processes</div>
+
+<div class="t-note"><strong>NMOS vs PMOS:</strong> A PMOS is the complement - built on N-type substrate with P+ source/drain. It turns on when V<sub>GS</sub> < V<sub>th</sub> (negative gate voltage relative to source). PMOS conducts holes instead of electrons, making it slower (hole mobility is ~2-3× lower than electrons).</div>
+
+<div class="t-example"><strong>Why gate oxide thickness matters:</strong> Thinner oxide = stronger electric field for the same V<sub>GS</sub> = lower V<sub>th</sub> = faster switching. Modern processes use oxide thicknesses of just 1-2 nm (a few atoms thick!). But too thin and quantum tunneling causes leakage through the oxide - a major challenge in sub-10nm technology.</div>
+`
+        },
+        // 1 - I-V Characteristics
+        {
+            title: 'MOSFET I-V Characteristics',
+            content: `
+<h3>Operating Regions</h3>
+<p>An NMOS MOSFET has three operating regions depending on the gate and drain voltages:</p>
+
+<table class="t-table">
+<tr><th>Region</th><th>Condition</th><th>I<sub>D</sub></th><th>Behavior</th></tr>
+<tr><td>Cutoff</td><td>V<sub>GS</sub> < V<sub>th</sub></td><td>≈ 0</td><td>No channel - transistor is OFF</td></tr>
+<tr><td>Triode (Linear)</td><td>V<sub>GS</sub> > V<sub>th</sub> AND V<sub>DS</sub> < V<sub>GS</sub> − V<sub>th</sub></td><td>Depends on V<sub>DS</sub></td><td>Acts like a voltage-controlled resistor</td></tr>
+<tr><td>Saturation</td><td>V<sub>GS</sub> > V<sub>th</sub> AND V<sub>DS</sub> ≥ V<sub>GS</sub> − V<sub>th</sub></td><td>Controlled by V<sub>GS</sub> only</td><td>Constant current source - used for amplification</td></tr>
+</table>
+
+<h3>Current Equations</h3>
+<p><strong>Triode region</strong> (V<sub>DS</sub> < V<sub>OV</sub>, where V<sub>OV</sub> = V<sub>GS</sub> − V<sub>th</sub>):</p>
+<div class="t-formula">I<sub>D</sub> = μ<sub>n</sub>C<sub>ox</sub>(W/L) × [(V<sub>GS</sub> − V<sub>th</sub>)V<sub>DS</sub> − V<sub>DS</sub>²/2]</div>
+<p>For small V<sub>DS</sub>, this simplifies to a linear resistance: R<sub>on</sub> ≈ 1/[μ<sub>n</sub>C<sub>ox</sub>(W/L)(V<sub>GS</sub> − V<sub>th</sub>)]</p>
+
+<p><strong>Saturation region</strong> (V<sub>DS</sub> ≥ V<sub>OV</sub>):</p>
+<div class="t-formula">I<sub>D</sub> = ½ × μ<sub>n</sub>C<sub>ox</sub>(W/L) × (V<sub>GS</sub> − V<sub>th</sub>)²</div>
+<p>Current is independent of V<sub>DS</sub> - it depends only on the gate overdrive voltage. This is the square-law relationship that defines MOSFET amplifier behavior.</p>
+
+<h3>Key Parameters</h3>
+<p><strong>μ<sub>n</sub>C<sub>ox</sub></strong> (process transconductance parameter, k'<sub>n</sub>) - depends on technology, typically 100-400 µA/V² for modern processes.</p>
+<p><strong>W/L</strong> (width-to-length ratio) - the designer's knob. Wider channels (larger W) carry more current. Shorter channels (smaller L) are faster but harder to control.</p>
+<p><strong>g<sub>m</sub></strong> (transconductance) = 2I<sub>D</sub>/(V<sub>GS</sub> − V<sub>th</sub>) - how effectively gate voltage controls drain current. This sets amplifier gain.</p>
+
+<div class="t-warn"><strong>Channel-length modulation:</strong> In real devices, I<sub>D</sub> in saturation isn't perfectly flat - it increases slightly with V<sub>DS</sub> due to the effective channel shortening. This is modeled as I<sub>D</sub> = ½k'(W/L)(V<sub>OV</sub>)²(1 + λV<sub>DS</sub>), where λ is the channel-length modulation parameter.</div>
+`
+        },
+        // 2 - CMOS Inverter
+        {
+            title: 'The CMOS Inverter',
+            content: `
+<h3>Complementary MOS (CMOS)</h3>
+<p>CMOS uses <strong>complementary pairs</strong> of NMOS and PMOS transistors. The fundamental insight: NMOS conducts well when the gate is HIGH, PMOS conducts well when the gate is LOW. By combining them, one transistor is always ON and the other OFF for each logic state - resulting in zero static power consumption.</p>
+
+<h3>CMOS Inverter Operation</h3>
+<p>The simplest CMOS circuit: PMOS on top (connected to V<sub>DD</sub>), NMOS on bottom (connected to ground), gates tied together (input), drains tied together (output).</p>
+
+<table class="t-table">
+<tr><th>Input (V<sub>in</sub>)</th><th>PMOS</th><th>NMOS</th><th>Output (V<sub>out</sub>)</th><th>Current Path</th></tr>
+<tr><td>LOW (0V)</td><td>ON</td><td>OFF</td><td>HIGH (V<sub>DD</sub>)</td><td>V<sub>DD</sub> → PMOS → output</td></tr>
+<tr><td>HIGH (V<sub>DD</sub>)</td><td>OFF</td><td>ON</td><td>LOW (0V)</td><td>Output → NMOS → GND</td></tr>
+<tr><td>Mid-range</td><td>Partial ON</td><td>Partial ON</td><td>Transitioning</td><td>Brief V<sub>DD</sub> → GND "crowbar"</td></tr>
+</table>
+
+<h3>Voltage Transfer Characteristic (VTC)</h3>
+<p>The VTC plots V<sub>out</sub> vs V<sub>in</sub> and shows the sharp transition between HIGH and LOW. The <strong>switching threshold (V<sub>M</sub>)</strong> is the point where V<sub>out</sub> = V<sub>in</sub>, ideally at V<sub>DD</sub>/2. The transition region is very narrow in a well-designed inverter, giving clean digital switching.</p>
+
+<h3>Why CMOS Dominates</h3>
+<p><strong>Zero static power:</strong> In both stable states (input HIGH or LOW), one transistor is fully off, so no DC current flows from V<sub>DD</sub> to ground. Power is consumed only during switching transitions.</p>
+<p><strong>Rail-to-rail output:</strong> Output swings fully to V<sub>DD</sub> (through PMOS) or fully to 0V (through NMOS), unlike BJT logic which has voltage drops.</p>
+<p><strong>High noise margins:</strong> The steep VTC means the logic thresholds are well-defined and the circuit is robust against noise.</p>
+
+<div class="t-formula">P<sub>dynamic</sub> = α × C<sub>L</sub> × V<sub>DD</sub>² × f</div>
+<p>where α is the activity factor, C<sub>L</sub> is the load capacitance, V<sub>DD</sub> is supply voltage, and f is switching frequency. This is why reducing V<sub>DD</sub> is so effective - power scales with the <em>square</em> of voltage.</p>
+
+<div class="t-note"><strong>Sizing rule:</strong> Since PMOS hole mobility is ~2-3× lower than NMOS electron mobility, the PMOS is typically made 2-3× wider than the NMOS to equalize pull-up and pull-down strengths. This centers the switching threshold at V<sub>DD</sub>/2.</div>
+`
+        },
+        // 3 - CMOS Logic Gates
+        {
+            title: 'CMOS Logic Gate Design',
+            content: `
+<h3>Building Logic from Transistors</h3>
+<p>Every CMOS logic gate follows the same template: a <strong>pull-up network (PUN)</strong> of PMOS transistors connecting the output to V<sub>DD</sub>, and a <strong>pull-down network (PDN)</strong> of NMOS transistors connecting the output to ground. The PUN and PDN are <em>complementary</em> - when one conducts, the other blocks.</p>
+
+<h3>The Duality Principle</h3>
+<p>To design a CMOS gate: first design the NMOS pull-down network to define when the output should be LOW, then create the PMOS pull-up as its <strong>dual</strong>:</p>
+<table class="t-table">
+<tr><th>PDN (NMOS)</th><th>PUN (PMOS)</th><th>Logic meaning</th></tr>
+<tr><td>Series</td><td>Parallel</td><td>AND condition → output LOW</td></tr>
+<tr><td>Parallel</td><td>Series</td><td>OR condition → output LOW</td></tr>
+</table>
+
+<h3>Fundamental CMOS Gates</h3>
+<table class="t-table">
+<tr><th>Gate</th><th>PDN (NMOS)</th><th>PUN (PMOS)</th><th>Transistor Count</th></tr>
+<tr><td>Inverter (NOT)</td><td>1 NMOS</td><td>1 PMOS</td><td>2</td></tr>
+<tr><td>NAND</td><td>N in series</td><td>N in parallel</td><td>2N</td></tr>
+<tr><td>NOR</td><td>N in parallel</td><td>N in series</td><td>2N</td></tr>
+</table>
+
+<h3>NAND - The Universal Gate</h3>
+<p>A 2-input NAND has 2 NMOS in <strong>series</strong> (pull-down) and 2 PMOS in <strong>parallel</strong> (pull-up). Output is LOW only when <em>both</em> inputs are HIGH (both NMOS on, series path complete). Any other combination keeps at least one PMOS on, pulling output HIGH.</p>
+<p>NAND is called "universal" because any Boolean function can be implemented using only NAND gates - AND, OR, NOT, XOR, and any combination thereof.</p>
+
+<h3>NOR Gate</h3>
+<p>A 2-input NOR has 2 NMOS in <strong>parallel</strong> (pull-down) and 2 PMOS in <strong>series</strong> (pull-up). Output is HIGH only when <em>both</em> inputs are LOW (both PMOS on, series path complete). NOR is also universal, but NAND is preferred in practice.</p>
+
+<div class="t-warn"><strong>Why NAND over NOR?</strong> In NAND gates, the slower PMOS transistors are in <em>parallel</em> (which is faster than series). In NOR gates, PMOS are in <em>series</em> (slower). Since PMOS is already 2-3× slower than NMOS, NOR gates suffer more speed penalty. Most standard cell libraries optimize around NAND-based logic.</div>
+
+<h3>Complex Gates</h3>
+<p>More complex functions like AND-OR-INVERT (AOI) and OR-AND-INVERT (OAI) can be built by nesting series and parallel combinations. For example, the function Y = NOT((A·B) + (C·D)) uses an AOI22 gate with just 8 transistors, versus 16 if built from individual NAND/NOR gates.</p>
+
+<div class="t-example"><strong>Example - XOR from NANDs:</strong> XOR requires 4 NAND gates (8 transistors each at 2-input, 16 total NAND transistors). A direct CMOS XOR implementation can use only 8-12 transistors with pass-transistor logic, showing why gate-level and transistor-level design can differ significantly in efficiency.</div>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (!theories[lessonIndex]) return;
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeTheory(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory(); });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "mc", "q": "NMOS: Vth=0.7V, Vgs=3.3V, Vds=0.1V. What operating region?", "options": ["Linear (triode) - Vds < Vgs-Vth", "Saturation", "Cutoff", "Subthreshold"], "answer": 0, "explain_correct": "Vgs-Vth = 3.3-0.7 = 2.6V. Since Vds=0.1V < 2.6V, the MOSFET is in the linear (triode) region where it acts like a voltage-controlled resistor.", "explain_incorrect": "Check: Vgs > Vth (on), Vds < Vgs-Vth (0.1 < 2.6), so it's in the linear/triode region."}, {"type": "slider", "q": "Adjust Vgs on this NMOS (Kn=2mA/V^2, Vth=1V) to achieve drain current of exactly 5mA in saturation.", "config": {"min": 1.0, "max": 5.0, "step": 0.1, "unit": "V", "answer": 2.58, "tolerance": 0.15, "label": "Vgs"}, "explain_correct": "Id = 0.5*Kn*(Vgs-Vth)^2. 5mA = 0.5*2e-3*(Vgs-1)^2. (Vgs-1)^2 = 5. Vgs-1 = 2.236. Vgs = 2.58V (must verify saturation).", "explain_incorrect": "Id = Kn/2 * (Vgs-Vth)^2 = 1e-3 * (Vgs-1)^2 = 5e-3. (Vgs-1)^2 = 5. Vgs = 1 + sqrt(5) = 3.24V."}, {"type": "mc", "q": "A CMOS inverter: PMOS is 2x wider than NMOS. How does the switching threshold shift?", "options": ["Shifts HIGHER than Vdd/2", "Shifts LOWER than Vdd/2", "Stays at Vdd/2", "Oscillates between values"], "answer": 0, "explain_correct": "A wider PMOS is stronger, so it 'wins' the tug-of-war for longer as input rises. The input must go higher before the NMOS can overpower the PMOS, shifting the threshold above Vdd/2.", "explain_incorrect": "Wider PMOS = stronger pull-up. The switching point shifts upward because a higher input voltage is needed for NMOS to overcome the stronger PMOS."}, {"type": "mc", "q": "Why can't an NMOS transistor pass a strong logic HIGH (Vdd) at its source when the gate is at Vdd?", "options": ["Vgs drops below Vth as source rises toward Vdd, weakening the transistor", "NMOS can only conduct in one direction", "The body effect prevents high-side conduction", "NMOS transistors only work with negative voltages"], "answer": 0, "explain_correct": "When the gate is at Vdd and the source rises toward Vdd, Vgs = Vdd - Vsource approaches zero. Once Vgs < Vth, the NMOS turns off. So the source can only reach Vdd-Vth, losing one threshold voltage.", "explain_incorrect": "As the NMOS source approaches Vdd, Vgs = Vdd - Vs shrinks below Vth. The transistor weakens and eventually turns off, passing only Vdd-Vth (a degraded HIGH)."}, {"type": "match", "q": "Match each MOSFET parameter to what physically controls it.", "pairs": [["Threshold voltage (Vth)", "Gate oxide thickness and doping"], ["Transconductance (gm)", "W/L ratio and bias current"], ["On-resistance (Ron)", "Channel dimensions and Vgs overdrive"], ["Gate capacitance (Cgs)", "Gate area (W*L) and oxide thickness"]], "explain_correct": "Vth depends on oxide thickness and body doping. gm = 2*Id/(Vgs-Vth) scales with W/L. Ron = 1/(Kn*(Vgs-Vth)) depends on geometry and overdrive. Cgs = Cox*W*L depends on area and oxide thickness.", "explain_incorrect": "Vth: oxide + doping. gm: W/L and current. Ron: size and overdrive. Cgs: gate area and oxide."}, {"type": "mc", "q": "In a CMOS transmission gate, why are BOTH NMOS and PMOS needed?", "options": ["NMOS passes strong 0 but weak 1; PMOS passes strong 1 but weak 0; together they pass both rail-to-rail", "For symmetrical drive strength only", "To reduce power consumption", "For noise immunity"], "answer": 0, "explain_correct": "NMOS passes 0 well but loses Vth passing 1. PMOS passes 1 well but loses |Vtp| passing 0. Together, at least one transistor is strong for any signal level, providing full rail-to-rail transmission.", "explain_incorrect": "NMOS: good at passing LOW (strong 0, weak 1). PMOS: good at passing HIGH (strong 1, weak 0). Together: full rail-to-rail signal passing."}, {"type": "fill", "q": "CMOS dynamic power: Vdd=1.8V, f=1GHz, Cload=50fF, activity factor=0.3. Calculate Pdynamic.", "config": {"unit": "uW", "answer": 48.6, "tolerance": 3}, "explain_correct": "P = alpha * C * Vdd^2 * f = 0.3 * 50e-15 * (1.8)^2 * 1e9 = 0.3 * 50e-15 * 3.24 * 1e9 = 48.6 uW.", "explain_incorrect": "P = alpha*C*Vdd^2*f = 0.3 * 50e-15 * 1.8^2 * 1e9 = 48.6 uW."}, {"type": "mc", "q": "An NMOS with gate tied to drain behaves as what type of component?", "options": ["A diode (two-terminal, Vds = Vgs always)", "A resistor", "A current source", "An open circuit"], "answer": 0, "explain_correct": "With gate tied to drain, Vgs = Vds always. The device is always in saturation (Vds >= Vgs - Vth means Vgs - Vth <= Vgs, always true). It conducts when Vds > Vth and blocks below Vth, behaving like a diode.", "explain_incorrect": "Gate-drain tied: Vgs = Vds, so device is always in saturation when on. It acts as a two-terminal diode with turn-on voltage approximately Vth."}, {"type": "order", "q": "Sort these CMOS logic styles from LOWEST to HIGHEST static power consumption.", "items": ["Complementary CMOS (near-zero static)", "Pass-transistor logic", "Pseudo-NMOS (always-on PMOS load)", "Dynamic logic (precharge/evaluate)"], "answer": [0, 3, 1, 2], "explain_correct": "Complementary CMOS has near-zero static power (only leakage). Dynamic logic has low static power but some leakage in precharge. Pass-transistor has some contention. Pseudo-NMOS has a permanent current path through the always-on load.", "explain_incorrect": "CMOS: ~0 static power. Dynamic: low leakage. Pass-transistor: some static current. Pseudo-NMOS: constant current through load device."}, {"type": "mc", "q": "A MOSFET body diode conducts during H-bridge switching. What problem does this cause?", "options": ["Shoot-through current during dead time recovery", "Voltage doubling on the output", "The motor reverses direction", "The gate driver overheats"], "answer": 0, "explain_correct": "When the body diode conducts during dead time and then the complementary MOSFET turns on, the diode's reverse recovery causes a brief shoot-through current spike. This wastes power and can damage devices.", "explain_incorrect": "The body diode's slow reverse recovery creates a momentary shoot-through path when the opposing transistor turns on, causing current spikes and EMI."}, {"type": "dslider", "q": "Set W/L ratios for NMOS and PMOS to make this CMOS inverter switch at exactly Vdd/2 = 0.9V (Vdd=1.8V, un/up=2.5, Vtn=0.4V, Vtp=-0.4V).", "config": {"slider1": {"min": 1, "max": 20, "step": 1, "unit": "", "label": "NMOS W/L"}, "slider2": {"min": 1, "max": 20, "step": 1, "unit": "", "label": "PMOS W/L"}, "check": "pmos_wl/nmos_wl", "target": 2.5, "tolerance": 0.3}, "explain_correct": "For VM = Vdd/2, the PMOS must compensate for its lower mobility. Ratio: (W/L)p / (W/L)n = un/up = 2.5. So if NMOS is W/L=4, PMOS should be W/L=10.", "explain_incorrect": "To center the threshold at Vdd/2: (W/L)_PMOS / (W/L)_NMOS = mu_n/mu_p = 2.5."}, {"type": "mc", "q": "MOSFET gate oxide is only a few nanometers thick. What is the primary reliability concern?", "options": ["Electrostatic discharge (ESD) can permanently punch through the thin oxide", "Oxide dissolves over time", "Gate oxide becomes conductive at high frequency", "Thermal expansion cracks the oxide"], "answer": 0, "explain_correct": "The extremely thin gate oxide (1-5nm) can be permanently damaged by electrostatic voltages as low as 50-100V. ESD protection circuits are essential on all MOSFET gate inputs.", "explain_incorrect": "Thin gate oxide is vulnerable to ESD: even moderate static voltages can create an irreparable dielectric breakdown. All MOSFETs need ESD protection."}, {"type": "fill", "q": "An NMOS in linear region: Kn=1mA/V^2, Vgs=3V, Vth=1V, Vds=0.5V. Calculate drain current.", "config": {"unit": "mA", "answer": 1.25, "tolerance": 0.1}, "explain_correct": "Id = Kn * [(Vgs-Vth)*Vds - Vds^2/2] = 1e-3 * [(2)(0.5) - 0.125] = 1e-3 * [1.0 - 0.125] = 0.875mA. Wait: Kn*(Vgs-Vth)*Vds - Kn*Vds^2/2 = 1e-3*(2*0.5 - 0.5^2/2) = 1e-3*(1 - 0.125) = 0.875mA.", "explain_incorrect": "Linear region: Id = Kn*[(Vgs-Vth)*Vds - Vds^2/2] = 1e-3*[2*0.5 - 0.125] = 0.875 mA."}, {"type": "mc", "q": "CMOS logic gates consume almost zero STATIC power. What causes their power consumption in practice?", "options": ["Dynamic power from charging/discharging load capacitances during switching", "Current through the gate oxide", "Resistive losses in metal interconnects", "Substrate leakage to ground"], "answer": 0, "explain_correct": "In CMOS, there's no DC path from Vdd to ground in steady state (either PMOS or NMOS network is off). Power comes from dynamic switching: P = alpha*f*C*Vdd^2, where each transition charges or discharges capacitances.", "explain_incorrect": "CMOS static power is nearly zero. Dynamic power (P = alpha*f*C*Vdd^2) dominates as each switching event charges/discharges capacitances through the supply."}, {"type": "mc", "q": "You need a logic gate with the function Y = NOT(A AND B). The PMOS pull-up network should be:", "options": ["Two PMOS in parallel (either pulls high when A or B is low)", "Two PMOS in series", "One PMOS controlled by A XOR B", "No PMOS needed"], "answer": 0, "explain_correct": "For NAND: output is HIGH when either input is LOW. In CMOS, the PMOS pull-up network is the complement of the NMOS pull-down. NMOS in series (both ON for LOW output) means PMOS in parallel (either ON for HIGH output).", "explain_incorrect": "CMOS NAND: NMOS pull-down is series (both ON = output LOW). PMOS pull-up is the complement: parallel (either ON = output HIGH). This is the fundamental CMOS duality principle."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

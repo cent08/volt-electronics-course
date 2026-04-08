@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V.O.L.T. - Visual Online Learning & Tinkering</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #111133;
+            --bg-secondary: #181845;
+            --bg-card: #1e1e52;
+            --bg-card-hover: #252560;
+            --accent-blue: #ff7d12;
+            --accent-cyan: #ff9a40;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #2a2a5e;
+            --glow-blue: rgba(255, 125, 18, 0.15);
+            --card-shadow: rgba(0,0,0,0.3);
+            --nav-bg: rgba(10,14,26,0.9);
+            --hero-glow1: rgba(255,125,18,0.08);
+            --hero-glow2: rgba(255,154,64,0.06);
+            --circuit-line: rgba(255,125,18,0.3);
+            --circuit-node: rgba(255,125,18,0.5);
+            --circuit-particle: rgba(255,154,64,0.8);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8f9fc;
+            --bg-secondary: #eef0f5;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f0f1f6;
+            --accent-blue: #e86a00;
+            --accent-cyan: #d45a00;
+            --accent-green: #059669;
+            --accent-purple: #7c3aed;
+            --accent-amber: #d97706;
+            --accent-red: #dc2626;
+            --text-primary: #1e1e3a;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border: #d8dce6;
+            --glow-blue: rgba(255, 125, 18, 0.08);
+            --card-shadow: rgba(0,0,0,0.08);
+            --nav-bg: rgba(248,249,252,0.92);
+            --hero-glow1: rgba(255,125,18,0.06);
+            --hero-glow2: rgba(255,154,64,0.04);
+            --circuit-line: rgba(255,125,18,0.18);
+            --circuit-node: rgba(255,125,18,0.35);
+            --circuit-particle: rgba(232,106,0,0.7);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ---- HERO ---- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, var(--hero-glow1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, var(--hero-glow2) 0%, transparent 50%);
+            animation: drift 20s ease-in-out infinite;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-30px, 20px); }
+        }
+
+        /* Animated circuit background */
+        .circuit-bg {
+            position: absolute;
+            inset: 0;
+            opacity: 0.06;
+            pointer-events: none;
+        }
+
+        .circuit-bg canvas { width: 100%; height: 100%; }
+
+        .hero-content { position: relative; z-index: 1; max-width: 800px; }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ff7d12, #ff9a40);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(255,125,18,0.3);
+        }
+
+        .logo-icon svg { width: 32px; height: 32px; }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff7d12, #ff9a40);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        h1 span {
+            background: linear-gradient(135deg, #ff7d12, #ff9a40, #ffb366);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .stat { text-align: center; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: #ff7d12; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ff7d12, #ff9a40);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(255,125,18,0.3);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255,125,18,0.4);
+        }
+
+        .cta-btn svg { width: 20px; height: 20px; }
+
+        /* ---- SCROLL INDICATOR ---- */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            color: var(--text-muted);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* ---- MODULES SECTION ---- */
+        .modules-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem 6rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+        }
+
+        .phase-group {
+            margin-bottom: 4rem;
+        }
+
+        .phase-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1.5rem;
+        }
+
+        .phase-1 .phase-label { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+        .phase-2 .phase-label { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+        .phase-3 .phase-label { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+        .phase-4 .phase-label { background: rgba(245,158,11,0.15); color: var(--accent-amber); }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .module-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.8rem;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--card-accent, var(--accent-blue)), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .module-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255,125,18,0.3);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px var(--card-shadow);
+        }
+
+        .module-card:hover::before { opacity: 1; }
+
+        .module-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .module-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .module-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .module-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: rgba(255,125,18,0.1);
+            color: #ff7d12;
+        }
+
+        .module-card .icon-preview {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-available { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+        .status-coming { background: rgba(100,116,139,0.15); color: var(--text-muted); }
+
+        /* ---- FEATURES ---- */
+        .features {
+            background: var(--bg-secondary);
+            padding: 5rem 2rem;
+        }
+
+        .features-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            padding: 2rem;
+            border-radius: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ---- FOOTER ---- */
+        footer {
+            padding: 2.5rem 2rem 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .footer-brand-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+        }
+        .footer-brand-name span {
+            font-weight: 400;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            letter-spacing: 0;
+            margin-left: 0.5rem;
+        }
+        .footer-tagline {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .footer-credits {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .footer-author {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .footer-org {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 0.3px;
+        }
+        .footer-org .separator {
+            margin: 0 0.5rem;
+            opacity: 0.4;
+        }
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 1.25rem auto 0;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        /* ---- THEME TOGGLE ---- */
+        .theme-toggle {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 200;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px var(--card-shadow);
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            border-color: rgba(255,125,18,0.5);
+            box-shadow: 0 6px 24px var(--card-shadow);
+        }
+
+        /* Light mode overrides for elements with hardcoded colors */
+        [data-theme="light"] h1 span {
+            background: linear-gradient(135deg, #d45a00, #e86a00, #f08030);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        [data-theme="light"] .logo-text {
+            background: linear-gradient(135deg, #d45a00, #e86a00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        [data-theme="light"] .logo-icon {
+            box-shadow: 0 0 20px rgba(232,106,0,0.25);
+        }
+
+        [data-theme="light"] .cta-btn {
+            box-shadow: 0 4px 20px rgba(232,106,0,0.25);
+        }
+
+        [data-theme="light"] .cta-btn:hover {
+            box-shadow: 0 8px 30px rgba(232,106,0,0.35);
+        }
+
+        [data-theme="light"] .stat-value { color: #e86a00; }
+
+        [data-theme="light"] .tag {
+            background: rgba(232,106,0,0.1);
+            color: #d45a00;
+        }
+
+        [data-theme="light"] .module-card {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        [data-theme="light"] .feature-card {
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        [data-theme="light"] footer {
+            background: var(--bg-secondary);
+        }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width: 640px) {
+            .hero-stats { flex-direction: column; gap: 1.5rem; }
+            .modules-grid { grid-template-columns: 1fr; }
+            .footer-inner { flex-direction: column; text-align: center; }
+            .footer-credits { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" title="Toggle light/dark mode" aria-label="Toggle theme"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 11.5A7.5 7.5 0 118.5 3 5.5 5.5 0 0017 11.5z"/></svg></button>
+
+    <!-- ---- HERO ---- -->
+    <section class="hero">
+        <div class="circuit-bg"><canvas id="bgCanvas"></canvas></div>
+        <div class="hero-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+                    </svg>
+                </div>
+                <span class="logo-text">V.O.L.T.</span>
+            </div>
+            <h1>Learn Electronics by <span>Playing With It</span></h1>
+            <p>Interactive simulations, animated circuits, and hands-on virtual labs. From Ohm's law to IC design - no passive videos, just pure exploration.</p>
+            <div class="hero-stats">
+                <div class="stat"><div class="stat-value">14</div><div class="stat-label">Modules</div></div>
+                <div class="stat"><div class="stat-value">50+</div><div class="stat-label">Interactive Labs</div></div>
+                <div class="stat"><div class="stat-value">100%</div><div class="stat-label">Hands-On</div></div>
+            </div>
+            <a href="#modules" class="cta-btn">
+                Start Exploring
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+        <div class="scroll-indicator">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </div>
+    </section>
+
+    <!-- ---- FEATURES ---- -->
+    <section class="features">
+        <div class="section-header">
+            <h2>Not Your Typical Course</h2>
+            <p>Every concept is a living, interactive simulation you can touch and explore</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(59,130,246,0.15)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg></div>
+                <h3>Animated Circuit Flow</h3>
+                <p>Watch electrons move through wires, see voltage color-coded in real time, and observe current splitting at junctions.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(16,185,129,0.15)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg></div>
+                <h3>Explore-First Learning</h3>
+                <p>Play with the simulation first, discover patterns yourself, then learn the theory behind what you observed.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(139,92,246,0.15)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="4" cy="4" r="1.5"/><circle cx="10" cy="4" r="1.5"/><circle cx="4" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><path d="M7 1v14M1 7h14"/></svg></div>
+                <h3>Drag, Slide, Build</h3>
+                <p>Every parameter has a slider. Every component is draggable. Every circuit responds instantly to your changes.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(245,158,11,0.15)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M8 1l6.5 3.5v7L8 15l-6.5-3.5v-7z"/><path d="M1.5 4.5L8 8l6.5-3.5"/><path d="M8 8v7"/></svg></div>
+                <h3>3D Component Views</h3>
+                <p>Rotate, zoom, and explore transistor cross-sections, IC layouts, and chip packages in full 3D.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(239,68,68,0.15)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M14.7 6.3a1 1 0 000-1.4l-3.6-3.6a1 1 0 00-1.4 0l-8.4 8.4V14h4.3z"/><path d="M8 3l5 5"/></svg></div>
+                <h3>Build, Don't Quiz</h3>
+                <p>Challenges require you to build working circuits that meet specs - not pick answers from a list.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background:rgba(6,182,212,0.15)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="8" r="2"/><path d="M5 8h6" stroke-dasharray="2 2"/><path d="M3 4V3M8 4V2M13 4V3"/></svg></div>
+                <h3>Full Journey</h3>
+                <p>From your first resistor to designing chip layouts - one continuous, connected learning path.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ---- MODULES ---- -->
+    <section class="modules-section" id="modules">
+        <div class="section-header">
+            <h2>Learning Path</h2>
+            <p>14 modules across 4 phases - each packed with interactive simulations</p>
+        </div>
+
+        <!-- Phase 1 -->
+        <div class="phase-group phase-1">
+            <div class="phase-label"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="5" fill="#10b981" stroke="none"/></svg> Phase 1 - Foundations</div>
+            <div class="modules-grid">
+                <a href="modules/m1-electricity-fundamentals.html" class="module-card" style="--card-accent: #10b981">
+                    <div class="module-number">MODULE 01</div>
+                    <div class="icon-preview" style="background:rgba(16,185,129,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg></div>
+                    <h3>Electricity Fundamentals</h3>
+                    <p>Charge, voltage, current, resistance, and power - with water-pipe analogies and interactive Ohm's law.</p>
+                    <div class="module-tags">
+                        <span class="tag">Ohm's Law</span>
+                        <span class="tag">V-I-R Triangle</span>
+                        <span class="tag">Water Analogy</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+                <a href="modules/m2-dc-circuits.html" class="module-card" style="--card-accent: #10b981">
+                    <div class="module-number">MODULE 02</div>
+                    <div class="icon-preview" style="background:rgba(16,185,129,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="4" width="12" height="8" rx="2"/><circle cx="5" cy="8" r="1.5"/><circle cx="11" cy="8" r="1.5"/><path d="M6.5 8h3"/></svg></div>
+                    <h3>DC Circuit Analysis</h3>
+                    <p>Series/parallel circuits, Kirchhoff's laws, voltage dividers - with animated current flow through every wire.</p>
+                    <div class="module-tags">
+                        <span class="tag">KVL / KCL</span>
+                        <span class="tag">Circuit Builder</span>
+                        <span class="tag">Animated Flow</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+                <a href="modules/m3-ac-fundamentals.html" class="module-card" style="--card-accent: #10b981">
+                    <div class="module-number">MODULE 03</div>
+                    <div class="icon-preview" style="background:rgba(16,185,129,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8c1.5-6 3-6 4.5 0s3 6 4.5 0 3-6 4.5 0"/></svg></div>
+                    <h3>AC Fundamentals</h3>
+                    <p>Sine waves, frequency, impedance, phasors, and resonance - with waveform builders and phasor playgrounds.</p>
+                    <div class="module-tags">
+                        <span class="tag">Wave Builder</span>
+                        <span class="tag">Phasor Playground</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+                <a href="modules/m4-semiconductors.html" class="module-card" style="--card-accent: #10b981">
+                    <div class="module-number">MODULE 04</div>
+                    <div class="icon-preview" style="background:rgba(16,185,129,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M8 1L2 7l6 8 6-8z"/><path d="M2 7h12"/><path d="M5 7l3 8 3-8"/></svg></div>
+                    <h3>Semiconductor Physics</h3>
+                    <p>Band theory, doping, PN junctions, and diodes - with crystal lattice labs and depletion zone visualizers.</p>
+                    <div class="module-tags">
+                        <span class="tag">PN Junction</span>
+                        <span class="tag">Band Diagram</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="phase-group phase-2">
+            <div class="phase-label"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="5" fill="#3b82f6" stroke="none"/></svg> Phase 2 - Active Devices</div>
+            <div class="modules-grid">
+                <a href="modules/m5-bjt-transistors.html" class="module-card" style="--card-accent: #3b82f6">
+                    <div class="module-number">MODULE 05</div>
+                    <div class="icon-preview" style="background:rgba(59,130,246,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="8" cy="8" r="6.5"/><line x1="5" y1="5" x2="5" y2="11"/><path d="M5 7l5-4M5 9l5 4"/></svg></div>
+                    <h3>BJT Transistors</h3>
+                    <p>NPN/PNP structure, biasing, amplification - with 3D cross-sections and amplification visualizers.</p>
+                    <div class="module-tags">
+                        <span class="tag">3D Cross-Section</span>
+                        <span class="tag">Bias Explorer</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+                <a href="modules/m6-mosfets.html" class="module-card" style="--card-accent: #3b82f6">
+                    <div class="module-number">MODULE 06</div>
+                    <div class="icon-preview" style="background:rgba(59,130,246,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><line x1="2" y1="8" x2="5" y2="8"/><line x1="6" y1="4" x2="6" y2="12"/><line x1="7.5" y1="4.5" x2="7.5" y2="11.5"/><path d="M7.5 5h4v-3"/><path d="M7.5 11h4v3"/><path d="M7.5 8H12"/></svg></div>
+                    <h3>MOSFETs</h3>
+                    <p>Enhancement/depletion modes, CMOS logic - with channel formation animations and gate builders.</p>
+                    <div class="module-tags">
+                        <span class="tag">Channel Animator</span>
+                        <span class="tag">CMOS Explorer</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+                <a href="modules/m7-opamps.html" class="module-card" style="--card-accent: #3b82f6">
+                    <div class="module-number">MODULE 07</div>
+                    <div class="icon-preview" style="background:rgba(59,130,246,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 2v12l10-6z"/><line x1="1" y1="5" x2="3" y2="5"/><line x1="1" y1="11" x2="3" y2="11"/><line x1="13" y1="8" x2="15" y2="8"/></svg></div>
+                    <h3>Op-Amps</h3>
+                    <p>Ideal vs real, feedback, filters - with gain calculators, Bode plot builders, and filter designers.</p>
+                    <div class="module-tags">
+                        <span class="tag">Filter Designer</span>
+                        <span class="tag">Bode Plot</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="phase-group phase-3">
+            <div class="phase-label"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="5" fill="#8b5cf6" stroke="none"/></svg> Phase 3 - Digital & Mixed Signal</div>
+            <div class="modules-grid">
+                <a href="modules/m8-digital-logic.html" class="module-card" style="--card-accent: #8b5cf6">
+                    <div class="module-number">MODULE 08</div>
+                    <div class="icon-preview" style="background:rgba(139,92,246,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h4a5 5 0 010 10H2z"/><line x1="12" y1="8" x2="15" y2="8"/><line x1="0" y1="5" x2="2" y2="5"/><line x1="0" y1="11" x2="2" y2="11"/></svg></div>
+                    <h3>Digital Logic</h3>
+                    <p>Logic gates, Boolean algebra, K-maps, flip-flops - with truth table builders and timing diagram labs.</p>
+                    <div class="module-tags">
+                        <span class="tag">K-Map Interactive</span>
+                        <span class="tag">Gate Builder</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+                <a href="modules/m9-data-converters.html" class="module-card" style="--card-accent: #8b5cf6">
+                    <div class="module-number">MODULE 09</div>
+                    <div class="icon-preview" style="background:rgba(139,92,246,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 13h2v-2h2v-2h2v-2h2v-2h2V3h2V1"/></svg></div>
+                    <h3>Data Converters</h3>
+                    <p>ADC, DAC, sampling theory - with Nyquist explorers and SAR ADC step-through animations.</p>
+                    <div class="module-tags">
+                        <span class="tag">Nyquist Explorer</span>
+                        <span class="tag">SAR Animator</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+                <a href="modules/m10-signal-integrity.html" class="module-card" style="--card-accent: #8b5cf6">
+                    <div class="module-number">MODULE 10</div>
+                    <div class="icon-preview" style="background:rgba(139,92,246,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8h3l1-4 2 8 2-8 2 8 1-4h3"/></svg></div>
+                    <h3>Signal Integrity & PCB</h3>
+                    <p>Transmission lines, crosstalk, PCB layout - with trace spacing labs and layout puzzles.</p>
+                    <div class="module-tags">
+                        <span class="tag">Layout Puzzle</span>
+                        <span class="tag">Trace Lab</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Phase 4 -->
+        <div class="phase-group phase-4">
+            <div class="phase-label"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="5" fill="#f59e0b" stroke="none"/></svg> Phase 4 - IC Design</div>
+            <div class="modules-grid">
+                <a href="modules/m11-analog-ic.html" class="module-card" style="--card-accent: #f59e0b">
+                    <div class="module-number">MODULE 11</div>
+                    <div class="icon-preview" style="background:rgba(245,158,11,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="1" width="14" height="14" rx="3"/><path d="M4 5v6l4-3zM9 5v6"/></svg></div>
+                    <h3>Analog IC Design</h3>
+                    <p>Current mirrors, differential pairs, frequency response - with gain stackers and Bode plot builders.</p>
+                    <div class="module-tags">
+                        <span class="tag">Diff Pair Explorer</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+                <a href="modules/m12-digital-ic.html" class="module-card" style="--card-accent: #f59e0b">
+                    <div class="module-number">MODULE 12</div>
+                    <div class="icon-preview" style="background:rgba(245,158,11,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="4" y="2" width="8" height="12" rx="1"/><line x1="1" y1="5" x2="4" y2="5"/><line x1="1" y1="8" x2="4" y2="8"/><line x1="1" y1="11" x2="4" y2="11"/><line x1="12" y1="5" x2="15" y2="5"/><line x1="12" y1="8" x2="15" y2="8"/><line x1="12" y1="11" x2="15" y2="11"/></svg></div>
+                    <h3>Digital IC Design</h3>
+                    <p>HDL, synthesis, standard cells, timing - with HDL-to-gates visualizer and critical path finders.</p>
+                    <div class="module-tags">
+                        <span class="tag">HDL Visualizer</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+                <a href="modules/m13-vlsi-fabrication.html" class="module-card" style="--card-accent: #f59e0b">
+                    <div class="module-number">MODULE 13</div>
+                    <div class="icon-preview" style="background:rgba(245,158,11,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 11l7 3 7-3"/><path d="M1 8l7 3 7-3"/><path d="M1 5l7 3 7-3"/><path d="M1 5l7-3 7 3"/></svg></div>
+                    <h3>VLSI & Fabrication</h3>
+                    <p>Fab process, layout rules, packaging - with process flow animations and DRC playgrounds.</p>
+                    <div class="module-tags">
+                        <span class="tag">Fab Animator</span>
+                        <span class="tag">DRC Playground</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+                <a href="modules/m14-memory-compilers.html" class="module-card" style="--card-accent: #f43f5e">
+                    <div class="module-number">MODULE 14</div>
+                    <div class="icon-preview" style="background:rgba(244,63,94,0.1)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="1"/><line x1="2" y1="6" x2="14" y2="6"/><line x1="2" y1="10" x2="14" y2="10"/><line x1="6" y1="2" x2="6" y2="14"/><line x1="10" y1="2" x2="10" y2="14"/></svg></div>
+                    <h3>Memory Compilers & SRAM</h3>
+                    <p>SRAM cells, read/write ops, compiler architectures - with floorplan configurators and architecture comparators.</p>
+                    <div class="module-tags">
+                        <span class="tag">SRAM Animator</span>
+                        <span class="tag">Compiler Params</span>
+                        <span class="status-badge status-available"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><circle cx="6" cy="6" r="3" fill="currentColor" stroke="none"/></svg> Available</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div class="footer-brand-name">V.O.L.T. <span>Visual Online Learning & Tinkering</span></div>
+                <div class="footer-tagline">Interactive Electronics Engineering Learning Platform</div>
+            </div>
+            <div class="footer-credits">
+                <div class="footer-author">Vincent Robles</div>
+                <div class="footer-org">CKT_MEMC<span class="separator">|</span>Xinyx Semiconductor</div>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026 V.O.L.T. &mdash; All rights reserved.</div>
+    </footer>
+
+    <!-- Background circuit animation + Theme toggle -->
+    <script>
+        // ---- THEME MANAGEMENT ----
+        (function(){
+            const toggle = document.getElementById('themeToggle');
+            const saved = localStorage.getItem('circuitviz-theme');
+            if(saved !== 'dark'){
+                document.documentElement.setAttribute('data-theme','light');
+                toggle.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="4"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.93 4.93l1.41 1.41M13.66 13.66l1.41 1.41M4.93 15.07l1.41-1.41M13.66 6.34l1.41-1.41"/></svg>';
+            } else {
+                toggle.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 11.5A7.5 7.5 0 118.5 3 5.5 5.5 0 0017 11.5z"/></svg>';
+            }
+            toggle.addEventListener('click', function(){
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                if(isLight){
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('circuitviz-theme','dark');
+                    toggle.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 11.5A7.5 7.5 0 118.5 3 5.5 5.5 0 0017 11.5z"/></svg>';
+                } else {
+                    document.documentElement.setAttribute('data-theme','light');
+                    localStorage.setItem('circuitviz-theme','light');
+                    toggle.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="4"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.93 4.93l1.41 1.41M13.66 13.66l1.41 1.41M4.93 15.07l1.41-1.41M13.66 6.34l1.41-1.41"/></svg>';
+                }
+            });
+        })();
+
+        // ---- BACKGROUND CIRCUIT ANIMATION ----
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let w, h, nodes = [], connections = [], particles = [];
+
+        function getThemeColors(){
+            const cs = getComputedStyle(document.documentElement);
+            return {
+                line: cs.getPropertyValue('--circuit-line').trim() || 'rgba(255,125,18,0.3)',
+                node: cs.getPropertyValue('--circuit-node').trim() || 'rgba(255,125,18,0.5)',
+                particle: cs.getPropertyValue('--circuit-particle').trim() || 'rgba(255,154,64,0.8)'
+            };
+        }
+
+        function resize() {
+            w = canvas.width = canvas.parentElement.offsetWidth;
+            h = canvas.height = canvas.parentElement.offsetHeight;
+            init();
+        }
+
+        function init() {
+            nodes = [];
+            connections = [];
+            particles = [];
+            const cols = Math.floor(w / 120);
+            const rows = Math.floor(h / 120);
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    nodes.push({
+                        x: c * 120 + 60 + (Math.random() - 0.5) * 40,
+                        y: r * 120 + 60 + (Math.random() - 0.5) * 40
+                    });
+                }
+            }
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 160 && Math.random() > 0.4) {
+                        connections.push([i, j]);
+                        if (Math.random() > 0.5) {
+                            particles.push({ conn: connections.length - 1, t: Math.random(), speed: 0.002 + Math.random() * 0.003 });
+                        }
+                    }
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, w, h);
+            const tc = getThemeColors();
+            ctx.strokeStyle = tc.line;
+            ctx.lineWidth = 1;
+            connections.forEach(([a, b]) => {
+                ctx.beginPath();
+                ctx.moveTo(nodes[a].x, nodes[a].y);
+                ctx.lineTo(nodes[b].x, nodes[b].y);
+                ctx.stroke();
+            });
+            nodes.forEach(n => {
+                ctx.fillStyle = tc.node;
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, 3, 0, Math.PI*2);
+                ctx.fill();
+            });
+            particles.forEach(p => {
+                p.t += p.speed;
+                if (p.t > 1) p.t = 0;
+                const [a, b] = connections[p.conn];
+                const x = nodes[a].x + (nodes[b].x - nodes[a].x) * p.t;
+                const y = nodes[a].y + (nodes[b].y - nodes[a].y) * p.t;
+                ctx.fillStyle = tc.particle;
+                ctx.beginPath();
+                ctx.arc(x, y, 2.5, 0, Math.PI*2);
+                ctx.fill();
+            });
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        draw();
+
+        // Smooth scroll
+        document.querySelector('.cta-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('modules').scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

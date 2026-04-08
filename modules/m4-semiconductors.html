@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 4: Semiconductor Physics - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--green);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.3);color:var(--purple)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1.2fr;gap:2rem;align-items:start}
+        @media(max-width:860px){.sim-row{grid-template-columns:1fr}}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--purple);cursor:pointer;box-shadow:0 0 10px rgba(139,92,246,0.4)}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--purple);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700}
+        .gauge-unit{font-size:0.75rem;color:var(--text3);margin-top:0.2rem}
+        .gauge-name{font-size:0.8rem;color:var(--text2)}
+        .toggle-row{display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s}
+        .toggle-btn:hover{background:var(--bg4)}
+        .toggle-btn.active{background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.3);color:var(--purple)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1.2rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700}
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);color:var(--purple);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(139,92,246,0.22);border-color:rgba(139,92,246,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(139,92,246,0.08);border-left:3px solid var(--purple);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="../index.html" class="nav-logo">CircuitViz</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-module">Module 04: Semiconductor Physics</span>
+</nav>
+
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M8 1L2 7l6 8 6-8z"/><path d="M2 7h12"/><path d="M5 7l3 8 3-8"/></svg> Semiconductor Physics</h1>
+    <p>See how atoms bond, electrons jump band gaps, and PN junctions form depletion zones. Every concept animated at the atomic level.</p>
+</div>
+
+<div class="lesson-tabs">
+    <div class="lesson-tab active" data-lesson="bands"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="1" width="12" height="4" rx="1"/><rect x="2" y="11" width="12" height="4" rx="1"/><path d="M5 5v6M8 5v6M11 5v6" stroke-dasharray="1.5 1.5"/></svg> Energy Bands</div>
+    <div class="lesson-tab" data-lesson="doping"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><circle cx="5" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="11" r="1" fill="currentColor" stroke="none"/><path d="M10 7l2-2M10 7l2 2" stroke="currentColor" fill="none"/></svg> Doping Lab</div>
+    <div class="lesson-tab" data-lesson="pn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="3" width="6" height="10" rx="1"/><rect x="9" y="3" width="6" height="10" rx="1"/><path d="M7 3v10h2V3"/></svg> PN Junction</div>
+    <div class="lesson-tab" data-lesson="diode"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 14L6 2h0L14 14"/><path d="M3 10h10"/></svg> Diode I-V Curve</div>
+    <div class="lesson-tab" data-lesson="quiz"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+
+<div class="lesson-content">
+
+<!-- ============ ENERGY BANDS ============ -->
+<div class="lesson-panel active" id="lesson-bands">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Energy Band Diagram</h2>
+            <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Adjust temperature - watch electrons jump across the band gap</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="toggle-row">
+                    <button class="toggle-btn active" onclick="setBandMat('si')">Silicon (1.12 eV)</button>
+                    <button class="toggle-btn" onclick="setBandMat('ge')">Germanium (0.67 eV)</button>
+                    <button class="toggle-btn" onclick="setBandMat('gaas')">GaAs (1.42 eV)</button>
+                    <button class="toggle-btn" onclick="setBandMat('dia')">Diamond (5.5 eV)</button>
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M3 8c1-3 2-3 3 0s2 3 3 0 2-3 3 0"/></svg> Temperature</span><span class="val" id="band-temp-val">300 K (27°C)</span></div>
+                    <input type="range" id="band-temp" min="0" max="800" step="10" value="300">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--purple)" id="band-g-gap">1.12</div>
+                        <div class="gauge-unit">eV</div>
+                        <div class="gauge-name">Band Gap</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="band-g-carriers">1.5×10¹⁰</div>
+                        <div class="gauge-unit">cm⁻³</div>
+                        <div class="gauge-name">Free Carriers</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="band-g-type">Semiconductor</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Classification</div>
+                    </div>
+                </div>
+
+                <div class="info-card" id="band-info">
+                    <strong>Silicon at 300K:</strong> The band gap is 1.12 eV. At room temperature, thermal energy gives some electrons enough kick to jump from the valence band to the conduction band, creating free carriers (electrons and holes).
+                </div>
+            </div>
+            <div>
+                <canvas id="band-canvas" width="560" height="420"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ DOPING LAB ============ -->
+<div class="lesson-panel" id="lesson-doping">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Crystal Lattice Doping Lab</h2>
+            <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Drop dopant atoms into the silicon lattice - watch free carriers appear</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="toggle-row">
+                    <button class="toggle-btn active" id="dope-btn-none" onclick="setDopant('none')">Pure Silicon</button>
+                    <button class="toggle-btn" id="dope-btn-n" onclick="setDopant('n')">N-type (Phosphorus)</button>
+                    <button class="toggle-btn" id="dope-btn-p" onclick="setDopant('p')">P-type (Boron)</button>
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><circle cx="5" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="11" r="1" fill="currentColor" stroke="none"/><path d="M10 7l2-2M10 7l2 2" stroke="currentColor" fill="none"/></svg> Doping Concentration</span><span class="val" id="dope-conc-val">Medium</span></div>
+                    <input type="range" id="dope-conc" min="0" max="100" step="5" value="50">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="dope-g-electrons">≈ 10¹⁰</div>
+                        <div class="gauge-unit">cm⁻³</div>
+                        <div class="gauge-name">Free Electrons</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--red)" id="dope-g-holes">≈ 10¹⁰</div>
+                        <div class="gauge-unit">cm⁻³</div>
+                        <div class="gauge-name">Holes</div>
+                    </div>
+                </div>
+
+                <div class="info-card" id="dope-info">
+                    <strong>Pure Silicon:</strong> Each silicon atom bonds with 4 neighbors, sharing electrons. Very few free carriers exist at room temperature - silicon is a poor conductor in its pure form.
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" id="dope-formula" style="font-size:1.1rem;color:var(--text2)">
+                        Si: 4 valence electrons → 4 covalent bonds → no free carriers
+                    </div>
+                </div>
+            </div>
+            <div>
+                <canvas id="dope-canvas" width="560" height="450"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ PN JUNCTION ============ -->
+<div class="lesson-panel" id="lesson-pn">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>PN Junction & Depletion Zone</h2>
+            <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Apply forward or reverse bias - watch the depletion region change</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> Applied Bias Voltage</span><span class="val" id="pn-bias-val">0.0 V (No bias)</span></div>
+                    <input type="range" id="pn-bias" min="-5" max="0.8" step="0.05" value="0">
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="pn-g-depl">1.0</div>
+                        <div class="gauge-unit">μm</div>
+                        <div class="gauge-name">Depletion Width</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--cyan)" id="pn-g-current">0.00</div>
+                        <div class="gauge-unit">mA</div>
+                        <div class="gauge-name">Current</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="pn-g-state">Equilibrium</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">State</div>
+                    </div>
+                </div>
+
+                <div class="info-card" id="pn-info">
+                    <strong>No Bias (Equilibrium):</strong> When P-type and N-type silicon meet, electrons from the N-side diffuse into the P-side, and holes diffuse the other way. This creates a depletion zone - a region with no free carriers - and a built-in electric field that stops further diffusion.
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:1rem" id="pn-formula">
+                        Built-in potential V₀ ≈ 0.7V (Silicon)
+                    </div>
+                </div>
+            </div>
+            <div>
+                <canvas id="pn-canvas" width="560" height="460"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============ DIODE I-V CURVE ============ -->
+<div class="lesson-panel" id="lesson-diode">
+    <div class="sim-container">
+        <div class="sim-header">
+            <h2>Diode I-V Curve Tracer</h2>
+            <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+            <span class="sim-hint">Drag the voltage - watch the operating point trace along the characteristic curve</span>
+        </div>
+        <div class="sim-row">
+            <div>
+                <div class="slider-group">
+                    <div class="slider-label"><span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> Applied Voltage</span><span class="val" id="diode-v-val">0.0 V</span></div>
+                    <input type="range" id="diode-v" min="-2" max="0.9" step="0.01" value="0">
+                </div>
+
+                <div class="toggle-row">
+                    <button class="toggle-btn active" id="diode-btn-si" onclick="setDiodeMat('si')">Silicon (0.7V)</button>
+                    <button class="toggle-btn" id="diode-btn-ge" onclick="setDiodeMat('ge')">Germanium (0.3V)</button>
+                    <button class="toggle-btn" id="diode-btn-led" onclick="setDiodeMat('led')">LED (1.8V)</button>
+                </div>
+
+                <div class="gauge-row">
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--red)" id="diode-g-v">0.00</div>
+                        <div class="gauge-unit">Volts</div>
+                        <div class="gauge-name">Voltage</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--amber)" id="diode-g-i">0.00</div>
+                        <div class="gauge-unit">mA</div>
+                        <div class="gauge-name">Current</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-value" style="color:var(--green)" id="diode-g-region">Off</div>
+                        <div class="gauge-unit">&nbsp;</div>
+                        <div class="gauge-name">Region</div>
+                    </div>
+                </div>
+
+                <div class="info-card" id="diode-info">
+                    <strong>At 0V:</strong> No current flows. The diode is in its equilibrium state. Push the voltage forward (positive) past the threshold (~0.7V for silicon) and current will rise exponentially.
+                </div>
+
+                <div class="formula-box">
+                    <div class="formula" style="font-size:1rem">
+                        I = I₀ × (e<sup>V/nVt</sup> − 1)
+                    </div>
+                    <div style="font-size:0.8rem;color:var(--text3);margin-top:0.5rem">Shockley Diode Equation - Vt ≈ 26mV at room temp</div>
+                </div>
+            </div>
+            <div>
+                <canvas id="diode-canvas" width="560" height="460"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m3-ac-fundamentals.html">← Module 3: AC Fundamentals</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m5-bjt-transistors.html">Next: Module 5 - BJT Transistors →</a>
+</div>
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+// ===================== TAB SWITCHING =====================
+document.querySelectorAll('.lesson-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.lesson-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.lesson-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('lesson-' + tab.dataset.lesson).classList.add('active');
+    });
+});
+
+// ===================== ENERGY BANDS =====================
+let bandMat = { name: 'Silicon', gap: 1.12, color: _tc().purple };
+const bandMats = {
+    si:   { name: 'Silicon', gap: 1.12, color: _tc().purple, ni: '1.5×10¹⁰', type: 'Semiconductor' },
+    ge:   { name: 'Germanium', gap: 0.67, color: '#a78bfa', ni: '2.4×10¹³', type: 'Semiconductor' },
+    gaas: { name: 'GaAs', gap: 1.42, color: '#6366f1', ni: '1.8×10⁶', type: 'Semiconductor' },
+    dia:  { name: 'Diamond', gap: 5.5, color: (document.documentElement.getAttribute('data-theme')==='light'?'#0891b2':'#67e8f9'), ni: '≈ 0', type: 'Insulator' }
+};
+
+function setBandMat(key) {
+    bandMat = bandMats[key];
+    document.querySelectorAll('#lesson-bands .toggle-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+}
+
+(function() {
+    const canvas = document.getElementById('band-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+    let jumpingElectrons = [];
+    for (let i = 0; i < 20; i++) {
+        jumpingElectrons.push({ x: Math.random() * 400 + 80, phase: Math.random() * Math.PI * 2, jumping: false, jumpT: 0, baseY: 0 });
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const T = parseInt(document.getElementById('band-temp').value);
+        const gap = bandMat.gap;
+        const thermalEnergy = T * 8.617e-5; // kT in eV
+        const jumpProb = Math.min(Math.exp(-gap / (2 * Math.max(thermalEnergy, 0.001))), 1);
+
+        document.getElementById('band-temp-val').textContent = T + ' K (' + (T - 273) + '°C)';
+        document.getElementById('band-g-gap').textContent = gap.toFixed(2);
+        document.getElementById('band-g-type').textContent = bandMat.type || 'Semiconductor';
+
+        // Carrier concentration approximation for display
+        const carrierExp = Math.max(0, Math.min(20, 10 + (T - 300) * 0.02 - (gap - 1.12) * 5));
+        if (gap > 4) {
+            document.getElementById('band-g-carriers').textContent = '≈ 0';
+        } else {
+            document.getElementById('band-g-carriers').textContent = '~10^' + carrierExp.toFixed(0);
+        }
+
+        // Info
+        if (T < 50) {
+            document.getElementById('band-info').innerHTML = '<strong>' + bandMat.name + ' at ' + T + 'K:</strong> Near absolute zero. Almost no thermal energy - electrons are frozen in the valence band. The material behaves as an insulator.';
+        } else if (T < 200) {
+            document.getElementById('band-info').innerHTML = '<strong>' + bandMat.name + ' at ' + T + 'K:</strong> Low temperature. Very few electrons have enough energy to cross the ' + gap.toFixed(2) + 'eV band gap. Conductivity is very low.';
+        } else if (T < 500) {
+            document.getElementById('band-info').innerHTML = '<strong>' + bandMat.name + ' at ' + T + 'K:</strong> Near room temperature. Thermal energy (kT=' + (thermalEnergy * 1000).toFixed(1) + 'meV) occasionally kicks electrons across the band gap, creating electron-hole pairs.';
+        } else {
+            document.getElementById('band-info').innerHTML = '<strong>' + bandMat.name + ' at ' + T + 'K:</strong> High temperature! Many electrons gain enough energy to jump the gap. Carrier concentration increases exponentially with temperature - the material becomes more conductive.';
+        }
+
+        // Draw band diagram
+        const bandLeft = 60, bandRight = W - 40;
+        const bandW = bandRight - bandLeft;
+        const condBandY = 100;
+        const valBandY = 100 + 40 + gap * 60; // scale gap visually
+        const gapCenter = (condBandY + valBandY) / 2;
+
+        // Conduction band
+        ctx.fillStyle = 'rgba(59,130,246,0.12)';
+        ctx.fillRect(bandLeft, 30, bandW, condBandY - 30);
+        ctx.strokeStyle = _tc().blue;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(bandLeft, condBandY);
+        ctx.lineTo(bandRight, condBandY);
+        ctx.stroke();
+        ctx.fillStyle = _tc().blue;
+        ctx.font = '600 13px Inter';
+        ctx.textAlign = 'right';
+        ctx.fillText('Conduction Band', bandRight, condBandY - 10);
+        ctx.font = '11px JetBrains Mono';
+        ctx.textAlign = 'right';
+        ctx.fillText('(free to move)', bandRight, condBandY + 18);
+
+        // Valence band
+        ctx.fillStyle = 'rgba(239,68,68,0.08)';
+        ctx.fillRect(bandLeft, valBandY, bandW, H - 30 - valBandY);
+        ctx.strokeStyle = _tc().red;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(bandLeft, valBandY);
+        ctx.lineTo(bandRight, valBandY);
+        ctx.stroke();
+        ctx.fillStyle = _tc().red;
+        ctx.font = '600 13px Inter';
+        ctx.textAlign = 'right';
+        ctx.fillText('Valence Band', bandRight, valBandY - 10);
+        ctx.font = '11px JetBrains Mono';
+        ctx.textAlign = 'right';
+        ctx.fillText('(bound electrons)', bandRight, valBandY + 18);
+
+        // Band gap label
+        ctx.fillStyle = _tc().amber;
+        ctx.font = '700 14px JetBrains Mono';
+        ctx.textAlign = 'left';
+        ctx.fillText('Band Gap', bandLeft - 5, gapCenter - 10);
+        ctx.textAlign = 'left';
+        ctx.fillText(gap.toFixed(2) + ' eV', bandLeft - 5, gapCenter + 10);
+        // Gap arrows
+        ctx.strokeStyle = _tc().amber;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(bandLeft + 55, condBandY + 5);
+        ctx.lineTo(bandLeft + 55, valBandY - 5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Arrow heads
+        ctx.fillStyle = _tc().amber;
+        ctx.beginPath();
+        ctx.moveTo(bandLeft + 50, condBandY + 5);
+        ctx.lineTo(bandLeft + 55, condBandY + 0);
+        ctx.lineTo(bandLeft + 60, condBandY + 5);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(bandLeft + 50, valBandY - 5);
+        ctx.lineTo(bandLeft + 55, valBandY - 0);
+        ctx.lineTo(bandLeft + 60, valBandY - 5);
+        ctx.fill();
+
+        // Band gap fill (forbidden zone pattern)
+        ctx.fillStyle = 'rgba(245,158,11,0.03)';
+        ctx.fillRect(bandLeft, condBandY, bandW, valBandY - condBandY);
+        ctx.fillStyle = 'rgba(245,158,11,0.08)';
+        ctx.font = '12px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Forbidden Gap - no allowed energy states', bandLeft + bandW / 2, gapCenter);
+
+        // Electrons in valence band
+        for (let i = 0; i < 15; i++) {
+            const ex = bandLeft + 80 + i * 28;
+            const ey = valBandY + 15 + (i % 3) * 12;
+            ctx.fillStyle = 'rgba(239,68,68,0.6)';
+            ctx.beginPath();
+            ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = _tc().red;
+            ctx.font = '8px Inter';
+            ctx.textAlign = 'center';
+            ctx.fillText('e⁻', ex, ey + 3);
+        }
+
+        // Jumping electrons (thermal excitation)
+        jumpingElectrons.forEach(e => {
+            if (!e.jumping && Math.random() < jumpProb * 0.02) {
+                e.jumping = true;
+                e.jumpT = 0;
+                e.x = bandLeft + 80 + Math.random() * (bandW - 120);
+                e.baseY = valBandY + 10;
+            }
+            if (e.jumping) {
+                e.jumpT += 0.02;
+                const progress = Math.min(e.jumpT, 1);
+                const y = e.baseY - (valBandY - condBandY + 20) * progress;
+
+                if (progress < 1) {
+                    // Arrow trail
+                    ctx.strokeStyle = 'rgba(6,182,212,0.3)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([2, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(e.x, e.baseY);
+                    ctx.lineTo(e.x, y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Electron dot
+                ctx.fillStyle = 'rgba(6,182,212,0.9)';
+                ctx.beginPath();
+                ctx.arc(e.x, y, 6, 0, Math.PI * 2);
+                ctx.fill();
+                // Glow
+                ctx.fillStyle = 'rgba(6,182,212,0.2)';
+                ctx.beginPath();
+                ctx.arc(e.x, y, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Label
+                ctx.fillStyle = _tc().cyan;
+                ctx.font = '8px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('e⁻', e.x, y + 3);
+
+                if (progress >= 1) {
+                    // In conduction band - drift
+                    e.x += (Math.random() - 0.3) * 2;
+                    if (e.jumpT > 3) {
+                        e.jumping = false; // recombine
+                    }
+                }
+
+                // Hole left behind
+                if (progress > 0.3) {
+                    ctx.strokeStyle = 'rgba(239,68,68,0.5)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.baseY, 6, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillStyle = _tc().red;
+                    ctx.font = '8px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('h⁺', e.x, e.baseY + 3);
+                }
+            }
+        });
+
+        // Temperature indicator
+        const tempBarX = W - 30, tempBarH = H - 80;
+        ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#d8dce6':'#1a2233');
+        ctx.fillRect(tempBarX - 8, 40, 16, tempBarH);
+        const tFrac = T / 800;
+        const tGrad = ctx.createLinearGradient(0, 40 + tempBarH, 0, 40);
+        tGrad.addColorStop(0, _tc().blue);
+        tGrad.addColorStop(0.5, _tc().amber);
+        tGrad.addColorStop(1, _tc().red);
+        ctx.fillStyle = tGrad;
+        ctx.fillRect(tempBarX - 6, 40 + tempBarH * (1 - tFrac), 12, tempBarH * tFrac);
+        ctx.fillStyle = _tc().text2;
+        ctx.font = '10px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(T + 'K', tempBarX, 35);
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    document.getElementById('band-temp').addEventListener('input', draw);
+    draw();
+})();
+
+// ===================== DOPING LAB =====================
+let dopantType = 'none';
+function setDopant(type) {
+    dopantType = type;
+    document.querySelectorAll('#lesson-doping .toggle-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('dope-btn-' + type).classList.add('active');
+}
+
+(function() {
+    const canvas = document.getElementById('dope-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+    let freeCarriers = [];
+    for (let i = 0; i < 30; i++) {
+        freeCarriers.push({ x: 0, y: 0, vx: 0, vy: 0, active: false });
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const conc = parseInt(document.getElementById('dope-conc').value);
+        const numDopants = Math.floor(conc / 15) + 1;
+
+        document.getElementById('dope-conc-val').textContent = conc < 30 ? 'Low' : conc < 70 ? 'Medium' : 'High';
+
+        // Update info
+        if (dopantType === 'none') {
+            document.getElementById('dope-info').innerHTML = '<strong>Pure Silicon:</strong> Each silicon atom bonds with 4 neighbors, sharing electrons in covalent bonds. Very few free carriers at room temperature.';
+            document.getElementById('dope-formula').textContent = 'Si: 4 valence electrons → 4 covalent bonds → no free carriers';
+            document.getElementById('dope-g-electrons').textContent = '≈ 10¹⁰';
+            document.getElementById('dope-g-holes').textContent = '≈ 10¹⁰';
+            document.getElementById('dope-g-electrons').style.color = _tc().text3;
+            document.getElementById('dope-g-holes').style.color = _tc().text3;
+        } else if (dopantType === 'n') {
+            const exp = 14 + Math.floor(conc / 25);
+            document.getElementById('dope-info').innerHTML = '<strong>N-type (Phosphorus):</strong> Phosphorus has 5 valence electrons. 4 bond with silicon neighbors, but the 5th is free! Each phosphorus atom donates one free electron, dramatically increasing electron concentration.';
+            document.getElementById('dope-formula').textContent = 'P (5e⁻): 4 bonds + 1 FREE electron → N-type';
+            document.getElementById('dope-g-electrons').textContent = '≈ 10^' + exp;
+            document.getElementById('dope-g-holes').textContent = '≈ 10^' + (20 - exp);
+            document.getElementById('dope-g-electrons').style.color = _tc().cyan;
+            document.getElementById('dope-g-holes').style.color = _tc().text3;
+        } else {
+            const exp = 14 + Math.floor(conc / 25);
+            document.getElementById('dope-info').innerHTML = '<strong>P-type (Boron):</strong> Boron has only 3 valence electrons. It bonds with 3 silicon neighbors but leaves a missing bond (a "hole"). This hole acts as a positive charge carrier that moves through the lattice.';
+            document.getElementById('dope-formula').textContent = 'B (3e⁻): 3 bonds + 1 HOLE → P-type';
+            document.getElementById('dope-g-electrons').textContent = '≈ 10^' + (20 - exp);
+            document.getElementById('dope-g-holes').textContent = '≈ 10^' + exp;
+            document.getElementById('dope-g-electrons').style.color = _tc().text3;
+            document.getElementById('dope-g-holes').style.color = _tc().red;
+        }
+
+        // Crystal lattice
+        const ox = 40, oy = 30, spacing = 65;
+        const cols = 7, rows = 6;
+
+        // Dopant positions (seeded by concentration)
+        const dopantPositions = new Set();
+        if (dopantType !== 'none') {
+            let seed = 42;
+            for (let d = 0; d < numDopants; d++) {
+                seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+                const pos = seed % (cols * rows);
+                dopantPositions.add(pos);
+            }
+        }
+
+        // Draw bonds first
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const x = ox + c * spacing + 40;
+                const y = oy + r * spacing + 30;
+                // Horizontal bond
+                if (c < cols - 1) {
+                    ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x + 15, y);
+                    ctx.lineTo(x + spacing - 15, y);
+                    ctx.stroke();
+                    // Bond electrons
+                    ctx.fillStyle = 'rgba(148,163,184,0.3)';
+                    ctx.beginPath();
+                    ctx.arc(x + spacing / 2 - 5, y, 3, 0, Math.PI * 2);
+                    ctx.arc(x + spacing / 2 + 5, y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // Vertical bond
+                if (r < rows - 1) {
+                    ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+                    ctx.beginPath();
+                    ctx.moveTo(x, y + 15);
+                    ctx.lineTo(x, y + spacing - 15);
+                    ctx.stroke();
+                    ctx.fillStyle = 'rgba(148,163,184,0.3)';
+                    ctx.beginPath();
+                    ctx.arc(x, y + spacing / 2 - 5, 3, 0, Math.PI * 2);
+                    ctx.arc(x, y + spacing / 2 + 5, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        // Draw atoms
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const idx = r * cols + c;
+                const x = ox + c * spacing + 40;
+                const y = oy + r * spacing + 30;
+                const isDopant = dopantPositions.has(idx);
+
+                if (isDopant) {
+                    // Dopant atom
+                    const color = dopantType === 'n' ? _tc().cyan : _tc().red;
+                    const label = dopantType === 'n' ? 'P' : 'B';
+                    // Glow
+                    ctx.fillStyle = color + '22';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 22, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Atom
+                    ctx.fillStyle = color + 'cc';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '700 11px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, x, y + 4);
+
+                    // Free carrier
+                    if (dopantType === 'n') {
+                        // Free electron orbiting
+                        const angle = time * 0.05 + idx;
+                        const ex = x + Math.cos(angle) * 25;
+                        const ey = y + Math.sin(angle) * 25;
+                        ctx.fillStyle = 'rgba(6,182,212,0.9)';
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = _tc().cyan;
+                        ctx.font = '7px Inter';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('e⁻', ex, ey + 3);
+                        // Trail
+                        ctx.strokeStyle = 'rgba(6,182,212,0.2)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.arc(x, y, 25, 0, Math.PI * 2);
+                        ctx.stroke();
+                    } else {
+                        // Hole (missing bond)
+                        const hx = x + 20, hy = y;
+                        ctx.strokeStyle = 'rgba(239,68,68,0.7)';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([3, 3]);
+                        ctx.beginPath();
+                        ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                        ctx.fillStyle = _tc().red;
+                        ctx.font = '8px Inter';
+                        ctx.textAlign = 'center';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('h⁺', hx, hy + 3);
+                    }
+                } else {
+                    // Silicon atom
+                    ctx.fillStyle = 'rgba(139,92,246,0.6)';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#334155':'#e2e8f0');
+                    ctx.font = '700 11px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Si', x, y + 4);
+                }
+            }
+        }
+
+        // Legend
+        const ly = H - 30;
+        ctx.fillStyle = 'rgba(139,92,246,0.6)';
+        ctx.beginPath(); ctx.arc(80, ly, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = _tc().text2; ctx.font = '12px Inter'; ctx.textAlign = 'left';
+        ctx.fillText('Silicon', 95, ly + 4);
+
+        if (dopantType === 'n') {
+            ctx.fillStyle = 'rgba(6,182,212,0.8)';
+            ctx.beginPath(); ctx.arc(200, ly, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = _tc().text2; ctx.textAlign = 'left';
+            ctx.fillText('Phosphorus (donor)', 215, ly + 4);
+            ctx.fillStyle = _tc().cyan;
+            ctx.beginPath(); ctx.arc(400, ly, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = _tc().text2; ctx.textAlign = 'left';
+            ctx.fillText('Free e⁻', 410, ly + 4);
+        } else if (dopantType === 'p') {
+            ctx.fillStyle = 'rgba(239,68,68,0.8)';
+            ctx.beginPath(); ctx.arc(200, ly, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = _tc().text2; ctx.textAlign = 'left';
+            ctx.fillText('Boron (acceptor)', 215, ly + 4);
+            ctx.strokeStyle = _tc().red; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(390, ly, 5, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = _tc().text2; ctx.textAlign = 'left';
+            ctx.fillText('Hole h⁺', 400, ly + 4);
+        }
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    document.getElementById('dope-conc').addEventListener('input', draw);
+    draw();
+})();
+
+// ===================== PN JUNCTION =====================
+(function() {
+    const canvas = document.getElementById('pn-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+    let carriers = [];
+    for (let i = 0; i < 60; i++) {
+        carriers.push({
+            x: 0, y: 0, vx: 0, side: i < 30 ? 'p' : 'n',
+            type: i < 30 ? 'hole' : 'electron'
+        });
+    }
+    // Initialize positions
+    carriers.forEach(c => {
+        if (c.side === 'p') {
+            c.x = 40 + Math.random() * 200;
+        } else {
+            c.x = 320 + Math.random() * 200;
+        }
+        c.y = 100 + Math.random() * 200;
+    });
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const bias = parseFloat(document.getElementById('pn-bias').value);
+        const junctionX = W / 2;
+        const builtin = 0.7;
+        const netBarrier = Math.max(builtin - bias, 0);
+        const deplWidth = Math.max(20, 80 * Math.sqrt(Math.max(netBarrier / builtin, 0)));
+        const deplLeft = junctionX - deplWidth;
+        const deplRight = junctionX + deplWidth;
+
+        // Current (Shockley)
+        const Is = 1e-12;
+        const Vt = 0.026;
+        let current = Is * (Math.exp(bias / Vt) - 1) * 1000; // mA
+        if (bias < 0) current = Math.max(current, -Is * 1e6); // reverse saturation
+        current = Math.max(-0.01, Math.min(current, 500));
+
+        // State
+        let state, stateColor;
+        if (bias > 0.5) { state = 'Forward Bias'; stateColor = _tc().green; }
+        else if (bias > 0.01) { state = 'Forward Bias'; stateColor = _tc().green; }
+        else if (bias > -0.01) { state = 'Equilibrium'; stateColor = _tc().amber; }
+        else { state = 'Reverse Bias'; stateColor = _tc().red; }
+
+        document.getElementById('pn-bias-val').textContent = bias.toFixed(2) + ' V (' + state + ')';
+        document.getElementById('pn-g-depl').textContent = (deplWidth * 2 / 80).toFixed(2);
+        document.getElementById('pn-g-current').textContent = Math.abs(current) < 0.01 ? '≈ 0' : current.toFixed(2);
+        document.getElementById('pn-g-state').textContent = state;
+        document.getElementById('pn-g-state').style.color = stateColor;
+
+        // Info
+        if (bias > 0.5) {
+            document.getElementById('pn-info').innerHTML = '<strong>Forward Bias (' + bias.toFixed(2) + 'V):</strong> The applied voltage overcomes the built-in potential! The depletion zone shrinks, carriers flood across the junction, and large current flows. This is how a diode turns "on."';
+            document.getElementById('pn-formula').textContent = 'V_applied (' + bias.toFixed(2) + 'V) > V₀ (0.7V) → Junction conducts!';
+        } else if (bias > 0.01) {
+            document.getElementById('pn-info').innerHTML = '<strong>Forward Bias (' + bias.toFixed(2) + 'V):</strong> The depletion zone is narrowing. The applied voltage reduces the barrier. As you approach 0.7V, current will begin to rise exponentially.';
+            document.getElementById('pn-formula').textContent = 'Barrier reduced: ' + netBarrier.toFixed(2) + 'V remaining';
+        } else if (bias > -0.01) {
+            document.getElementById('pn-info').innerHTML = '<strong>Equilibrium:</strong> The built-in electric field balances diffusion. The depletion zone is stable. No net current flows.';
+            document.getElementById('pn-formula').textContent = 'Built-in potential V₀ ≈ 0.7V (Silicon)';
+        } else {
+            document.getElementById('pn-info').innerHTML = '<strong>Reverse Bias (' + bias.toFixed(2) + 'V):</strong> The applied voltage widens the depletion zone, strengthening the barrier. Almost no current flows (only tiny leakage from thermally generated carriers).';
+            document.getElementById('pn-formula').textContent = 'Barrier increased: ' + netBarrier.toFixed(2) + 'V → Depletion widens';
+        }
+
+        // P-region background
+        ctx.fillStyle = 'rgba(239,68,68,0.08)';
+        ctx.fillRect(20, 60, junctionX - 20, 280);
+        // N-region background
+        ctx.fillStyle = 'rgba(59,130,246,0.08)';
+        ctx.fillRect(junctionX, 60, W - junctionX - 20, 280);
+
+        // Labels
+        ctx.font = '700 18px Inter'; ctx.textAlign = 'center';
+        ctx.fillStyle = _tc().red;
+        ctx.fillText('P-type', 140, 50);
+        ctx.fillStyle = _tc().blue;
+        ctx.textAlign = 'center';
+        ctx.fillText('N-type', W - 140, 50);
+
+        // Depletion region
+        ctx.fillStyle = 'rgba(245,158,11,0.12)';
+        ctx.fillRect(deplLeft, 60, deplRight - deplLeft, 280);
+        ctx.strokeStyle = _tc().amber;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(deplLeft, 60); ctx.lineTo(deplLeft, 340);
+        ctx.moveTo(deplRight, 60); ctx.lineTo(deplRight, 340);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Depletion label
+        ctx.fillStyle = _tc().amber;
+        ctx.font = '600 12px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Depletion Zone', junctionX, 355);
+        ctx.font = '11px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('W = ' + (deplWidth * 2 / 80).toFixed(2) + ' μm', junctionX, 372);
+
+        // Junction line
+        ctx.strokeStyle = _tc().text3;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(junctionX, 60);
+        ctx.lineTo(junctionX, 340);
+        ctx.stroke();
+
+        // Fixed ions in depletion zone
+        // Negative ions on P-side of depletion
+        for (let i = 0; i < 8; i++) {
+            const ix = deplLeft + 10 + (i % 4) * ((junctionX - deplLeft - 10) / 4);
+            const iy = 100 + Math.floor(i / 4) * 80 + 40;
+            if (ix < junctionX) {
+                ctx.strokeStyle = 'rgba(239,68,68,0.5)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(ix, iy, 8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = _tc().red;
+                ctx.font = '10px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('⊖', ix, iy + 4);
+            }
+        }
+        // Positive ions on N-side of depletion
+        for (let i = 0; i < 8; i++) {
+            const ix = junctionX + 10 + (i % 4) * ((deplRight - junctionX - 10) / 4);
+            const iy = 100 + Math.floor(i / 4) * 80 + 40;
+            if (ix > junctionX) {
+                ctx.strokeStyle = 'rgba(59,130,246,0.5)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(ix, iy, 8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = _tc().blue;
+                ctx.font = '10px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('⊕', ix, iy + 4);
+            }
+        }
+
+        // Electric field arrow in depletion
+        ctx.strokeStyle = _tc().amber;
+        ctx.lineWidth = 2;
+        const fieldLen = Math.min(deplWidth * 1.2, 100);
+        ctx.beginPath();
+        ctx.moveTo(junctionX + fieldLen / 2, 385);
+        ctx.lineTo(junctionX - fieldLen / 2, 385);
+        ctx.stroke();
+        ctx.fillStyle = _tc().amber;
+        ctx.beginPath();
+        ctx.moveTo(junctionX - fieldLen / 2, 385);
+        ctx.lineTo(junctionX - fieldLen / 2 + 8, 380);
+        ctx.lineTo(junctionX - fieldLen / 2 + 8, 390);
+        ctx.fill();
+        ctx.font = '11px Inter';
+        ctx.textAlign = 'center';
+        ctx.textAlign = 'center';
+        ctx.fillText('E-field', junctionX, 400);
+
+        // Mobile carriers
+        carriers.forEach(c => {
+            const inDepletion = c.x > deplLeft && c.x < deplRight;
+
+            if (bias > 0.5 && c.type === 'electron' && c.x > deplRight) {
+                c.vx = -1.5 - Math.random();
+            } else if (bias > 0.5 && c.type === 'hole' && c.x < deplLeft) {
+                c.vx = 1.5 + Math.random();
+            } else if (inDepletion) {
+                // Push out of depletion
+                if (c.type === 'hole') c.vx = -2;
+                else c.vx = 2;
+            } else {
+                c.vx = (Math.random() - 0.5) * 2;
+            }
+
+            c.x += c.vx * 0.5;
+            c.y += (Math.random() - 0.5) * 1.5;
+
+            // Bounds
+            if (c.type === 'hole') {
+                if (c.x < 30) c.x = 30;
+                if (bias < 0.5 && c.x > deplLeft - 5) c.x = deplLeft - 5;
+                if (c.x > W - 30) c.x = 30 + Math.random() * 50;
+            } else {
+                if (c.x > W - 30) c.x = W - 30;
+                if (bias < 0.5 && c.x < deplRight + 5) c.x = deplRight + 5;
+                if (c.x < 30) c.x = W - 30 - Math.random() * 50;
+            }
+            if (c.y < 70) c.y = 70;
+            if (c.y > 330) c.y = 330;
+
+            // Draw
+            if (c.type === 'hole') {
+                ctx.strokeStyle = 'rgba(239,68,68,0.7)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = _tc().red;
+                ctx.font = '7px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('+', c.x, c.y + 3);
+            } else {
+                ctx.fillStyle = 'rgba(6,182,212,0.8)';
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = _tc().cyan;
+                ctx.font = '7px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('−', c.x, c.y + 3);
+            }
+        });
+
+        // Bias indicator
+        ctx.fillStyle = _tc().text2;
+        ctx.font = '12px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText('Applied: ' + bias.toFixed(2) + 'V', junctionX, H - 25);
+
+        // Current arrow (if significant)
+        if (Math.abs(current) > 0.1) {
+            ctx.strokeStyle = _tc().green;
+            ctx.lineWidth = Math.min(3 + Math.abs(current) * 0.05, 8);
+            ctx.beginPath();
+            ctx.moveTo(100, 420);
+            ctx.lineTo(W - 100, 420);
+            ctx.stroke();
+            ctx.fillStyle = _tc().green;
+            ctx.beginPath();
+            ctx.moveTo(W - 100, 420);
+            ctx.lineTo(W - 110, 414);
+            ctx.lineTo(W - 110, 426);
+            ctx.fill();
+            ctx.font = '700 13px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.fillText('I = ' + current.toFixed(1) + ' mA →', junctionX, 440);
+        }
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    document.getElementById('pn-bias').addEventListener('input', draw);
+    draw();
+})();
+
+// ===================== DIODE I-V CURVE =====================
+let diodeMat = { name: 'Silicon', vth: 0.7, n: 1.0, color: _tc().purple };
+const diodeMats = {
+    si: { name: 'Silicon', vth: 0.7, n: 1.0, color: _tc().purple, maxV: 0.9 },
+    ge: { name: 'Germanium', vth: 0.3, n: 1.0, color: '#a78bfa', maxV: 0.5 },
+    led: { name: 'LED', vth: 1.8, n: 2.0, color: _tc().red, maxV: 2.5 }
+};
+
+function setDiodeMat(key) {
+    diodeMat = diodeMats[key];
+    document.querySelectorAll('#lesson-diode .toggle-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('diode-btn-' + key).classList.add('active');
+    const slider = document.getElementById('diode-v');
+    slider.max = diodeMat.maxV;
+    if (parseFloat(slider.value) > diodeMat.maxV) slider.value = 0;
+}
+
+(function() {
+    const canvas = document.getElementById('diode-canvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function shockley(V, Is, n) {
+        const Vt = 0.026;
+        return Is * (Math.exp(V / (n * Vt)) - 1);
+    }
+
+    function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const V = parseFloat(document.getElementById('diode-v').value);
+        const Is = 1e-12;
+        const I = shockley(V, Is, diodeMat.n) * 1000; // mA
+
+        document.getElementById('diode-v-val').textContent = V.toFixed(2) + ' V';
+        document.getElementById('diode-g-v').textContent = V.toFixed(2);
+        document.getElementById('diode-g-i').textContent = Math.abs(I) < 0.01 ? '≈ 0' : I.toFixed(2);
+
+        let region;
+        if (V > diodeMat.vth - 0.1) { region = 'Forward Active'; document.getElementById('diode-g-region').style.color = _tc().green; }
+        else if (V > 0.01) { region = 'Forward (below Vth)'; document.getElementById('diode-g-region').style.color = _tc().amber; }
+        else if (V > -0.01) { region = 'Off'; document.getElementById('diode-g-region').style.color = _tc().text3; }
+        else { region = 'Reverse Bias'; document.getElementById('diode-g-region').style.color = _tc().red; }
+        document.getElementById('diode-g-region').textContent = region;
+
+        // Info
+        if (V > diodeMat.vth - 0.05) {
+            document.getElementById('diode-info').innerHTML = '<strong>Forward Active!</strong> Voltage exceeds the threshold (~' + diodeMat.vth + 'V for ' + diodeMat.name + '). Current rises exponentially. Small voltage increase = huge current increase.';
+        } else if (V > 0.01) {
+            document.getElementById('diode-info').innerHTML = '<strong>Forward Bias (' + V.toFixed(2) + 'V):</strong> Below the knee voltage (~' + diodeMat.vth + 'V). Very little current flows yet. The exponential curve is just starting to rise.';
+        } else if (V > -0.01) {
+            document.getElementById('diode-info').innerHTML = '<strong>At 0V:</strong> No current flows. Push voltage positive past ~' + diodeMat.vth + 'V to turn the diode on.';
+        } else {
+            document.getElementById('diode-info').innerHTML = '<strong>Reverse Bias:</strong> Only tiny leakage current (nanoamps). The depletion zone widens, blocking current flow.';
+        }
+
+        // I-V curve plot
+        const plotLeft = 100, plotRight = W - 40, plotTop = 30, plotBot = H - 60;
+        const plotW = plotRight - plotLeft, plotH = plotBot - plotTop;
+
+        // Axes
+        ctx.strokeStyle = (document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+        ctx.lineWidth = 1;
+        // V axis (horizontal)
+        const zeroY = plotBot - plotH * 0.15; // 0 current line
+        ctx.beginPath();
+        ctx.moveTo(plotLeft, zeroY);
+        ctx.lineTo(plotRight, zeroY);
+        ctx.stroke();
+        // I axis (vertical)
+        const zeroX = plotLeft + plotW * 0.3; // 0V line
+        ctx.beginPath();
+        ctx.moveTo(zeroX, plotTop);
+        ctx.lineTo(zeroX, plotBot);
+        ctx.stroke();
+
+        // Axis labels
+        ctx.fillStyle = _tc().text2;
+        ctx.font = '12px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Voltage (V)', (plotLeft + plotRight) / 2, plotBot + 20);
+        ctx.save();
+        ctx.translate(plotLeft - 30, (plotTop + plotBot) / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.fillText('Current (mA)', 0, 0);
+        ctx.restore();
+
+        // Grid and ticks
+        ctx.fillStyle = _tc().text3;
+        ctx.font = '10px JetBrains Mono';
+        // V ticks
+        const vMin = -2, vMax = diodeMat.maxV;
+        for (let v = -2; v <= vMax; v += 0.5) {
+            const px = zeroX + (v / vMax) * (plotRight - zeroX);
+            if (v > 0) {
+                const px2 = zeroX + (v / vMax) * (plotRight - zeroX);
+                ctx.textAlign = 'center';
+                ctx.textAlign = 'center';
+                ctx.fillText(v.toFixed(1), px2, zeroY + 15);
+                ctx.strokeStyle = _tc().bg3;
+                ctx.beginPath(); ctx.moveTo(px2, plotTop); ctx.lineTo(px2, plotBot); ctx.stroke();
+            }
+            if (v < 0) {
+                const px2 = zeroX + (v / 2) * (zeroX - plotLeft);
+                ctx.textAlign = 'center';
+                ctx.textAlign = 'center';
+                ctx.fillText(v.toFixed(1), px2, zeroY + 15);
+            }
+        }
+
+        // I ticks
+        const iMaxDisplay = 20;
+        for (let i = 0; i <= iMaxDisplay; i += 5) {
+            const py = zeroY - (i / iMaxDisplay) * (zeroY - plotTop);
+            ctx.textAlign = 'right';
+            ctx.textAlign = 'right';
+            ctx.fillText(i.toString(), zeroX - 8, py + 4);
+            ctx.strokeStyle = _tc().bg3;
+            ctx.beginPath(); ctx.moveTo(plotLeft, py); ctx.lineTo(plotRight, py); ctx.stroke();
+        }
+
+        // Draw I-V curve
+        ctx.strokeStyle = diodeMat.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        let first = true;
+        for (let v = -2; v <= vMax; v += 0.005) {
+            const i = shockley(v, Is, diodeMat.n) * 1000;
+            let px, py;
+            if (v >= 0) {
+                px = zeroX + (v / vMax) * (plotRight - zeroX);
+            } else {
+                px = zeroX + (v / 2) * (zeroX - plotLeft);
+            }
+            py = zeroY - (Math.min(i, iMaxDisplay) / iMaxDisplay) * (zeroY - plotTop);
+            py = Math.max(plotTop, py);
+
+            if (first) { ctx.moveTo(px, py); first = false; }
+            else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Operating point
+        let opX, opY;
+        if (V >= 0) {
+            opX = zeroX + (V / vMax) * (plotRight - zeroX);
+        } else {
+            opX = zeroX + (V / 2) * (zeroX - plotLeft);
+        }
+        const displayI = Math.min(I, iMaxDisplay);
+        opY = zeroY - (displayI / iMaxDisplay) * (zeroY - plotTop);
+        opY = Math.max(plotTop, opY);
+
+        // Crosshair
+        ctx.strokeStyle = 'rgba(245,158,11,0.3)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(opX, zeroY); ctx.lineTo(opX, opY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(zeroX, opY); ctx.lineTo(opX, opY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Operating point dot
+        ctx.fillStyle = _tc().amber;
+        ctx.beginPath();
+        ctx.arc(opX, opY, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b33';
+        ctx.beginPath();
+        ctx.arc(opX, opY, 16 + Math.sin(time * 0.1) * 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Op point label
+        ctx.fillStyle = _tc().amber;
+        ctx.font = '700 12px JetBrains Mono';
+        ctx.textAlign = 'left';
+        const labelY = opY > plotTop + 40 ? opY - 20 : opY + 30;
+        ctx.textAlign = 'left';
+        ctx.fillText('(' + V.toFixed(2) + 'V, ' + (I < 0.01 ? '≈0' : I.toFixed(1)) + 'mA)', opX + 15, labelY);
+
+        // Threshold voltage indicator
+        const vthX = zeroX + (diodeMat.vth / vMax) * (plotRight - zeroX);
+        ctx.strokeStyle = '#ef444488';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(vthX, plotTop);
+        ctx.lineTo(vthX, plotBot);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = _tc().red;
+        ctx.font = '11px Inter';
+        ctx.textAlign = 'center';
+        ctx.textAlign = 'center';
+        ctx.fillText('Vth ≈ ' + diodeMat.vth + 'V', vthX, plotBot + 35);
+
+        // Diode symbol (small, bottom right)
+        const dx = W - 70, dy = H - 40;
+        ctx.strokeStyle = _tc().text2;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(dx - 15, dy);
+        ctx.lineTo(dx + 15, dy);
+        ctx.stroke();
+        // Triangle
+        ctx.beginPath();
+        ctx.moveTo(dx - 8, dy - 10);
+        ctx.lineTo(dx - 8, dy + 10);
+        ctx.lineTo(dx + 8, dy);
+        ctx.closePath();
+        ctx.stroke();
+        // Bar
+        ctx.beginPath();
+        ctx.moveTo(dx + 8, dy - 10);
+        ctx.lineTo(dx + 8, dy + 10);
+        ctx.stroke();
+
+        time++;
+        requestAnimationFrame(draw);
+    }
+
+    document.getElementById('diode-v').addEventListener('input', draw);
+    draw();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // 0 - Energy Bands
+        {
+            title: 'Energy Band Theory',
+            content: `
+<h3>From Atoms to Bands</h3>
+<p>A single atom has discrete electron energy levels (shells). When billions of atoms are packed into a crystal, their energy levels overlap and spread into continuous <strong>bands</strong> - wide ranges of allowed energies that electrons can occupy. Two bands matter most:</p>
+<p><strong>Valence Band</strong> - the highest band that is normally filled with electrons at absolute zero. These electrons participate in bonding between atoms and are "stuck" in place.</p>
+<p><strong>Conduction Band</strong> - the next higher band, normally empty at 0 K. Electrons that reach this band are free to move through the crystal and carry current.</p>
+
+<h3>The Band Gap</h3>
+<p>The <strong>band gap (E<sub>g</sub>)</strong> is the forbidden energy zone between the valence and conduction bands. No electron states exist within it. The size of the gap determines the material's electrical behavior:</p>
+<table class="t-table">
+<tr><th>Material</th><th>Band Gap</th><th>Classification</th><th>Behavior</th></tr>
+<tr><td>Copper, Silver</td><td>0 eV (overlap)</td><td>Conductor</td><td>Bands overlap; electrons flow freely</td></tr>
+<tr><td>Germanium</td><td>0.67 eV</td><td>Semiconductor</td><td>Small gap; moderate conduction at room temp</td></tr>
+<tr><td>Silicon</td><td>1.12 eV</td><td>Semiconductor</td><td>Standard IC material; controllable conduction</td></tr>
+<tr><td>GaAs</td><td>1.42 eV</td><td>Semiconductor</td><td>Direct gap; excellent for LEDs and lasers</td></tr>
+<tr><td>Diamond</td><td>5.5 eV</td><td>Insulator</td><td>Huge gap; virtually no conduction</td></tr>
+</table>
+
+<h3>Temperature and Carrier Generation</h3>
+<p>At temperatures above 0 K, thermal energy randomly excites some electrons from the valence band into the conduction band. Each excited electron leaves behind a <strong>hole</strong> - a vacancy that behaves like a positive charge carrier. The intrinsic carrier concentration follows:</p>
+<div class="t-formula">n<sub>i</sub> ∝ T<sup>3/2</sup> × exp(−E<sub>g</sub> / 2kT)</div>
+<p>where k is Boltzmann's constant (8.617 × 10⁻⁵ eV/K). At room temperature (300 K), silicon has n<sub>i</sub> ≈ 1.5 × 10¹⁰ cm⁻³ - about 1 free carrier for every 10¹³ silicon atoms.</p>
+
+<div class="t-note"><strong>Direct vs. indirect gap:</strong> GaAs has a <em>direct</em> band gap - electrons can transition between bands by emitting/absorbing a photon alone. Silicon has an <em>indirect</em> gap - transitions also require a phonon (lattice vibration). This is why GaAs makes efficient LEDs but silicon does not.</div>
+
+<div class="t-example"><strong>Example:</strong> Solar cells exploit the band gap: photons with energy ≥ E<sub>g</sub> promote electrons to the conduction band, generating current. Silicon's 1.12 eV gap is near-optimal for harvesting the solar spectrum, which is why ~95% of solar panels use silicon.</div>
+`
+        },
+        // 1 - Doping Lab
+        {
+            title: 'Semiconductor Doping',
+            content: `
+<h3>Why Doping?</h3>
+<p>Pure (intrinsic) silicon is a poor conductor - only ~10¹⁰ free carriers per cm³ at room temperature. By intentionally introducing impurity atoms (dopants), we can increase the carrier concentration by factors of 10⁵ to 10⁸, giving us precise control over conductivity. This is the foundation of all semiconductor devices.</p>
+
+<h3>N-Type Doping (Donor Impurities)</h3>
+<p>Elements from Group V (5 valence electrons) - like phosphorus (P), arsenic (As), or antimony (Sb) - substitute for silicon in the crystal lattice. Four of their electrons bond with neighboring silicon atoms. The 5th electron is loosely bound and easily freed at room temperature, becoming a free <strong>electron</strong> (negative carrier).</p>
+<div class="t-formula">Phosphorus (5e⁻) in Si lattice → 4 bonds + 1 free electron → N-type</div>
+<p>The dopant "donates" an electron, so it's called a <strong>donor</strong>. Electrons are the <em>majority carriers</em>; holes are the <em>minority carriers</em>.</p>
+
+<h3>P-Type Doping (Acceptor Impurities)</h3>
+<p>Elements from Group III (3 valence electrons) - like boron (B), aluminum (Al), or gallium (Ga) - also substitute into the lattice. They form only 3 of the 4 needed bonds, leaving one bond incomplete. This vacancy readily accepts an electron from a neighboring bond, creating a mobile <strong>hole</strong> (positive carrier).</p>
+<div class="t-formula">Boron (3e⁻) in Si lattice → 3 bonds + 1 hole → P-type</div>
+<p>The dopant "accepts" an electron, so it's called an <strong>acceptor</strong>. Holes are the majority carriers; electrons are the minority carriers.</p>
+
+<h3>The Mass Action Law</h3>
+<p>In any semiconductor at thermal equilibrium, the product of electron and hole concentrations is constant:</p>
+<div class="t-formula">n × p = n<sub>i</sub>²</div>
+<p>If doping increases electrons (n ↑), holes must decrease (p ↓), and vice versa. With a donor concentration N<sub>D</sub> = 10¹⁶ cm⁻³ in silicon: n ≈ 10¹⁶ cm⁻³ and p ≈ n<sub>i</sub>²/n ≈ 2.25 × 10⁴ cm⁻³.</p>
+
+<table class="t-table">
+<tr><th>Property</th><th>N-type</th><th>P-type</th></tr>
+<tr><td>Dopant group</td><td>Group V (P, As, Sb)</td><td>Group III (B, Al, Ga)</td></tr>
+<tr><td>Extra</td><td>1 free electron per dopant</td><td>1 hole per dopant</td></tr>
+<tr><td>Majority carriers</td><td>Electrons (−)</td><td>Holes (+)</td></tr>
+<tr><td>Minority carriers</td><td>Holes (+)</td><td>Electrons (−)</td></tr>
+<tr><td>Fermi level shifts</td><td>Toward conduction band</td><td>Toward valence band</td></tr>
+</table>
+
+<div class="t-warn"><strong>Important:</strong> Doped silicon is still electrically <em>neutral</em>! Each donor atom contributes one extra proton in its nucleus along with the extra electron. The crystal has more free carriers, but the total charge remains zero.</div>
+`
+        },
+        // 2 - PN Junction
+        {
+            title: 'PN Junction Physics',
+            content: `
+<h3>Formation of the Junction</h3>
+<p>When P-type and N-type silicon are joined, something remarkable happens at the boundary. Electrons from the N-side diffuse into the P-side (where electron concentration is lower), and holes from the P-side diffuse into the N-side. As they cross, they recombine with opposite carriers and "annihilate" - leaving behind exposed, immobile dopant ions.</p>
+
+<h3>The Depletion Region</h3>
+<p>The region near the junction becomes depleted of free carriers. What remains are fixed charges: positive donor ions (N<sub>D</sub>⁺) on the N-side and negative acceptor ions (N<sub>A</sub>⁻) on the P-side. These fixed charges create a built-in electric field (E) pointing from N to P, which opposes further diffusion. Equilibrium is reached when the drift force (from E) exactly balances the diffusion force.</p>
+<div class="t-formula">V₀ = (kT/q) × ln(N<sub>A</sub> × N<sub>D</sub> / n<sub>i</sub>²) ≈ 0.7V for silicon</div>
+
+<h3>Forward Bias</h3>
+<p>Applying positive voltage to P and negative to N (forward bias) opposes the built-in field. The depletion region <em>narrows</em>, the barrier drops, and majority carriers flood across the junction. Current increases exponentially with voltage:</p>
+<div class="t-formula">I = I₀ × (e<sup>V/(nV<sub>T</sub>)</sup> − 1)</div>
+<p>where V<sub>T</sub> = kT/q ≈ 26 mV at room temperature and n is the ideality factor (1-2).</p>
+
+<h3>Reverse Bias</h3>
+<p>Applying negative voltage to P and positive to N (reverse bias) reinforces the built-in field. The depletion region <em>widens</em>, the barrier grows, and virtually no majority carriers cross. Only a tiny leakage current (from thermally generated minority carriers) flows - on the order of nanoamps for silicon.</p>
+
+<table class="t-table">
+<tr><th>Condition</th><th>Depletion Width</th><th>Current</th><th>Behavior</th></tr>
+<tr><td>No bias (V=0)</td><td>~0.5-1 µm</td><td>Zero</td><td>Equilibrium - drift = diffusion</td></tr>
+<tr><td>Forward (V > 0)</td><td>Narrows</td><td>Exponential rise</td><td>Barrier lowered, carriers flood across</td></tr>
+<tr><td>Reverse (V < 0)</td><td>Widens</td><td>~nA leakage</td><td>Barrier raised, almost no current</td></tr>
+<tr><td>Breakdown (V << 0)</td><td>Very wide</td><td>Sudden surge</td><td>Avalanche or Zener breakdown</td></tr>
+</table>
+
+<div class="t-note"><strong>Depletion capacitance:</strong> The depletion region acts like a parallel-plate capacitor (two layers of charge separated by an insulating gap). Its capacitance varies with reverse voltage: C<sub>j</sub> ∝ 1/√(V₀ + V<sub>R</sub>). This is exploited in varactor diodes for voltage-controlled tuning.</div>
+
+<div class="t-example"><strong>Example:</strong> An LED is a PN junction made from a direct-gap semiconductor (like GaAs or GaN). When forward biased, electrons recombine with holes across the junction and release energy as photons. The band gap determines the color: GaAs → infrared, GaN → blue/UV, InGaN → green.</div>
+`
+        },
+        // 3 - Diode I-V Curve
+        {
+            title: 'Diode Characteristics & Models',
+            content: `
+<h3>The Shockley Diode Equation</h3>
+<p>The current-voltage relationship of an ideal diode follows the Shockley equation:</p>
+<div class="t-formula">I = I<sub>S</sub> × (e<sup>V<sub>D</sub>/(nV<sub>T</sub>)</sup> − 1)</div>
+<p><strong>I<sub>S</sub></strong> (saturation current) - the reverse leakage current, typically 10⁻¹² to 10⁻¹⁵ A for silicon. It doubles roughly every 10°C.</p>
+<p><strong>n</strong> (ideality factor) - ranges from 1 (ideal diffusion) to 2 (recombination-dominated). Real diodes have n ≈ 1.0-1.3.</p>
+<p><strong>V<sub>T</sub></strong> (thermal voltage) = kT/q ≈ 26 mV at room temperature (300 K).</p>
+
+<h3>Operating Regions</h3>
+<table class="t-table">
+<tr><th>Region</th><th>Voltage</th><th>Current</th><th>Description</th></tr>
+<tr><td>Off / Cutoff</td><td>V < V<sub>γ</sub></td><td>≈ 0</td><td>Below threshold; diode blocks current</td></tr>
+<tr><td>Forward active</td><td>V ≥ V<sub>γ</sub></td><td>Exponential rise</td><td>Diode conducts; current doubles every ~18mV increase</td></tr>
+<tr><td>Reverse</td><td>V < 0</td><td>−I<sub>S</sub> (≈ nA)</td><td>Tiny leakage; depletion region widens</td></tr>
+<tr><td>Breakdown</td><td>V < −V<sub>BR</sub></td><td>Large reverse</td><td>Avalanche or Zener; current surges</td></tr>
+</table>
+
+<h3>Threshold Voltages by Material</h3>
+<table class="t-table">
+<tr><th>Diode Type</th><th>Material</th><th>V<sub>γ</sub> (approx.)</th><th>Application</th></tr>
+<tr><td>Germanium</td><td>Ge</td><td>0.3 V</td><td>Low-threshold detection, vintage audio</td></tr>
+<tr><td>Silicon</td><td>Si</td><td>0.6-0.7 V</td><td>General purpose, rectifiers, switching</td></tr>
+<tr><td>Schottky</td><td>Metal-Si</td><td>0.2-0.3 V</td><td>High-speed switching, low-loss rectification</td></tr>
+<tr><td>Red LED</td><td>GaAsP</td><td>1.8 V</td><td>Indicators</td></tr>
+<tr><td>Blue/White LED</td><td>GaN/InGaN</td><td>3.0-3.5 V</td><td>Lighting, displays</td></tr>
+</table>
+
+<h3>Circuit Models</h3>
+<p>For hand analysis, engineers use simplified diode models:</p>
+<p><strong>Ideal model:</strong> V<sub>D</sub> = 0 when ON (short circuit), I = 0 when OFF (open circuit). Simplest but least accurate.</p>
+<p><strong>Constant-voltage model:</strong> V<sub>D</sub> = V<sub>γ</sub> when ON (e.g., 0.7V for Si), I = 0 when OFF. Good enough for most hand calculations.</p>
+<p><strong>Piecewise-linear model:</strong> V<sub>D</sub> = V<sub>γ</sub> + I × r<sub>d</sub>, where r<sub>d</sub> is the dynamic resistance. Accounts for slope in the forward region.</p>
+
+<div class="t-formula">r<sub>d</sub> = nV<sub>T</sub> / I<sub>D</sub> ≈ 26mV / I<sub>D</sub> &nbsp;&nbsp;(at room temperature)</div>
+
+<div class="t-example"><strong>Example:</strong> A silicon diode carrying 10 mA has a dynamic resistance of r<sub>d</sub> ≈ 26mV/10mA = 2.6Ω. A small AC signal superimposed on the 10mA bias sees only 2.6Ω of resistance - this is how diodes can be used as variable resistors in AGC circuits.</div>
+
+<div class="t-warn"><strong>Temperature effects:</strong> The forward voltage drops by about −2 mV/°C. A silicon diode that shows 0.70V at 25°C will read about 0.60V at 75°C. Conversely, reverse leakage current I<sub>S</sub> doubles every ~10°C, which can cause thermal runaway in poorly designed circuits.</div>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (!theories[lessonIndex]) return;
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeTheory(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory(); });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "mc", "q": "At room temperature, some electrons in pure silicon jump from the valence band to the conduction band. How does the hole concentration compare to the electron concentration?", "options": ["Equal - each excited electron leaves one hole", "Holes are greater in number", "Electrons are greater", "There are no holes at room temperature"], "answer": 0, "explain_correct": "In an intrinsic (pure) semiconductor, every electron that jumps to the conduction band leaves behind exactly one hole in the valence band. So n_i = p_i (intrinsic carrier concentrations are equal).", "explain_incorrect": "In intrinsic silicon, carriers are created in pairs: one electron promoted = one hole left behind. Therefore n = p = n_i."}, {"type": "mc", "q": "You're designing a semiconductor temperature sensor for a jet engine (up to 300C). Should the bandgap be wide or narrow?", "options": ["Wide bandgap - prevents excessive thermal carriers at high temperature", "Narrow bandgap - more sensitive to temperature changes", "Doesn't matter - bandgap doesn't affect temperature performance", "Narrow at first, then switch to wide"], "answer": 0, "explain_correct": "At high temperatures, a narrow-bandgap semiconductor would have so many thermally generated carriers that it becomes essentially intrinsic and loses its doped behavior. Wide bandgap (like SiC or GaN) maintains controlled carrier concentration at elevated temperatures.", "explain_incorrect": "Wide bandgap materials (SiC, GaN) maintain semiconductor behavior at high temperatures. Narrow bandgap materials would become intrinsic (flooded with thermal carriers) and lose controlled operation."}, {"type": "match", "q": "Place each dopant atom into the correct category for silicon doping.", "pairs": [["Phosphorus (P, Group V)", "N-type donor"], ["Boron (B, Group III)", "P-type acceptor"], ["Arsenic (As, Group V)", "N-type donor"], ["Gallium (Ga, Group III)", "P-type acceptor"]], "explain_correct": "Group V elements (P, As, Sb) have 5 valence electrons - one extra when substituted into silicon's lattice, making them donors (n-type). Group III elements (B, Ga, In) have 3 valence electrons - one short, creating acceptors (p-type).", "explain_incorrect": "Group V (5 valence electrons) = donors/n-type. Group III (3 valence electrons) = acceptors/p-type."}, {"type": "slider", "q": "A PN junction diode is forward biased at 0.65V and carries 10mA. Estimate the current at 0.7V (assume n=1, T=300K, Vt=26mV).", "config": {"min": 1, "max": 100, "step": 1, "unit": "mA", "answer": 68, "tolerance": 8, "label": "Current"}, "explain_correct": "The diode equation gives I proportional to exp(V/Vt). Ratio = exp((0.7-0.65)/0.026) = exp(1.923) = 6.84. So I = 10mA * 6.84 = 68.4mA.", "explain_incorrect": "I2/I1 = exp((V2-V1)/(n*Vt)) = exp(0.05/0.026) = exp(1.923) = 6.84. So I2 = 10mA * 6.84 = 68.4mA."}, {"type": "order", "q": "Order these semiconductor materials by bandgap energy from SMALLEST to LARGEST.", "items": ["Germanium (0.67 eV)", "Silicon (1.12 eV)", "GaAs (1.42 eV)", "GaN (3.4 eV)", "Diamond (5.47 eV)"], "answer": [0, 1, 2, 3, 4], "explain_correct": "Ge (0.67) < Si (1.12) < GaAs (1.42) < GaN (3.4) < Diamond (5.47 eV).", "explain_incorrect": "Bandgap order: Ge (0.67eV) < Si (1.12eV) < GaAs (1.42eV) < GaN (3.4eV) < Diamond (5.47eV)."}, {"type": "fill", "q": "A silicon solar cell has Eg = 1.12 eV. What is the LONGEST wavelength of light it can absorb? (Use E = hc/lambda, hc = 1240 eV*nm)", "config": {"unit": "nm", "answer": 1107, "tolerance": 20}, "explain_correct": "lambda = hc/Eg = 1240 eV*nm / 1.12 eV = 1107 nm. Photons with longer wavelengths (lower energy) pass through without being absorbed.", "explain_incorrect": "lambda_max = hc/Eg = 1240/1.12 = 1107 nm. This is in the near-infrared range."}, {"type": "mc", "q": "In a reverse-biased PN junction, a small leakage current flows. If temperature doubles (e.g., 300K to 600K), what happens to this current?", "options": ["Increases very significantly (exponentially)", "Roughly doubles", "Stays about the same", "Drops to zero"], "answer": 0, "explain_correct": "Reverse leakage current is dominated by thermally generated carriers. The intrinsic carrier concentration n_i increases exponentially with temperature (roughly doubling every 10-11C for silicon), so doubling absolute temperature causes a dramatic increase.", "explain_incorrect": "Leakage current depends on n_i^2, which increases exponentially with temperature. A doubling of absolute temperature causes orders-of-magnitude increase in leakage."}, {"type": "fill", "q": "A Zener diode is rated 5.1V and 1W maximum power. What is the maximum safe current?", "config": {"unit": "mA", "answer": 196, "tolerance": 5}, "explain_correct": "P = V * I, so I_max = P/V = 1W / 5.1V = 196 mA.", "explain_incorrect": "I_max = P_max / V_z = 1W / 5.1V = 0.196A = 196 mA."}, {"type": "mc", "q": "You need to rectify 1000V reverse voltage spikes. Your diodes are rated 400V PIV each. What's the minimum safe design?", "options": ["3 diodes in series with voltage-equalizing resistors", "2 diodes in series", "1 diode with a larger heatsink", "3 diodes in parallel"], "answer": 0, "explain_correct": "3 x 400V = 1200V > 1000V provides margin. Diodes in series share the reverse voltage, but equalizing resistors are needed because diodes don't share voltage evenly due to leakage current differences.", "explain_incorrect": "Three 400V diodes in series provide 1200V capacity. Equalizing resistors (high value, parallel to each diode) ensure even voltage sharing despite leakage current mismatches."}, {"type": "dmc", "q": "Part A: At absolute zero (0K), is pure silicon a conductor or insulator? Part B: What mechanism enables conductivity at room temperature?", "config": {"partA": {"options": ["Insulator - no carriers available", "Conductor - electrons are free", "Semiconductor - partially conducting", "Superconductor"], "answer": 0}, "partB": {"options": ["Thermal energy promotes electrons across the bandgap", "Electric field pulls electrons free", "Light absorption creates carriers", "Quantum tunneling through the gap"], "answer": 0}}, "explain_correct": "At 0K, all electrons are locked in the valence band with zero thermal energy to cross the bandgap - silicon is a perfect insulator. At 300K, thermal energy (kT = 26meV) is enough for some electrons to jump the 1.12eV gap via the thermal distribution tail.", "explain_incorrect": "At 0K: no thermal energy means no electrons cross the bandgap, so pure silicon is an insulator. At room temperature: thermal energy from the lattice excites electrons across the gap."}, {"type": "match", "q": "Match each diode type to its primary application.", "pairs": [["Rectifier diode", "AC to DC power conversion"], ["Zener diode", "Voltage regulation/reference"], ["Schottky diode", "High-speed switching, low forward drop"], ["LED", "Light emission/indication"], ["Photodiode", "Light detection/optical sensing"]], "explain_correct": "Rectifiers handle power conversion. Zeners provide stable voltage references. Schottky diodes have fast switching and low Vf for efficiency. LEDs emit light. Photodiodes convert light to current.", "explain_incorrect": "Each diode is optimized for its role: rectifier for power, Zener for regulation, Schottky for speed, LED for light output, photodiode for light sensing."}, {"type": "fill", "q": "A doped semiconductor has 10^16 donors/cm3. Intrinsic carrier concentration is 10^10/cm3. What is the minority carrier (hole) concentration?", "config": {"unit": "per cm3 (use scientific notation like 1e4)", "answer": 10000, "tolerance": 1000}, "explain_correct": "Using the mass-action law: n * p = n_i^2. p = n_i^2 / n = (10^10)^2 / 10^16 = 10^20 / 10^16 = 10^4 = 10,000 per cm3.", "explain_incorrect": "Mass action law: n*p = ni^2. So p = ni^2/Nd = (1e10)^2 / 1e16 = 1e20/1e16 = 1e4 = 10,000 holes/cm3."}, {"type": "slider", "q": "A 1N4148 diode (Vf approximately 0.7V) is in series with a 1k ohm resistor connected to 5V. Estimate the current.", "config": {"min": 0, "max": 10, "step": 0.1, "unit": "mA", "answer": 4.3, "tolerance": 0.2, "label": "Current"}, "explain_correct": "I = (Vsource - Vf) / R = (5 - 0.7) / 1000 = 4.3V / 1000 = 4.3 mA.", "explain_incorrect": "Assuming Vf = 0.7V: I = (5V - 0.7V) / 1k = 4.3V / 1000 ohm = 4.3 mA."}, {"type": "mc", "q": "What type of doping creates a semiconductor where the majority carriers are holes?", "options": ["P-type (acceptor doping with Group III)", "N-type (donor doping with Group V)", "Both create holes equally", "Intrinsic - no doping needed"], "answer": 0, "explain_correct": "P-type doping uses Group III elements (like Boron) that accept electrons from the valence band, creating holes as majority carriers.", "explain_incorrect": "P-type: Group III dopants (B, Ga) accept electrons, creating holes as majority carriers. N-type has electrons as majority carriers."}, {"type": "mc", "q": "A LED emitting red light (wavelength ~650nm) and a LED emitting blue light (~470nm) are both forward biased. Which has the HIGHER forward voltage?", "options": ["Blue LED - higher photon energy requires larger bandgap", "Red LED - longer wavelength needs more voltage", "Both are the same voltage", "It depends on the current, not the color"], "answer": 0, "explain_correct": "Blue light has shorter wavelength = higher photon energy = larger bandgap semiconductor. The forward voltage is approximately Eg/e, so a larger bandgap means higher Vf. Blue LEDs typically have Vf around 3.0-3.5V vs red at 1.8-2.2V.", "explain_incorrect": "Blue photons have more energy (E=hc/lambda), requiring a wider bandgap material. Forward voltage roughly equals Eg/e, so blue LEDs have higher Vf (~3.2V) than red (~2V)."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 9: Data Converters - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--green);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+        @media(max-width:800px){.sim-row{grid-template-columns:1fr}}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 0 10px rgba(59,130,246,0.4)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1rem 1.5rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700;letter-spacing:0.03em}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.8rem;font-weight:700}
+        .gauge-unit{font-size:0.8rem;color:var(--text3);margin-top:0.25rem}
+        .gauge-name{font-size:0.85rem;color:var(--text2);margin-top:0.25rem}
+        .toggle-row{display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;font-family:'Inter',sans-serif}
+        .toggle-btn:hover{background:var(--bg4);color:var(--text)}
+        .toggle-btn.active{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--blue)}
+        .bit-btn{width:44px;height:44px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;cursor:pointer;border:2px solid var(--border);transition:all 0.15s;display:inline-flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--text3)}
+        .bit-btn.on{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+        .warn{color:var(--red);font-weight:600}
+        .ok{color:var(--green);font-weight:600}
+
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.25);color:var(--blue);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(59,130,246,0.22);border-color:rgba(59,130,246,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(59,130,246,0.08);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(16,185,129,0.08);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+<nav>
+    <a href="../index.html" class="nav-logo"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> CircuitViz</a>
+    <span class="nav-sep">›</span>
+    <a href="../index.html">Modules</a>
+    <span class="nav-sep">›</span>
+    <span class="nav-module">Module 9: Data Converters</span>
+</nav>
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 13h2v-2h2v-2h2v-2h2v-2h2V3h2V1"/></svg> Module 9: Data Converters</h1>
+    <p>Explore sampling, quantization, and the bridge between analog and digital worlds. Watch aliasing appear, bits resolve, and converters step through their algorithms.</p>
+</div>
+<div class="lesson-tabs">
+    <div class="lesson-tab active" onclick="showLesson(0)">1. Nyquist Explorer</div>
+    <div class="lesson-tab" onclick="showLesson(1)">2. Quantization Lab</div>
+    <div class="lesson-tab" onclick="showLesson(2)">3. R-2R DAC Simulator</div>
+    <div class="lesson-tab" onclick="showLesson(3)">4. SAR ADC Animator</div>
+    <div class="lesson-tab" onclick="showLesson(4)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+<div class="lesson-content">
+
+<!-- ==================== LESSON 1: NYQUIST EXPLORER ==================== -->
+<div class="lesson-panel active" id="lesson0">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 8c1.5-6 3-6 4.5 0s3 6 4.5 0 3-6 4.5 0"/></svg> Nyquist Sampling Explorer</h2>
+        <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Adjust sampling rate to see aliasing appear</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Signal Frequency</span><span class="val" id="nyq-sig-val">50 Hz</span></div>
+                <input type="range" id="nyq-sig" min="10" max="200" step="1" value="50">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Sampling Rate (fs)</span><span class="val" id="nyq-fs-val">120 Hz</span></div>
+                <input type="range" id="nyq-fs" min="10" max="500" step="1" value="120">
+            </div>
+            <div class="formula-box">
+                <div class="formula">f<sub>s</sub> ≥ 2f<sub>signal</sub> → <span id="nyq-need">≥ 100 Hz</span></div>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="nyq-ratio">2.4</div><div class="gauge-unit">×</div><div class="gauge-name">fs / f_signal</div></div>
+                <div class="gauge"><div class="gauge-value" id="nyq-status" style="color:var(--green)">OK</div><div class="gauge-name" id="nyq-status-text">No aliasing</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="nyq-alias-freq">-</div><div class="gauge-unit">Hz</div><div class="gauge-name">Alias Frequency</div></div>
+            </div>
+            <div class="info-card">
+                <strong>Nyquist Theorem:</strong> To faithfully capture a signal, you must sample at least 2× its highest frequency component. Below this rate, the signal appears as a lower-frequency "alias" - a phantom signal that wasn't in the original. This is why audio CDs sample at 44.1 kHz (>2 × 20 kHz hearing limit).
+            </div>
+        </div>
+        <div>
+            <canvas id="nyq-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 2: QUANTIZATION LAB ==================== -->
+<div class="lesson-panel" id="lesson1">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 13h2v-2h2v-2h2v-2h2v-2h2V3h2V1"/></svg> Quantization Resolution Visualizer</h2>
+        <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Change bit depth to see staircase improve</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Bit Depth</span><span class="val" id="quant-bits-val">3 bits</span></div>
+                <input type="range" id="quant-bits" min="1" max="10" step="1" value="3">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Signal Frequency</span><span class="val" id="quant-freq-val">30 Hz</span></div>
+                <input type="range" id="quant-freq" min="5" max="100" step="1" value="30">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Voltage Range</span><span class="val" id="quant-vref-val">5.0 V</span></div>
+                <input type="range" id="quant-vref" min="1" max="10" step="0.1" value="5">
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="quant-levels">8</div><div class="gauge-name">Quantization Levels</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="quant-step">625</div><div class="gauge-unit">mV</div><div class="gauge-name">Step Size (LSB)</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="quant-snr">19.8</div><div class="gauge-unit">dB</div><div class="gauge-name">SNR</div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula" style="font-size:1rem">SNR ≈ 6.02N + 1.76 = <span id="quant-snr-calc" style="color:var(--green)">19.8 dB</span></div>
+            </div>
+            <div class="info-card">
+                <strong>Quantization</strong> maps continuous analog voltages to discrete digital levels. With N bits, you get 2^N levels. Each additional bit doubles the resolution and adds ~6 dB of SNR. The difference between the actual and quantized values is the <strong>quantization error</strong> - shown in red below the main signal.
+            </div>
+        </div>
+        <div>
+            <canvas id="quant-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 3: R-2R DAC SIMULATOR ==================== -->
+<div class="lesson-panel" id="lesson2">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="4" width="12" height="8" rx="2"/><circle cx="5" cy="8" r="1.5"/><path d="M8 5v6"/></svg> R-2R Ladder DAC Simulator</h2>
+        <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Toggle bits to build an analog voltage</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Number of Bits</span><span class="val" id="dac-nbits-val">4 bits</span></div>
+                <input type="range" id="dac-nbits" min="2" max="8" step="1" value="4">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Reference Voltage</span><span class="val" id="dac-vref-val">5.0 V</span></div>
+                <input type="range" id="dac-vref" min="1" max="10" step="0.1" value="5">
+            </div>
+            <p style="font-size:0.9rem;color:var(--text2);margin:1rem 0"><strong>Toggle digital input bits:</strong></p>
+            <div id="dac-bits-row" style="display:flex;gap:8px;flex-wrap:wrap;margin:0.5rem 0"></div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="dac-digital">0000</div><div class="gauge-name">Digital Input</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="dac-analog">0.000</div><div class="gauge-unit">V</div><div class="gauge-name">Analog Output</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="dac-percent">0.0</div><div class="gauge-unit">%</div><div class="gauge-name">% of Full Scale</div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula" style="font-size:1rem">V<sub>out</sub> = V<sub>ref</sub> × D / 2<sup>N</sup> = <span id="dac-formula-result" style="color:var(--green)">0.000 V</span></div>
+            </div>
+            <div class="info-card">
+                <strong>R-2R Ladder DAC:</strong> Uses only two resistor values (R and 2R) to create a voltage divider network. Each bit position contributes a binary-weighted voltage: MSB contributes Vref/2, next bit Vref/4, and so on. The weighted voltages sum at the output to produce the analog voltage.
+            </div>
+        </div>
+        <div>
+            <canvas id="dac-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 4: SAR ADC ANIMATOR ==================== -->
+<div class="lesson-panel" id="lesson3">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M3 8c1-3 2-3 3 0s2 3 3 0 2-3 3 0"/></svg> SAR ADC Animator</h2>
+        <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+        <span class="sim-hint">Watch successive approximation find the voltage</span>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Input Voltage</span><span class="val" id="sar-vin-val">3.20 V</span></div>
+                <input type="range" id="sar-vin" min="0" max="5" step="0.01" value="3.2">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Resolution</span><span class="val" id="sar-bits-val">6 bits</span></div>
+                <input type="range" id="sar-bits" min="3" max="10" step="1" value="6">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Reference Voltage</span><span class="val" id="sar-vref-val">5.0 V</span></div>
+                <input type="range" id="sar-vref" min="1" max="10" step="0.1" value="5">
+            </div>
+            <div style="display:flex;gap:0.5rem;margin:1rem 0">
+                <button class="toggle-btn" onclick="sarStep()" id="sar-step-btn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12h7a3 3 0 000-6H6M8 3l3 3-3 3"/></svg> Step</button>
+                <button class="toggle-btn" id="sar-run-btn" onclick="sarAutoRun()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Auto Run</button>
+                <button class="toggle-btn" onclick="sarReset()">↺ Reset</button>
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="sar-step-num">0</div><div class="gauge-name">Step</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="sar-dac-val">0.000</div><div class="gauge-unit">V</div><div class="gauge-name">DAC Output</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="sar-result">------</div><div class="gauge-name">SAR Register</div></div>
+            </div>
+            <div id="sar-log" style="background:var(--bg3);border-radius:10px;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:0.8rem;max-height:150px;overflow-y:auto;margin:1rem 0;color:var(--text2)"></div>
+            <div class="info-card">
+                <strong>Successive Approximation Register (SAR) ADC:</strong> Uses a binary search strategy. Starting from the MSB, it tests each bit by setting it to 1 and comparing the DAC output to the input voltage. If DAC > Vin, the bit is cleared; otherwise it stays set. After N steps (one per bit), the register holds the digital representation.
+            </div>
+        </div>
+        <div>
+            <canvas id="sar-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+</div>
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m8-digital-logic.html">← Module 8: Digital Logic</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m10-signal-integrity.html">Next: Module 10 - Signal Integrity →</a>
+</div>
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+// ===== TAB NAVIGATION =====
+function showLesson(n){
+    document.querySelectorAll('.lesson-panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+    document.querySelectorAll('.lesson-tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+}
+const $=id=>document.getElementById(id);
+const PI=Math.PI,TWO_PI=2*PI;
+
+// ========================================================
+// LESSON 1: NYQUIST EXPLORER
+// ========================================================
+(function(){
+    const canvas=$('nyq-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){requestAnimationFrame(draw);return}
+        const fSig=parseFloat($('nyq-sig').value);
+        const fs=parseFloat($('nyq-fs').value);
+        const ratio=fs/fSig;
+        const aliasing=fs<2*fSig;
+        const aliasFreq=aliasing?Math.abs(fs-fSig):0;
+
+        $('nyq-sig-val').textContent=fSig+' Hz';
+        $('nyq-fs-val').textContent=fs+' Hz';
+        $('nyq-need').textContent='≥ '+(2*fSig)+' Hz';
+        $('nyq-ratio').textContent=ratio.toFixed(1);
+        $('nyq-status').textContent=aliasing?'ALIAS':'OK';
+        $('nyq-status').style.color=aliasing?_tc().red:_tc().green;
+        $('nyq-status-text').textContent=aliasing?'Aliasing detected!':'No aliasing';
+        $('nyq-alias-freq').textContent=aliasing?aliasFreq.toFixed(0):'-';
+
+        ctx.clearRect(0,0,W,H);
+        const pad=45,gW=W-pad*2;
+        const t0=time*0.0005;
+
+        // ---- Top: Original signal ----
+        const topH=H*0.35,topY=pad;
+        ctx.strokeStyle='rgba(148,163,184,0.1)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(pad,topY+topH/2);ctx.lineTo(W-pad,topY+topH/2);ctx.stroke();
+        ctx.fillStyle=_tc().text3;ctx.font='11px Inter';ctx.textAlign='left';
+        ctx.fillText('Original Signal ('+fSig+' Hz)',pad,topY-5);
+
+        ctx.beginPath();ctx.strokeStyle=_tc().blue;ctx.lineWidth=2;
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*0.05+t0;
+            const v=Math.sin(TWO_PI*fSig*t);
+            const y=topY+topH/2-v*topH*0.4;
+            i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+        }
+        ctx.stroke();
+
+        // Sample points
+        const samplePeriod=1/fs;
+        const numSamples=Math.floor(0.05/samplePeriod)+1;
+        const samples=[];
+        for(let s=0;s<numSamples;s++){
+            const t=s*samplePeriod+t0;
+            const x=pad+((t-t0)/0.05)*gW;
+            if(x<pad||x>W-pad) continue;
+            const v=Math.sin(TWO_PI*fSig*t);
+            const y=topY+topH/2-v*topH*0.4;
+            samples.push({x,y,v,t});
+            // Vertical stem
+            ctx.strokeStyle='rgba(245,158,11,0.4)';ctx.lineWidth=1;
+            ctx.beginPath();ctx.moveTo(x,topY+topH/2);ctx.lineTo(x,y);ctx.stroke();
+            // Dot
+            ctx.beginPath();ctx.arc(x,y,4,0,TWO_PI);ctx.fillStyle=_tc().amber;ctx.fill();
+        }
+
+        // ---- Bottom: Reconstructed signal ----
+        const botY=topY+topH+40;
+        const botH=H*0.35;
+        ctx.strokeStyle='rgba(148,163,184,0.1)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(pad,botY+botH/2);ctx.lineTo(W-pad,botY+botH/2);ctx.stroke();
+        ctx.fillStyle=_tc().text3;ctx.font='11px Inter';ctx.textAlign='left';
+        ctx.fillText('Reconstructed from Samples',pad,botY-5);
+
+        // Reconstruct: connect samples with smooth interpolation
+        if(samples.length>1){
+            ctx.beginPath();ctx.strokeStyle=aliasing?_tc().red:_tc().green;ctx.lineWidth=2.5;
+            for(let i=0;i<=gW;i++){
+                const x=pad+i;
+                // Find surrounding samples
+                let v=0;
+                // sinc interpolation approximation (use nearest sample lerp for perf)
+                let totalW=0;
+                for(const s of samples){
+                    const dx=x-s.x;
+                    const w=dx===0?1000:1/(dx*dx);
+                    v+=s.v*w;totalW+=w;
+                }
+                if(totalW>0) v/=totalW;
+                const y=botY+botH/2-v*botH*0.4;
+                i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+            }
+            ctx.stroke();
+        }
+
+        // If aliasing, also draw the alias wave faintly
+        if(aliasing){
+            ctx.beginPath();ctx.strokeStyle='rgba(239,68,68,0.3)';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+            for(let i=0;i<=gW;i++){
+                const t=i/gW*0.05+t0;
+                const v=Math.sin(TWO_PI*aliasFreq*t);
+                const y=botY+botH/2-v*botH*0.4;
+                i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+            }
+            ctx.stroke();ctx.setLineDash([]);
+            ctx.fillStyle=_tc().red;ctx.font='10px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText('Alias: '+aliasFreq.toFixed(0)+' Hz',W-pad,botY+botH+15);
+        }
+
+        // Nyquist line indicator
+        const nyqY=botY+botH+25;
+        const barW=gW;
+        const nyqPos=Math.min(1,(2*fSig)/500)*barW;
+        const fsPos=Math.min(1,fs/500)*barW;
+        ctx.fillStyle=_tc().bg3;
+        ctx.fillRect(pad,nyqY,barW,12);
+        // Nyquist threshold
+        ctx.fillStyle='rgba(239,68,68,0.3)';ctx.fillRect(pad,nyqY,nyqPos,12);
+        ctx.fillStyle='rgba(16,185,129,0.3)';ctx.fillRect(pad+nyqPos,nyqY,barW-nyqPos,12);
+        // fs marker
+        ctx.fillStyle=_tc().amber;ctx.fillRect(pad+fsPos-2,nyqY-2,4,16);
+        ctx.fillStyle=_tc().text2;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('2f='+2*fSig,pad+nyqPos,nyqY+24);
+        ctx.fillStyle=_tc().amber;ctx.fillText('fs='+fs,pad+fsPos,nyqY-5);
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ========================================================
+// LESSON 2: QUANTIZATION LAB
+// ========================================================
+(function(){
+    const canvas=$('quant-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){requestAnimationFrame(draw);return}
+        const bits=parseInt($('quant-bits').value);
+        const freq=parseFloat($('quant-freq').value);
+        const vref=parseFloat($('quant-vref').value);
+        const levels=1<<bits;
+        const stepSize=vref/levels;
+        const snr=6.02*bits+1.76;
+
+        $('quant-bits-val').textContent=bits+' bits';
+        $('quant-freq-val').textContent=freq+' Hz';
+        $('quant-vref-val').textContent=vref.toFixed(1)+' V';
+        $('quant-levels').textContent=levels;
+        $('quant-step').textContent=stepSize>=0.001?(stepSize*1000).toFixed(0):(stepSize*1e6).toFixed(0)+'µ';
+        $('quant-snr').textContent=snr.toFixed(1);
+        $('quant-snr-calc').textContent=snr.toFixed(1)+' dB';
+
+        ctx.clearRect(0,0,W,H);
+        const pad=50,gW=W-pad*2;
+        const t0=time*0.0005;
+
+        // ---- Top: Signal + Quantized ----
+        const topH=H*0.55,topY=pad;
+        // Grid
+        ctx.strokeStyle='rgba(148,163,184,0.06)';ctx.lineWidth=1;
+        const gridLevels=Math.min(levels,32);
+        for(let i=0;i<=gridLevels;i++){
+            const y=topY+topH-topH*i/gridLevels;
+            ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();
+        }
+        ctx.strokeStyle='rgba(148,163,184,0.15)';
+        ctx.beginPath();ctx.moveTo(pad,topY+topH);ctx.lineTo(W-pad,topY+topH);ctx.stroke();
+
+        // Analog signal (sine wave offset to 0..Vref)
+        ctx.beginPath();ctx.strokeStyle=_tc().blue;ctx.lineWidth=2;
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*0.05+t0;
+            const v=(Math.sin(TWO_PI*freq*t)+1)/2*vref;
+            const y=topY+topH-v/vref*topH;
+            i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+        }
+        ctx.stroke();
+
+        // Quantized staircase
+        ctx.beginPath();ctx.strokeStyle=_tc().green;ctx.lineWidth=2.5;
+        let prevQY=null;
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*0.05+t0;
+            const v=(Math.sin(TWO_PI*freq*t)+1)/2*vref;
+            const qv=Math.round(v/stepSize)*stepSize;
+            const clampedQv=Math.max(0,Math.min(vref,qv));
+            const y=topY+topH-clampedQv/vref*topH;
+            if(prevQY===null){ctx.moveTo(pad+i,y)}
+            else if(Math.abs(y-prevQY)>0.5){ctx.lineTo(pad+i,prevQY);ctx.lineTo(pad+i,y)}
+            else{ctx.lineTo(pad+i,y)}
+            prevQY=y;
+        }
+        ctx.stroke();
+
+        ctx.fillStyle=_tc().blue;ctx.font='10px Inter';ctx.textAlign='left';ctx.fillText('Analog',pad+5,topY+12);
+        ctx.fillStyle=_tc().green;ctx.fillText('Quantized ('+bits+'-bit)',pad+55,topY+12);
+
+        // Y-axis labels
+        ctx.fillStyle=_tc().text3;ctx.font='10px JetBrains Mono';ctx.textAlign='right';
+        ctx.fillText(vref.toFixed(1)+'V',pad-5,topY+8);
+        ctx.fillText('0V',pad-5,topY+topH+4);
+
+        // ---- Bottom: Quantization error ----
+        const errY=topY+topH+35,errH=H*0.2;
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='left';
+        ctx.fillText('Quantization Error',pad,errY-5);
+
+        ctx.strokeStyle='rgba(148,163,184,0.1)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(pad,errY+errH/2);ctx.lineTo(W-pad,errY+errH/2);ctx.stroke();
+
+        ctx.beginPath();ctx.strokeStyle=_tc().red;ctx.lineWidth=1.5;
+        ctx.fillStyle='rgba(239,68,68,0.1)';
+        ctx.beginPath();
+        for(let i=0;i<=gW;i++){
+            const t=i/gW*0.05+t0;
+            const v=(Math.sin(TWO_PI*freq*t)+1)/2*vref;
+            const qv=Math.max(0,Math.min(vref,Math.round(v/stepSize)*stepSize));
+            const err=v-qv;
+            const maxErr=stepSize/2;
+            const y=errY+errH/2-err/maxErr*errH*0.4;
+            i===0?ctx.moveTo(pad+i,y):ctx.lineTo(pad+i,y);
+        }
+        ctx.strokeStyle=_tc().red;ctx.lineWidth=1.5;ctx.stroke();
+
+        // ±LSB/2 lines
+        ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(239,68,68,0.3)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(pad,errY+errH*0.1);ctx.lineTo(W-pad,errY+errH*0.1);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(pad,errY+errH*0.9);ctx.lineTo(W-pad,errY+errH*0.9);ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=_tc().red;ctx.font='9px JetBrains Mono';ctx.textAlign='right';
+        ctx.fillText('+LSB/2',W-pad,errY+errH*0.1-3);
+        ctx.fillText('-LSB/2',W-pad,errY+errH*0.9+10);
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+// ========================================================
+// LESSON 3: R-2R DAC SIMULATOR
+// ========================================================
+let dacBits=[0,0,0,0];
+
+function buildDACBits(){
+    const n=parseInt($('dac-nbits').value);
+    $('dac-nbits-val').textContent=n+' bits';
+    while(dacBits.length<n) dacBits.push(0);
+    while(dacBits.length>n) dacBits.pop();
+    let html='';
+    for(let i=n-1;i>=0;i--){
+        html+=`<div style="text-align:center"><div style="font-size:0.7rem;color:var(--text3);margin-bottom:2px">B${i}${i===n-1?' (MSB)':i===0?' (LSB)':''}</div>
+        <button class="bit-btn ${dacBits[i]?'on':''}" onclick="toggleDACBit(${i})">${dacBits[i]}</button></div>`;
+    }
+    $('dac-bits-row').innerHTML=html;
+    updateDAC();
+}
+
+function toggleDACBit(i){
+    dacBits[i]=dacBits[i]?0:1;
+    buildDACBits();
+}
+
+function updateDAC(){
+    const n=parseInt($('dac-nbits').value);
+    const vref=parseFloat($('dac-vref').value);
+    let digital=0;
+    let binStr='';
+    for(let i=n-1;i>=0;i--){
+        digital|=(dacBits[i]<<i);
+        binStr+=dacBits[i];
+    }
+    const vout=vref*digital/(1<<n);
+    const pct=digital/(1<<n)*100;
+    $('dac-digital').textContent=binStr;
+    $('dac-analog').textContent=vout.toFixed(3);
+    $('dac-percent').textContent=pct.toFixed(1);
+    $('dac-formula-result').textContent=vout.toFixed(3)+' V';
+    $('dac-vref-val').textContent=vref.toFixed(1)+' V';
+}
+
+$('dac-nbits').addEventListener('input',buildDACBits);
+$('dac-vref').addEventListener('input',updateDAC);
+
+(function(){
+    const canvas=$('dac-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){requestAnimationFrame(draw);return}
+        const n=parseInt($('dac-nbits').value);
+        const vref=parseFloat($('dac-vref').value);
+        let digital=0;
+        for(let i=n-1;i>=0;i--) digital|=(dacBits[i]<<i);
+        const vout=vref*digital/(1<<n);
+
+        ctx.clearRect(0,0,W,H);
+
+        // R-2R ladder schematic
+        const startX=40,startY=50;
+        const rungSpacing=Math.min(55,(W-100)/n);
+        const rungH=80;
+
+        // Top rail
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(startX,startY);ctx.lineTo(startX+n*rungSpacing+20,startY);ctx.stroke();
+        // Bottom rail (ground)
+        ctx.beginPath();ctx.moveTo(startX,startY+rungH+40);ctx.lineTo(startX+n*rungSpacing+20,startY+rungH+40);ctx.stroke();
+
+        // Ground symbol
+        ctx.lineWidth=2;ctx.strokeStyle=_tc().text3;
+        const gndX=startX+n*rungSpacing+20,gndY=startY+rungH+40;
+        ctx.beginPath();ctx.moveTo(gndX,gndY);ctx.lineTo(gndX,gndY+10);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(gndX-8,gndY+10);ctx.lineTo(gndX+8,gndY+10);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(gndX-5,gndY+14);ctx.lineTo(gndX+5,gndY+14);ctx.stroke();
+
+        for(let i=0;i<n;i++){
+            const x=startX+i*rungSpacing+rungSpacing/2;
+            const bitIdx=n-1-i; // MSB first
+            const bitOn=dacBits[bitIdx];
+
+            // Vertical rung (2R to ground or Vref)
+            ctx.strokeStyle=bitOn?_tc().green:_tc().text3;ctx.lineWidth=2;
+            ctx.beginPath();ctx.moveTo(x,startY);ctx.lineTo(x,startY+rungH+40);ctx.stroke();
+
+            // 2R label on vertical
+            ctx.fillStyle=_tc().amber;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText('2R',x+12,startY+rungH/2);
+
+            // Horizontal R between rungs
+            if(i<n-1){
+                ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+                const x2=startX+(i+1)*rungSpacing+rungSpacing/2;
+                ctx.beginPath();ctx.moveTo(x,startY);ctx.lineTo(x2,startY);ctx.stroke();
+                ctx.fillStyle=_tc().blue;ctx.font='bold 10px JetBrains Mono';
+                ctx.fillText('R',(x+x2)/2,startY-8);
+            }
+
+            // Bit switch at bottom
+            const swY=startY+rungH+50;
+            ctx.fillStyle=bitOn?'rgba(16,185,129,0.2)':_tc().bg3;
+            ctx.strokeStyle=bitOn?_tc().green:_tc().text3;ctx.lineWidth=1.5;
+            ctx.beginPath();ctx.roundRect(x-12,swY,24,20,4);ctx.fill();ctx.stroke();
+            ctx.fillStyle=bitOn?_tc().green:_tc().text3;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText(bitOn?'1':'0',x,swY+14);
+            ctx.fillStyle=_tc().text2;ctx.font='9px Inter';
+            ctx.fillText('B'+bitIdx,x,swY+32);
+
+            // Weighted contribution arrow
+            if(bitOn){
+                const contribution=vref*Math.pow(2,bitIdx)/(1<<n);
+                const barH=contribution/vref*50;
+                ctx.fillStyle='rgba(16,185,129,0.3)';
+                ctx.fillRect(x-8,swY+35,16,barH);
+                ctx.fillStyle=_tc().green;ctx.font='8px JetBrains Mono';
+                ctx.fillText(contribution.toFixed(2)+'V',x,swY+38+barH+8);
+            }
+        }
+
+        // Output voltage indicator
+        const outX=startX+n*rungSpacing+40;
+        const outY=startY;
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.moveTo(startX+n*rungSpacing-rungSpacing/2,outY);ctx.lineTo(outX,outY);ctx.stroke();
+
+        // Voltage meter
+        ctx.fillStyle='rgba(16,185,129,0.1)';ctx.strokeStyle=_tc().green;ctx.lineWidth=2;
+        ctx.beginPath();ctx.roundRect(outX,outY-20,70,40,8);ctx.fill();ctx.stroke();
+        ctx.fillStyle=_tc().green;ctx.font='bold 14px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText(vout.toFixed(3)+'V',outX+35,outY+5);
+
+        // Full-scale bar on right
+        const barX=W-30,barTop=40,barBot=H-40;
+        const barH=barBot-barTop;
+        ctx.fillStyle=_tc().bg3;ctx.fillRect(barX-8,barTop,16,barH);
+        const fillH=vout/vref*barH;
+        const grad=ctx.createLinearGradient(0,barBot,0,barBot-fillH);
+        grad.addColorStop(0,'rgba(16,185,129,0.3)');grad.addColorStop(1,'rgba(16,185,129,0.7)');
+        ctx.fillStyle=grad;ctx.fillRect(barX-8,barBot-fillH,16,fillH);
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=1;ctx.strokeRect(barX-8,barTop,16,barH);
+        ctx.fillStyle=_tc().text2;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText(vref.toFixed(1)+'V',barX,barTop-5);
+        ctx.fillText('0V',barX,barBot+12);
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+    buildDACBits();
+})();
+
+// ========================================================
+// LESSON 4: SAR ADC ANIMATOR
+// ========================================================
+let sarState={step:0,bits:[],done:false,running:false,timer:null,log:[]};
+
+function sarReset(){
+    clearInterval(sarState.timer);
+    const n=parseInt($('sar-bits').value);
+    sarState={step:0,bits:new Array(n).fill(-1),done:false,running:false,timer:null,log:[]};
+    $('sar-step-num').textContent='0';
+    $('sar-result').textContent='-'.repeat(n);
+    $('sar-dac-val').textContent='0.000';
+    $('sar-log').innerHTML='<div style="color:var(--text3)">Press Step or Auto Run to begin...</div>';
+    $('sar-run-btn').textContent='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Auto Run';
+    $('sar-run-btn').classList.remove('active');
+    updateSARSliderLabels();
+}
+
+function updateSARSliderLabels(){
+    $('sar-vin-val').textContent=parseFloat($('sar-vin').value).toFixed(2)+' V';
+    $('sar-bits-val').textContent=$('sar-bits').value+' bits';
+    $('sar-vref-val').textContent=parseFloat($('sar-vref').value).toFixed(1)+' V';
+}
+
+function sarStep(){
+    const n=parseInt($('sar-bits').value);
+    const vin=parseFloat($('sar-vin').value);
+    const vref=parseFloat($('sar-vref').value);
+
+    if(sarState.bits.length!==n) sarReset();
+    if(sarState.done) return;
+
+    const bitIdx=n-1-sarState.step; // MSB first
+    sarState.bits[bitIdx]=1;
+
+    // Calculate DAC output
+    let digital=0;
+    for(let i=n-1;i>=0;i--){
+        if(sarState.bits[i]===1) digital|=(1<<i);
+    }
+    const dacV=vref*digital/(1<<n);
+
+    // Compare
+    if(dacV>vin){
+        sarState.bits[bitIdx]=0;
+        digital &= ~(1<<bitIdx);
+        sarState.log.push(`Step ${sarState.step+1}: Test B${bitIdx}=1 → DAC=${dacV.toFixed(3)}V > Vin=${vin.toFixed(3)}V → Clear B${bitIdx}=0`);
+    } else {
+        sarState.log.push(`Step ${sarState.step+1}: Test B${bitIdx}=1 → DAC=${dacV.toFixed(3)}V ≤ Vin=${vin.toFixed(3)}V → Keep B${bitIdx}=1`);
+    }
+
+    sarState.step++;
+    const finalDac=vref*digital/(1<<n);
+    $('sar-step-num').textContent=sarState.step;
+    $('sar-dac-val').textContent=finalDac.toFixed(3);
+
+    let resultStr='';
+    for(let i=n-1;i>=0;i--){
+        resultStr+=sarState.bits[i]===-1?'-':sarState.bits[i];
+    }
+    $('sar-result').textContent=resultStr;
+
+    // Log
+    let logHtml=sarState.log.map(l=>{
+        const isKeep=l.includes('Keep');
+        return `<div style="color:${isKeep?_tc().green:_tc().red};margin:2px 0">${l}</div>`;
+    }).join('');
+    $('sar-log').innerHTML=logHtml;
+    $('sar-log').scrollTop=9999;
+
+    if(sarState.step>=n){
+        sarState.done=true;
+        clearInterval(sarState.timer);
+        $('sar-run-btn').textContent='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Auto Run';$('sar-run-btn').classList.remove('active');
+        const finalDigital=digital;
+        $('sar-log').innerHTML+=`<div style="color:var(--cyan);margin-top:8px;font-weight:600">[PASS] Done! Digital: ${resultStr} = ${finalDigital} (${finalDac.toFixed(3)}V, error: ${Math.abs(vin-finalDac).toFixed(3)}V)</div>`;
+        $('sar-log').scrollTop=9999;
+    }
+}
+
+function sarAutoRun(){
+    if(sarState.running){
+        clearInterval(sarState.timer);sarState.running=false;
+        $('sar-run-btn').textContent='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Auto Run';$('sar-run-btn').classList.remove('active');
+        return;
+    }
+    if(sarState.done) sarReset();
+    sarState.running=true;
+    $('sar-run-btn').textContent='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" stroke="none"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" stroke="none"/></svg> Pause';$('sar-run-btn').classList.add('active');
+    sarState.timer=setInterval(()=>{
+        sarStep();
+        if(sarState.done){sarState.running=false;$('sar-run-btn').textContent='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><polygon points="4,2 14,8 4,14" fill="currentColor" stroke="none"/></svg> Auto Run';$('sar-run-btn').classList.remove('active')}
+    },600);
+}
+
+['sar-vin','sar-bits','sar-vref'].forEach(id=>{
+    $(id).addEventListener('input',()=>{updateSARSliderLabels();sarReset()});
+});
+
+// SAR canvas
+(function(){
+    const canvas=$('sar-canvas'),ctx=canvas.getContext('2d');
+    let time=0;
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    resize();window.addEventListener('resize',resize);
+
+    function draw(){
+        const W=canvas.width/2,H=canvas.height/2;
+        if(W===0){requestAnimationFrame(draw);return}
+        const n=parseInt($('sar-bits').value);
+        const vin=parseFloat($('sar-vin').value);
+        const vref=parseFloat($('sar-vref').value);
+
+        ctx.clearRect(0,0,W,H);
+
+        const pad=40;
+        // ---- Voltage comparison bar ----
+        const barX=pad,barW=W-pad*2,barY=30,barH=40;
+        ctx.fillStyle=_tc().bg3;
+        ctx.beginPath();ctx.roundRect(barX,barY,barW,barH,6);ctx.fill();
+
+        // Vin marker
+        const vinPos=barX+(vin/vref)*barW;
+        ctx.fillStyle='rgba(59,130,246,0.3)';ctx.fillRect(barX,barY,vinPos-barX,barH);
+        ctx.strokeStyle=_tc().blue;ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(vinPos,barY-5);ctx.lineTo(vinPos,barY+barH+5);ctx.stroke();
+        ctx.fillStyle=_tc().blue;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText('Vin='+vin.toFixed(2)+'V',vinPos,barY-10);
+
+        // DAC marker
+        let digital=0;
+        for(let i=n-1;i>=0;i--){if(sarState.bits[i]===1)digital|=(1<<i)}
+        const dacV=vref*digital/(1<<n);
+        const dacPos=barX+(dacV/vref)*barW;
+        ctx.strokeStyle=_tc().green;ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(dacPos,barY-5);ctx.lineTo(dacPos,barY+barH+5);ctx.stroke();
+        ctx.fillStyle=_tc().green;ctx.font='bold 11px JetBrains Mono';
+        ctx.fillText('DAC='+dacV.toFixed(3)+'V',dacPos,barY+barH+18);
+
+        // Scale labels
+        ctx.fillStyle=_tc().text3;ctx.font='10px JetBrains Mono';ctx.textAlign='left';
+        ctx.fillText('0V',barX,barY+barH+30);ctx.textAlign='right';
+        ctx.fillText(vref.toFixed(1)+'V',barX+barW,barY+barH+30);
+
+        // ---- Binary search visualization ----
+        const treeY=barY+barH+50;
+        const treeH=H-treeY-20;
+        const stepH=Math.min(30,treeH/n);
+
+        for(let s=0;s<n;s++){
+            const y=treeY+s*stepH;
+            const bitIdx=n-1-s;
+            const completed=s<sarState.step;
+            const current=s===sarState.step&&!sarState.done;
+
+            // Threshold line at this step
+            let testDigital=0;
+            for(let i=n-1;i>=0;i--){
+                if(i>bitIdx){
+                    if(sarState.bits[i]===1) testDigital|=(1<<i);
+                } else if(i===bitIdx){
+                    testDigital|=(1<<i);
+                }
+            }
+            const threshold=vref*testDigital/(1<<n);
+            const threshX=barX+(threshold/vref)*barW;
+
+            // Background for this step
+            if(current){
+                ctx.fillStyle='rgba(59,130,246,0.05)';
+                ctx.fillRect(pad,y,barW,stepH);
+            }
+
+            // Step label
+            ctx.fillStyle=completed?_tc().text2:current?_tc().amber:(document.documentElement.getAttribute('data-theme')==='light'?'#94a3b8':'#334155');
+            ctx.font='10px JetBrains Mono';ctx.textAlign='left';
+            ctx.fillText(`B${bitIdx}`,pad-30,y+stepH/2+4);
+
+            // Bit result
+            if(completed){
+                const bitVal=sarState.bits[bitIdx];
+                ctx.fillStyle=bitVal?_tc().green:_tc().red;
+                ctx.font='bold 12px JetBrains Mono';
+                ctx.fillText(bitVal.toString(),pad-15,y+stepH/2+4);
+            }
+
+            // Threshold marker (dashed)
+            if(completed||current){
+                ctx.setLineDash([3,3]);
+                ctx.strokeStyle=completed?'rgba(148,163,184,0.2)':current?'rgba(245,158,11,0.5)':'rgba(148,163,184,0.1)';
+                ctx.lineWidth=1;
+                ctx.beginPath();ctx.moveTo(threshX,y);ctx.lineTo(threshX,y+stepH);ctx.stroke();
+                ctx.setLineDash([]);
+
+                if(current){
+                    ctx.fillStyle=_tc().amber;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+                    ctx.fillText(threshold.toFixed(2)+'V?',threshX,y-2);
+                    // Comparison arrow
+                    const cmpX=(vinPos+threshX)/2;
+                    ctx.fillStyle=vin>=threshold?_tc().green:_tc().red;
+                    ctx.font='bold 12px Inter';
+                    ctx.fillText(vin>=threshold?'≥':'<',cmpX,y+stepH/2+5);
+                }
+            }
+
+            // Search range highlight
+            if(current){
+                let lo=0,hi=vref;
+                for(let i=n-1;i>bitIdx;i--){
+                    const mid=(lo+hi)/2;
+                    if(sarState.bits[i]===1) lo=mid;
+                    else hi=mid;
+                }
+                const loX=barX+(lo/vref)*barW;
+                const hiX=barX+(hi/vref)*barW;
+                ctx.fillStyle='rgba(245,158,11,0.08)';
+                ctx.fillRect(loX,y,hiX-loX,stepH);
+                ctx.strokeStyle='rgba(245,158,11,0.3)';ctx.lineWidth=1;
+                ctx.strokeRect(loX,y,hiX-loX,stepH);
+            }
+        }
+
+        // Comparator icon
+        const compX=W-60,compY=H/2;
+        ctx.fillStyle='rgba(139,92,246,0.1)';ctx.strokeStyle=_tc().purple;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(compX-15,compY-20);ctx.lineTo(compX+15,compY);ctx.lineTo(compX-15,compY+20);ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.fillStyle=_tc().purple;ctx.font='8px Inter';ctx.textAlign='center';ctx.fillText('CMP',compX-2,compY+4);
+
+        time++;requestAnimationFrame(draw);
+    }
+    draw();
+    sarReset();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // 0 - Nyquist Sampling Explorer
+        {
+            title: 'Sampling Theory & the Nyquist Theorem',
+            content: `
+<h3>Analog to Digital: The Fundamental Challenge</h3>
+<p>The physical world is analog - continuous in both time and amplitude. To process signals digitally (in computers, phones, medical devices), we must convert them to discrete numbers. This involves two steps: <strong>sampling</strong> (discretizing time) and <strong>quantization</strong> (discretizing amplitude). Sampling theory tells us how fast we must sample to avoid losing information.</p>
+
+<h3>The Nyquist-Shannon Sampling Theorem</h3>
+<p>A bandlimited signal with maximum frequency f<sub>max</sub> can be perfectly reconstructed from its samples if and only if the sampling rate f<sub>s</sub> exceeds twice f<sub>max</sub>:</p>
+<div class="t-formula">f<sub>s</sub> > 2 × f<sub>max</sub> &nbsp;&nbsp;(Nyquist criterion)</div>
+<p>The frequency f<sub>s</sub>/2 is called the <strong>Nyquist frequency</strong> - it's the highest frequency that can be faithfully represented at sampling rate f<sub>s</sub>.</p>
+
+<h3>Aliasing</h3>
+<p>When the sampling rate is too low (f<sub>s</sub> < 2f<sub>max</sub>), high-frequency components "fold back" and masquerade as lower frequencies - this is <strong>aliasing</strong>. An aliased signal cannot be distinguished from a legitimate lower-frequency signal, so the information is irreversibly corrupted.</p>
+<div class="t-formula">f<sub>alias</sub> = |f<sub>signal</sub> − n × f<sub>s</sub>| &nbsp;&nbsp;(where n gives the smallest positive result)</div>
+
+<div class="t-example"><strong>Example:</strong> A 900 Hz signal sampled at 1000 Hz aliases to |900 − 1000| = 100 Hz. You hear a 100 Hz tone instead of 900 Hz. This is why CDs use 44.1 kHz sampling - it's more than 2× the human hearing limit of ~20 kHz.</div>
+
+<h3>Anti-Aliasing Filter</h3>
+<p>Before any ADC, an analog <strong>anti-aliasing filter</strong> (low-pass) removes all frequencies above f<sub>s</sub>/2. This must be done in the analog domain - once aliased, no digital filter can fix it. Practical systems often oversample (sample much faster than needed) to relax filter requirements, then digitally filter and downsample.</p>
+
+<table class="t-table">
+<tr><th>Application</th><th>f<sub>max</sub></th><th>Min f<sub>s</sub></th><th>Typical f<sub>s</sub></th></tr>
+<tr><td>Telephone (voice)</td><td>3.4 kHz</td><td>6.8 kHz</td><td>8 kHz</td></tr>
+<tr><td>CD audio</td><td>20 kHz</td><td>40 kHz</td><td>44.1 kHz</td></tr>
+<tr><td>Professional audio</td><td>20 kHz</td><td>40 kHz</td><td>96-192 kHz</td></tr>
+<tr><td>Ultrasound imaging</td><td>15 MHz</td><td>30 MHz</td><td>40-60 MHz</td></tr>
+</table>
+
+<div class="t-warn"><strong>The wagon-wheel effect:</strong> In movies, wheel spokes sometimes appear to rotate backward - this is aliasing! The camera's frame rate (24 fps) is too slow to capture the spoke rotation correctly, so the motion "folds" into an apparent reverse rotation.</div>
+`
+        },
+        // 1 - Quantization Lab
+        {
+            title: 'Quantization & Resolution',
+            content: `
+<h3>Discretizing Amplitude</h3>
+<p>After sampling (discretizing time), we must map each continuous voltage to the nearest discrete level. This is <strong>quantization</strong>. An N-bit converter has 2<sup>N</sup> possible levels, dividing the full-scale range into 2<sup>N</sup> equal steps.</p>
+
+<h3>Key Definitions</h3>
+<div class="t-formula">LSB (Least Significant Bit) = V<sub>FS</sub> / 2<sup>N</sup></div>
+<p>The LSB is the smallest voltage change the converter can resolve - its "step size." Any voltage variation smaller than 1 LSB is lost.</p>
+
+<table class="t-table">
+<tr><th>Resolution (N)</th><th>Levels (2<sup>N</sup>)</th><th>LSB (for 3.3V FS)</th><th>Dynamic Range</th></tr>
+<tr><td>8-bit</td><td>256</td><td>12.9 mV</td><td>48 dB</td></tr>
+<tr><td>10-bit</td><td>1,024</td><td>3.22 mV</td><td>60 dB</td></tr>
+<tr><td>12-bit</td><td>4,096</td><td>0.806 mV</td><td>72 dB</td></tr>
+<tr><td>16-bit</td><td>65,536</td><td>50.4 µV</td><td>96 dB</td></tr>
+<tr><td>24-bit</td><td>16,777,216</td><td>0.197 µV</td><td>144 dB</td></tr>
+</table>
+
+<h3>Quantization Error & Noise</h3>
+<p>The difference between the actual analog value and the quantized output is the <strong>quantization error</strong>, bounded by ±½ LSB. For a signal that exercises many levels, this error behaves like random noise with an RMS value of:</p>
+<div class="t-formula">e<sub>rms</sub> = LSB / √12 ≈ 0.289 × LSB</div>
+<p>The <strong>signal-to-quantization-noise ratio (SQNR)</strong> improves by 6.02 dB per bit:</p>
+<div class="t-formula">SQNR = 6.02N + 1.76 dB</div>
+
+<div class="t-note"><strong>Dithering:</strong> Adding a tiny amount of random noise (about ½ LSB) before quantization actually <em>improves</em> quality by breaking up the correlation between signal and quantization error. This converts harsh quantization distortion into smooth background noise - a technique used in CD mastering and digital audio.</div>
+
+<div class="t-example"><strong>Example:</strong> A 16-bit CD has SQNR = 6.02×16 + 1.76 ≈ 98 dB. This means the loudest signal is 98 dB above the quantization noise floor - well beyond the ~90 dB dynamic range of a quiet room to a rock concert.</div>
+`
+        },
+        // 2 - R-2R DAC Simulator
+        {
+            title: 'Digital-to-Analog Converters (DACs)',
+            content: `
+<h3>What Does a DAC Do?</h3>
+<p>A <strong>DAC</strong> converts a digital number (binary code) into a proportional analog voltage or current. Every time you listen to music through speakers, watch a video, or a microcontroller drives an analog sensor - a DAC is at work.</p>
+
+<h3>DAC Architectures</h3>
+<table class="t-table">
+<tr><th>Architecture</th><th>Speed</th><th>Resolution</th><th>Complexity</th><th>Application</th></tr>
+<tr><td>R-2R Ladder</td><td>Fast</td><td>Up to 16-bit</td><td>Low (2N resistors)</td><td>General purpose, audio</td></tr>
+<tr><td>Binary Weighted</td><td>Fast</td><td>Limited (8-10 bit)</td><td>Low (N resistors)</td><td>Simple, low-resolution</td></tr>
+<tr><td>Delta-Sigma (ΔΣ)</td><td>Slow (oversampled)</td><td>Very high (24-bit)</td><td>High</td><td>Audio, precision measurement</td></tr>
+<tr><td>Current Steering</td><td>Very fast (GHz)</td><td>8-16 bit</td><td>High</td><td>Communications, video</td></tr>
+</table>
+
+<h3>The R-2R Ladder</h3>
+<p>The R-2R ladder uses only two resistor values: R and 2R. Each bit switches between V<sub>ref</sub> and ground through a 2R resistor. The ladder network creates a binary-weighted current division - the MSB contributes half the full-scale output, the next bit a quarter, and so on.</p>
+<div class="t-formula">V<sub>out</sub> = V<sub>ref</sub> × (b<sub>N-1</sub>·2<sup>N-1</sup> + b<sub>N-2</sub>·2<sup>N-2</sup> + ... + b₀·2⁰) / 2<sup>N</sup></div>
+<p>The beauty of R-2R is that it only needs two resistance values regardless of resolution. Binary-weighted DACs need resistors spanning a huge range (1R to 2<sup>N</sup>R), making them impractical beyond 8-10 bits due to matching requirements.</p>
+
+<h3>DAC Performance Metrics</h3>
+<p><strong>DNL (Differential Nonlinearity):</strong> How much each step deviates from the ideal 1 LSB. DNL > 1 LSB means a missing code - some output levels are skipped.</p>
+<p><strong>INL (Integral Nonlinearity):</strong> Maximum deviation of the actual transfer function from an ideal straight line. Measures overall accuracy.</p>
+<p><strong>Settling time:</strong> Time for the output to reach and stay within ±½ LSB of the final value after a code change. Limits the update rate.</p>
+<p><strong>Glitch energy:</strong> Transient spikes during code transitions, especially at major carry points (e.g., 01111→10000). Deglitch circuits or sample-and-hold stages mitigate this.</p>
+
+<div class="t-example"><strong>Example:</strong> An 8-bit R-2R DAC with V<sub>ref</sub> = 5V has LSB = 5/256 ≈ 19.5 mV. Code 10000000 (128) outputs 2.5V. Code 11111111 (255) outputs 4.98V. The maximum output is V<sub>ref</sub> × (2<sup>N</sup>−1)/2<sup>N</sup>, never quite reaching V<sub>ref</sub>.</div>
+`
+        },
+        // 3 - SAR ADC Animator
+        {
+            title: 'Analog-to-Digital Converters (ADCs)',
+            content: `
+<h3>What Does an ADC Do?</h3>
+<p>An <strong>ADC</strong> converts a continuous analog voltage into a digital number. It's the bridge between the physical world (sensors, microphones, antennas) and digital processing (microcontrollers, DSPs, computers).</p>
+
+<h3>ADC Architectures</h3>
+<table class="t-table">
+<tr><th>Architecture</th><th>Speed</th><th>Resolution</th><th>Power</th><th>Application</th></tr>
+<tr><td>Flash</td><td>Fastest (GHz)</td><td>Low (6-8 bit)</td><td>Very high</td><td>Oscilloscopes, radar, video</td></tr>
+<tr><td>SAR</td><td>Medium (1-100 MSPS)</td><td>High (10-20 bit)</td><td>Low</td><td>MCU peripherals, sensors, data acquisition</td></tr>
+<tr><td>Delta-Sigma (ΔΣ)</td><td>Slow (kSPS)</td><td>Very high (24-bit)</td><td>Medium</td><td>Audio, precision instruments, scales</td></tr>
+<tr><td>Pipeline</td><td>Fast (100-500 MSPS)</td><td>Medium (10-16 bit)</td><td>Medium</td><td>Communications, medical imaging</td></tr>
+<tr><td>Dual-Slope</td><td>Very slow</td><td>High</td><td>Low</td><td>Digital multimeters</td></tr>
+</table>
+
+<h3>Successive Approximation Register (SAR) ADC</h3>
+<p>The SAR ADC is the most popular architecture, used in the vast majority of microcontrollers. It works like a binary search:</p>
+<p>1. <strong>Sample:</strong> A sample-and-hold circuit captures the input voltage.</p>
+<p>2. <strong>Compare MSB:</strong> Set the MSB of an internal DAC to 1 (half-scale). Compare: if input > DAC output, keep the bit as 1; otherwise, set it to 0.</p>
+<p>3. <strong>Iterate:</strong> Repeat for each bit from MSB to LSB, each time halving the search range.</p>
+<p>4. <strong>Result:</strong> After N comparisons (one per bit), the register holds the digital value.</p>
+
+<div class="t-formula">Conversion time = N clock cycles for N-bit resolution</div>
+
+<h3>Flash ADC (for comparison)</h3>
+<p>A flash ADC uses 2<sup>N</sup>−1 comparators in parallel, each comparing the input against a different reference voltage. All comparisons happen simultaneously, giving the result in one clock cycle - the fastest possible. But an 8-bit flash needs 255 comparators, and a 10-bit needs 1023, making it impractical beyond ~8 bits.</p>
+
+<h3>Key ADC Specifications</h3>
+<p><strong>ENOB (Effective Number of Bits):</strong> The actual resolution after accounting for all noise and distortion. A "12-bit" ADC might have ENOB of only 10.5 bits in practice.</p>
+<div class="t-formula">ENOB = (SINAD − 1.76) / 6.02</div>
+<p><strong>SINAD:</strong> Signal-to-Noise-and-Distortion ratio - the most comprehensive measure of ADC quality.</p>
+<p><strong>INL/DNL:</strong> Same meaning as for DACs - linearity of the transfer function.</p>
+<p><strong>Aperture jitter:</strong> Uncertainty in the exact sampling instant. At high frequencies, even picoseconds of jitter cause significant errors.</p>
+
+<div class="t-warn"><strong>Choosing an ADC:</strong> There's no single "best" ADC - it's always a tradeoff. Need speed? Flash or pipeline. Need precision? Delta-sigma. Need low power and decent resolution? SAR. The SAR's sweet spot (10-18 bit, up to ~100 MSPS, low power) covers the vast majority of embedded applications.</div>
+`
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (!theories[lessonIndex]) return;
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeTheory(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory(); });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "fill", "q": "Audio sampled at 44.1kHz. What is the highest frequency that can be faithfully captured?", "config": {"unit": "kHz", "answer": 22.05, "tolerance": 0.1}, "explain_correct": "Nyquist theorem: max frequency = sample_rate / 2 = 44.1kHz / 2 = 22.05kHz. This covers the full human hearing range (20Hz-20kHz).", "explain_incorrect": "Nyquist: f_max = fs/2 = 44.1/2 = 22.05 kHz."}, {"type": "fill", "q": "8-bit ADC, Vref = 3.3V. What is the smallest detectable voltage change (1 LSB)?", "config": {"unit": "mV", "answer": 12.9, "tolerance": 0.3}, "explain_correct": "LSB = Vref / 2^N = 3.3V / 256 = 12.89 mV.", "explain_incorrect": "1 LSB = 3.3V / 2^8 = 3.3/256 = 12.89 mV."}, {"type": "mc", "q": "You're digitizing a 10kHz sine wave with 12-bit ADC but SNR is insufficient. Most practical improvement?", "options": ["Increase to 16-bit ADC (more bits = lower quantization noise)", "Double the sample rate", "Add dithering noise", "Use a faster ADC"], "answer": 0, "explain_correct": "SNR from quantization is approximately 6.02*N + 1.76 dB. Going from 12-bit (74dB) to 16-bit (98dB) gives 24dB improvement. This directly addresses quantization noise, which is the primary SNR limiter.", "explain_incorrect": "More bits = lower quantization noise floor. 12-bit gives ~74dB SNR, 16-bit gives ~98dB. This is the most direct fix for quantization-limited SNR."}, {"type": "fill", "q": "An aliased signal appears at 2kHz in your 8kHz sampled system. What was the original signal frequency? (Give the frequency above Nyquist)", "config": {"unit": "kHz", "answer": 6, "tolerance": 0.1}, "explain_correct": "Aliased frequency = |f_original - N*fs|. For f_alias = 2kHz and fs = 8kHz: f_original = fs - f_alias = 8 - 2 = 6kHz (the signal at 6kHz folds back to 2kHz).", "explain_incorrect": "The alias at 2kHz comes from fs - 2k = 6kHz. A 6kHz signal in an 8kHz system aliases to 2kHz."}, {"type": "match", "q": "Match each DAC architecture to its primary advantage.", "pairs": [["R-2R Ladder", "Only 2 resistor values needed, good matching"], ["Binary Weighted", "Simplest concept, fast settling"], ["Sigma-Delta", "Highest resolution achievable (24+ bits)"], ["Current Steering", "Fastest speed (GHz range)"]], "explain_correct": "R-2R uses only two resistor values for easy matching. Binary weighted is conceptually simple. Sigma-Delta trades speed for extreme resolution. Current steering is the fastest architecture for high-speed communications.", "explain_incorrect": "R-2R: easy matching. Binary weighted: simple. Sigma-Delta: highest resolution. Current steering: highest speed."}, {"type": "mc", "q": "10-bit ADC samples at 1MHz. Oversampling at 4MHz with decimation gains how many effective bits?", "options": ["1 bit (each 4x oversampling adds 1 bit)", "0.5 bits", "2 bits", "4 bits"], "answer": 0, "explain_correct": "Oversampling by a factor of 4 (one octave) spreads quantization noise over 4x the bandwidth. After decimation filtering, SNR improves by 6dB = 1 effective bit. The formula: extra bits = 0.5 * log2(OSR) = 0.5 * log2(4) = 1 bit.", "explain_incorrect": "Extra bits = 0.5 * log2(OSR). For 4x oversampling: 0.5 * log2(4) = 0.5 * 2 = 1 bit."}, {"type": "slider", "q": "Anti-aliasing filter: sample rate is 48kHz, audio band is 0-20kHz. Set the filter cutoff to prevent aliasing while preserving audio.", "config": {"min": 10000, "max": 30000, "step": 500, "unit": "Hz", "answer": 22000, "tolerance": 2000, "label": "Cutoff"}, "explain_correct": "The filter must pass 0-20kHz (audio band) and attenuate everything above 24kHz (Nyquist = fs/2). A cutoff around 20-22kHz is ideal, giving a transition band of 2-4kHz for the filter to roll off.", "explain_incorrect": "Cutoff should be just above the audio band (20kHz) but well below Nyquist (24kHz). A 20-22kHz cutoff gives adequate transition band for the anti-aliasing filter."}, {"type": "mc", "q": "A 16-bit DAC has INL of +/-2 LSB and DNL of +/-0.5 LSB. Which spec is more problematic for a precision application?", "options": ["INL - it causes overall transfer function deviation from ideal", "DNL - it causes missing codes", "Both are equally problematic", "Neither matters for 16-bit"], "answer": 0, "explain_correct": "INL (Integral Non-Linearity) of +/-2 LSB means the overall transfer function deviates from the ideal straight line by up to 2 LSBs. This directly affects absolute accuracy. DNL of 0.5 LSB is good (no missing codes since DNL > -1).", "explain_incorrect": "INL = +/-2 LSB means 2-LSB deviation from ideal linearity, directly impacting precision. DNL = 0.5 LSB is well within spec (no missing codes require DNL > -1 LSB)."}, {"type": "order", "q": "Sort these ADC types from FASTEST conversion to HIGHEST resolution (typical).", "items": ["Flash ADC (fastest, ~6-8 bits)", "SAR ADC (medium speed, 8-18 bits)", "Pipeline ADC (high speed, 8-16 bits)", "Sigma-Delta ADC (slowest, 16-32 bits)"], "answer": [0, 2, 1, 3], "explain_correct": "Flash is fastest (parallel comparators) but limited to ~8 bits. Pipeline is fast with moderate resolution. SAR is versatile mid-range. Sigma-Delta is slowest but achieves the highest resolution (24+ bits).", "explain_incorrect": "Speed order: Flash > Pipeline > SAR > Sigma-Delta. Resolution order is roughly inverse."}, {"type": "fill", "q": "4-bit R-2R DAC with Vref=3.3V has a stuck bit (bit 2 always = 1). If you send 0000, what voltage comes out?", "config": {"unit": "V", "answer": 0.825, "tolerance": 0.05}, "explain_correct": "Bit 2 (weight = 4 in a 4-bit system) stuck at 1 means output = 3.3V * 4/16 = 3.3V * 0.25 = 0.825V instead of the expected 0V.", "explain_incorrect": "Bit 2 has weight 2^2 = 4 out of 2^4 = 16. Stuck at 1: output = Vref * 4/16 = 3.3 * 0.25 = 0.825V."}, {"type": "mc", "q": "You need to digitize a 1mV signal riding on a 2V common-mode voltage. Best front-end approach?", "options": ["Instrumentation amplifier with high CMRR + differential ADC", "Direct single-ended ADC measurement", "AC coupling capacitor then single-ended ADC", "Attenuator to reduce common-mode"], "answer": 0, "explain_correct": "The signal is 1mV on top of 2V common-mode (2000:1 ratio). An instrumentation amplifier with high CMRR rejects the common-mode while amplifying the 1mV differential signal. A differential ADC then digitizes the amplified signal.", "explain_incorrect": "With 2V common-mode and 1mV signal, you need very high CMRR to reject the common-mode. An instrumentation amp is purpose-built for this."}, {"type": "mc", "q": "A SAR ADC with 4-bit resolution is converting 1.875V input (Vref=3.0V). What is the first bit (MSB) decision?", "options": ["MSB = 1 (input 1.875V > Vref/2 = 1.5V)", "MSB = 0", "MSB = depends on noise", "Cannot determine without knowing DAC"], "answer": 0, "explain_correct": "The SAR algorithm starts by comparing input (1.875V) to Vref/2 (1.5V). Since 1.875 > 1.5, MSB is set to 1. The DAC output becomes 1.5V, and the next comparison tests input against 1.5 + 0.75/2 = 2.25V.", "explain_incorrect": "SAR binary search: first comparison is input vs Vref/2 = 1.5V. Since 1.875V > 1.5V, MSB = 1."}, {"type": "fill", "q": "Sample-and-hold with 50ps aperture jitter. At what input frequency does jitter limit effective bits to 12 (SNR approximately 74dB)?", "config": {"unit": "MHz", "answer": 54, "tolerance": 5}, "explain_correct": "SNR_jitter = -20*log10(2*pi*f*t_jitter). For 74dB: 74 = -20*log10(2*pi*f*50e-12). Solving: f = 10^(74/20) / (2*pi*50e-12) = 5012 / (3.14e-10) = about 54 MHz (approximately, using the formula SNR = 1/(2*pi*f*tj)).", "explain_incorrect": "From SNR = -20log(2*pi*f*tj): at 74dB (12-bit), f = approximately 54 MHz."}, {"type": "mc", "q": "What does 'monotonic' mean for a DAC, and why does it matter?", "options": ["Output always increases when digital input increases - ensures stable feedback loops", "Output is linear", "Output has no glitches", "Output reaches final value in one clock cycle"], "answer": 0, "explain_correct": "A monotonic DAC guarantees that increasing the digital input always produces an equal or higher analog output. This is critical for DACs used in feedback loops (like SAR ADCs) - a non-monotonic DAC could cause the feedback to oscillate or converge to the wrong value.", "explain_incorrect": "Monotonic: output never decreases when input increases. Essential for feedback stability (SAR ADCs use an internal DAC that must be monotonic for correct convergence)."}, {"type": "mc", "q": "Quantization noise power is independent of signal frequency but depends on what?", "options": ["Step size (determined by number of bits and reference voltage)", "Sample rate", "Input signal amplitude", "Anti-aliasing filter cutoff"], "answer": 0, "explain_correct": "Quantization noise power = delta^2/12, where delta = Vref/2^N (the step size). More bits = smaller step = less quantization noise. The noise is uniformly distributed in frequency and its total power depends only on the step size.", "explain_incorrect": "Quantization noise power = (Vref/2^N)^2 / 12. It depends on step size (Vref and N), not on signal frequency or sample rate."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>

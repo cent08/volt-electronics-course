@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 12: Digital IC Design - CircuitViz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#111133;--bg2:#181845;--bg3:#1e1e52;--bg4:#252560;--blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;--border:#2a2a5e}
+        [data-theme="light"]{--bg:#f8f9fc;--bg2:#eef0f5;--bg3:#e2e5ed;--bg4:#d8dce6;--blue:#2563eb;--cyan:#0891b2;--green:#059669;--purple:#7c3aed;--amber:#d97706;--red:#dc2626;--text:#1e1e3a;--text2:#4a5568;--text3:#718096;--border:#d0d5e0}
+        [data-theme="light"] body{background:var(--bg);color:var(--text)}
+        [data-theme="light"] nav{background:rgba(248,249,252,0.92)}
+        [data-theme="light"] .nav-logo{background:linear-gradient(135deg,#d45a00,#e86a00);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        [data-theme="light"] canvas{background:var(--bg)}
+        [data-theme="light"] .module-nav a{box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        [data-theme="light"] .module-nav .nav-home{background:rgba(232,106,0,0.1);border-color:rgba(232,106,0,0.2);color:#d45a00}
+        [data-theme="light"] .module-nav .nav-home:hover{background:rgba(232,106,0,0.18)}
+        [data-theme="light"] .sim-container{box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+        [data-theme="light"] .theory-overlay{background:rgba(0,0,0,0.4)}
+        [data-theme="light"] .theory-modal{box-shadow:0 25px 60px rgba(0,0,0,0.15)}
+        [data-theme="light"] .theory-btn{background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.2);color:#7c3aed}
+        [data-theme="light"] .theory-btn:hover{background:rgba(124,58,237,0.15)}
+        [data-theme="light"] input[type=range]{background:var(--bg3)}
+        [data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,0.3)}
+        [data-theme="light"] .toggle-btn.active{background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.25);color:#7c3aed}
+
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+        nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0.8rem 2rem;display:flex;align-items:center;gap:1rem}
+        nav a{color:var(--text2);text-decoration:none;font-size:0.9rem;transition:color 0.2s}
+        nav a:hover{color:var(--text)}
+        .nav-logo{font-weight:700;font-size:1.1rem;background:linear-gradient(135deg,#ff7d12,#ff9a40);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .nav-sep{color:var(--text3)}.nav-module{color:var(--amber);font-weight:500}
+        .page-header{padding:3rem 2rem 1rem;max-width:1200px;margin:0 auto}
+        .page-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+        .page-header p{color:var(--text2);font-size:1.05rem;max-width:700px}
+        .lesson-tabs{display:flex;gap:0.5rem;padding:1rem 2rem;max-width:1200px;margin:0 auto;flex-wrap:wrap}
+        .lesson-tab{padding:10px 20px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s}
+        .lesson-tab:hover{background:var(--bg4);color:var(--text)}
+        .lesson-tab.active{background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.3);color:var(--amber)}
+        .lesson-content{max-width:1200px;margin:0 auto;padding:2rem}
+        .lesson-panel{display:none}.lesson-panel.active{display:block}
+        .sim-container{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:2rem}
+        .sim-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.5rem}
+        .sim-header h2{font-size:1.3rem;font-weight:600}
+        .sim-hint{font-size:0.85rem;color:var(--text3);font-style:italic}
+        .sim-row{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+        @media(max-width:800px){.sim-row{grid-template-columns:1fr}}
+        canvas{border-radius:12px;display:block;width:100%;background:var(--bg)}
+        .slider-group{margin-bottom:1.5rem}
+        .slider-label{display:flex;justify-content:space-between;margin-bottom:0.5rem;font-size:0.9rem}
+        .slider-label .val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:500}
+        input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:4px;background:var(--bg3);outline:none;cursor:pointer}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--amber);cursor:pointer;box-shadow:0 0 10px rgba(245,158,11,0.4)}
+        .info-card{background:var(--bg3);border-left:3px solid var(--amber);border-radius:0 12px 12px 0;padding:1rem 1.5rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)}
+        .info-card strong{color:var(--text)}
+        .formula-box{background:var(--bg3);border-radius:12px;padding:1rem 1.5rem;text-align:center;margin:1rem 0}
+        .formula{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;letter-spacing:0.03em}
+        .gauge-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+        .gauge{text-align:center;min-width:100px}
+        .gauge-value{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:700}
+        .gauge-unit{font-size:0.8rem;color:var(--text3);margin-top:0.25rem}
+        .gauge-name{font-size:0.85rem;color:var(--text2);margin-top:0.25rem}
+        .toggle-row{display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap}
+        .toggle-btn{padding:8px 18px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.2s;font-family:'Inter',sans-serif}
+        .toggle-btn:hover{background:var(--bg4);color:var(--text)}
+        .toggle-btn.active{background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.3);color:var(--amber)}
+        .code-editor{background:#0d1117;border:1px solid var(--border);border-radius:12px;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--green);resize:none;width:100%;min-height:120px;outline:none;line-height:1.6}
+        .code-editor:focus{border-color:rgba(245,158,11,0.4)}
+        .module-nav{display:flex;align-items:center;justify-content:center;gap:1rem;padding:3rem 2rem;border-top:1px solid var(--border);margin-top:2rem;flex-wrap:wrap}
+        .module-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-weight:500;transition:all 0.2s;font-size:0.9rem}
+        .module-nav a:hover{background:var(--bg4);border-color:rgba(255,125,18,0.3)}
+        .module-nav .nav-home{background:rgba(255,125,18,0.12);border-color:rgba(255,125,18,0.25);color:#ff7d12}
+        .module-nav .nav-home:hover{background:rgba(255,125,18,0.22)}
+        .synth-btn{padding:10px 24px;border-radius:10px;background:linear-gradient(135deg,var(--amber),var(--red));border:none;color:#fff;cursor:pointer;font-size:0.95rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin:0.5rem 0}
+        .synth-btn:hover{transform:translateY(-1px);box-shadow:0 4px 15px rgba(245,158,11,0.3)}
+        .theory-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.25);color:var(--amber);cursor:pointer;font-size:0.85rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;white-space:nowrap}
+        .theory-btn:hover{background:rgba(245,158,11,0.22);border-color:rgba(245,158,11,0.45)}
+        .theory-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:2rem}
+        .theory-overlay.open{display:flex}
+        .theory-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:720px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,0.5)}
+        .theory-modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
+        .theory-modal-header h2{font-size:1.25rem;font-weight:700}
+        .theory-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+        .theory-close:hover{background:var(--bg4);color:var(--text)}
+        .theory-body{padding:2rem;overflow-y:auto;font-size:0.95rem;line-height:1.8;color:var(--text2)}
+        .theory-body h3{color:var(--text);font-size:1.05rem;margin:1.5rem 0 0.75rem;font-weight:600}
+        .theory-body h3:first-child{margin-top:0}
+        .theory-body p{margin-bottom:1rem}
+        .t-formula{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.95rem;text-align:center;color:var(--cyan)}
+        .t-note{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-example{background:rgba(245,158,11,0.08);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-warn{background:rgba(239,68,68,0.08);border-left:3px solid var(--red);border-radius:0 8px 8px 0;padding:0.75rem 1rem;margin:1rem 0;font-size:0.9rem}
+        .t-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:0.85rem}
+        .t-table th,.t-table td{padding:8px 12px;border:1px solid var(--border);text-align:left}
+        .t-table th{background:var(--bg3);color:var(--text);font-weight:600}
+        .t-table td{color:var(--text2)}
+    
+        /* ══════ QUIZ STYLES ══════ */
+        .quiz-panel{max-width:900px;margin:0 auto}
+        .quiz-scoreboard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:sticky;top:60px;z-index:50;backdrop-filter:blur(10px)}
+        .quiz-score-text{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+        .quiz-progress-bar{flex:1;min-width:120px;max-width:300px;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));border-radius:5px;transition:width 0.4s ease}
+        .quiz-status{font-size:0.85rem;color:var(--text2)}
+        .quiz-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-bottom:1.25rem;transition:border-color 0.3s}
+        .quiz-card.correct{border-color:var(--green)}
+        .quiz-card.incorrect{border-color:var(--red)}
+        .quiz-card-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem}
+        .quiz-q-num{background:var(--bg3);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;padding:4px 10px;border-radius:6px;white-space:nowrap}
+        .quiz-q-type{font-size:0.75rem;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:4px;font-weight:500}
+        .quiz-question{font-size:1rem;line-height:1.7;color:var(--text);margin-bottom:1.25rem;font-weight:500}
+        .quiz-options{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+        .quiz-opt{padding:12px 16px;border-radius:10px;background:var(--bg3);border:2px solid transparent;cursor:pointer;font-size:0.92rem;color:var(--text2);transition:all 0.15s;display:flex;align-items:center;gap:10px}
+        .quiz-opt:hover{background:var(--bg4);color:var(--text);border-color:var(--border)}
+        .quiz-opt.selected{background:rgba(59,130,246,0.12);border-color:var(--blue);color:var(--text)}
+        .quiz-opt.correct-reveal{background:rgba(16,185,129,0.12);border-color:var(--green);color:var(--green)}
+        .quiz-opt.incorrect-reveal{background:rgba(239,68,68,0.08);border-color:var(--red);color:var(--red)}
+        .quiz-opt-letter{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.85rem;min-width:26px;height:26px;border-radius:6px;background:var(--bg4);display:flex;align-items:center;justify-content:center;color:var(--text3);transition:all 0.15s}
+        .quiz-opt.selected .quiz-opt-letter{background:var(--blue);color:#fff}
+        .quiz-input-row{display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+        .quiz-input{padding:10px 14px;border-radius:8px;background:var(--bg3);border:2px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color 0.2s;width:160px}
+        .quiz-input:focus{border-color:var(--blue)}
+        .quiz-input-unit{font-size:0.9rem;color:var(--text3);font-family:'JetBrains Mono',monospace}
+        .quiz-slider-row{margin-bottom:1rem}
+        .quiz-slider-label{display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:0.4rem}
+        .quiz-slider-label .qs-val{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:600}
+        .quiz-submit{padding:10px 28px;border-radius:10px;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;margin-top:0.5rem}
+        .quiz-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+        .quiz-submit:disabled{opacity:0.4;cursor:not-allowed;transform:none;filter:none}
+        .quiz-feedback{margin-top:1rem;padding:1rem 1.25rem;border-radius:10px;display:none;font-size:0.92rem;line-height:1.7}
+        .quiz-feedback.show{display:block}
+        .quiz-feedback.correct-fb{background:rgba(16,185,129,0.08);border-left:4px solid var(--green);color:var(--text)}
+        .quiz-feedback.incorrect-fb{background:rgba(239,68,68,0.08);border-left:4px solid var(--red);color:var(--text)}
+        .quiz-fb-icon{font-weight:700;margin-right:0.5rem;font-size:1.1rem}
+        .quiz-fb-icon.correct-icon{color:var(--green)}
+        .quiz-fb-icon.incorrect-icon{color:var(--red)}
+        .quiz-drag-zone{min-height:48px;border:2px dashed var(--border);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0.75rem;transition:border-color 0.2s}
+        .quiz-drag-zone.over{border-color:var(--blue);background:rgba(59,130,246,0.05)}
+        .quiz-drag-item{padding:8px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);cursor:grab;font-size:0.88rem;color:var(--text);font-weight:500;transition:all 0.15s;user-select:none;-webkit-user-select:none}
+        .quiz-drag-item:active{cursor:grabbing;opacity:0.8}
+        .quiz-drag-item.placed{opacity:0.5;cursor:default}
+        .quiz-drop-target{min-width:80px;min-height:40px;border:2px dashed var(--border);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:0.88rem;color:var(--text3);transition:all 0.15s;margin:4px}
+        .quiz-drop-target.filled{border-style:solid;border-color:var(--blue);background:rgba(59,130,246,0.08);color:var(--text);cursor:pointer}
+        .quiz-drop-target.over{border-color:var(--cyan);background:rgba(6,182,212,0.08)}
+        .quiz-match-row{display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;flex-wrap:wrap}
+        .quiz-match-label{min-width:140px;font-size:0.9rem;color:var(--text);font-weight:500}
+        .quiz-order-list{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+        .quiz-order-slot{display:flex;align-items:center;gap:10px;padding:6px}
+        .quiz-order-num{font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--text3);min-width:24px;text-align:center}
+        .quiz-toggle-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem}
+        .quiz-toggle-cell{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1rem;border:2px solid var(--border);transition:all 0.15s;user-select:none}
+        .quiz-toggle-cell.val-0{background:var(--bg3);color:var(--text3)}
+        .quiz-toggle-cell.val-1{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+        .quiz-completion{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border:1px solid var(--green);border-radius:14px;padding:2rem;text-align:center;margin-top:2rem}
+        .quiz-completion h3{font-size:1.3rem;color:var(--green);margin-bottom:0.5rem}
+        .quiz-completion .final-score{font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:800;color:var(--text);margin:1rem 0}
+        .quiz-completion p{color:var(--text2);font-size:0.95rem}
+
+    </style>
+</head>
+<body>
+<nav>
+    <a href="../index.html" class="nav-logo"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> CircuitViz</a>
+    <span class="nav-sep">›</span>
+    <a href="../index.html">Modules</a>
+    <span class="nav-sep">›</span>
+    <span class="nav-module">Module 12: Digital IC Design</span>
+</nav>
+<div class="page-header">
+    <h1><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="4" y="2" width="8" height="12" rx="1"/><line x1="1" y1="5" x2="4" y2="5"/><line x1="1" y1="8" x2="4" y2="8"/><line x1="1" y1="11" x2="4" y2="11"/><line x1="12" y1="5" x2="15" y2="5"/><line x1="12" y1="8" x2="15" y2="8"/><line x1="12" y1="11" x2="15" y2="11"/></svg> Module 12: Digital IC Design</h1>
+    <p>From HDL code to silicon - write Verilog, see gate-level netlists, explore standard cell layouts, find critical timing paths, and visualize clock distribution trees.</p>
+</div>
+<div class="lesson-tabs">
+    <div class="lesson-tab active" onclick="showLesson(0)">1. HDL to Gates</div>
+    <div class="lesson-tab" onclick="showLesson(1)">2. Standard Cell Explorer</div>
+    <div class="lesson-tab" onclick="showLesson(2)">3. Timing Analysis</div>
+    <div class="lesson-tab" onclick="showLesson(3)">4. Clock Tree</div>
+    <div class="lesson-tab" onclick="showLesson(4)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8l2 2 4-4"/></svg> Quiz</div>
+</div>
+<div class="lesson-content">
+
+<!-- ==================== LESSON 1: HDL TO GATES ==================== -->
+<div class="lesson-panel active" id="lesson0">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3v10h4V8h4v5h4V3"/></svg> HDL-to-Gates Visualizer</h2>
+        <span class="sim-hint">Select a Verilog snippet or write your own, then synthesize</span>
+        <button class="theory-btn" onclick="openTheory(0)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="toggle-row">
+        <button class="toggle-btn active" onclick="loadHDL('and2')">AND Gate</button>
+        <button class="toggle-btn" onclick="loadHDL('mux2')">2:1 MUX</button>
+        <button class="toggle-btn" onclick="loadHDL('adder')">Full Adder</button>
+        <button class="toggle-btn" onclick="loadHDL('custom')">Custom</button>
+    </div>
+    <textarea class="code-editor" id="hdl-code" spellcheck="false">module and2(
+  input  a, b,
+  output y
+);
+  assign y = a & b;
+endmodule</textarea>
+    <button class="synth-btn" onclick="synthesize()"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M9 1L3 9h5l-1 6 6-8H8l1-6z"/></svg> Synthesize → Gates</button>
+    <div class="sim-row" style="margin-top:1.5rem">
+        <div>
+            <canvas id="hdl-canvas" width="560" height="400"></canvas>
+        </div>
+        <div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="hdl-gates">1</div><div class="gauge-name">Gate Count</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="hdl-levels">1</div><div class="gauge-name">Logic Levels</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="hdl-inputs">2</div><div class="gauge-name">Inputs</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--purple)" id="hdl-outputs">1</div><div class="gauge-name">Outputs</div></div>
+            </div>
+            <div id="hdl-truth-table" style="margin-top:1rem"></div>
+            <div class="info-card">
+                <strong>Logic Synthesis:</strong> HDL (Hardware Description Language) code describes behavior. A synthesis tool maps this to physical gates (AND, OR, NOT, NAND, NOR, XOR). The result is a "netlist" - a graph of gates and wires. Fewer logic levels means faster operation. Gate count determines chip area.
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 2: STANDARD CELL EXPLORER ==================== -->
+<div class="lesson-panel" id="lesson1">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><rect x="4" y="2" width="8" height="12" rx="1"/><line x1="1" y1="5" x2="4" y2="5"/><line x1="1" y1="8" x2="4" y2="8"/><line x1="1" y1="11" x2="4" y2="11"/><line x1="12" y1="5" x2="15" y2="5"/><line x1="12" y1="8" x2="15" y2="8"/><line x1="12" y1="11" x2="15" y2="11"/></svg> Standard Cell Layout Explorer</h2>
+        <span class="sim-hint">Click a cell to zoom into its transistor-level layout</span>
+        <button class="theory-btn" onclick="openTheory(1)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="toggle-row">
+        <button class="toggle-btn active" id="cell-inv" onclick="selectCell('inv')">Inverter</button>
+        <button class="toggle-btn" id="cell-nand2" onclick="selectCell('nand2')">NAND2</button>
+        <button class="toggle-btn" id="cell-nor2" onclick="selectCell('nor2')">NOR2</button>
+        <button class="toggle-btn" id="cell-dff" onclick="selectCell('dff')">D Flip-Flop</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <canvas id="cell-canvas" width="560" height="450"></canvas>
+        </div>
+        <div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="cell-nmos">1</div><div class="gauge-name">NMOS Count</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="cell-pmos">1</div><div class="gauge-name">PMOS Count</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="cell-area">1×</div><div class="gauge-name">Relative Area</div></div>
+            </div>
+            <div id="cell-schematic" style="margin-top:1rem">
+                <canvas id="cell-sch-canvas" width="560" height="200"></canvas>
+            </div>
+            <div class="info-card">
+                <strong>Standard Cells:</strong> Digital ICs are built from a library of pre-designed "standard cells." Each cell implements a logic function (INV, NAND, NOR, FF) using CMOS transistors. All cells share the same height (for easy row placement) but vary in width. The layout uses multiple layers: diffusion (transistors), polysilicon (gates), and metal (wiring).
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 3: TIMING ANALYSIS ==================== -->
+<div class="lesson-panel" id="lesson2">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M1 12h2v-8h3v8h3v-8h3v8h2"/></svg> Critical Path Timing Analyzer</h2>
+        <span class="sim-hint">Adjust gate delays and find the critical (slowest) path</span>
+        <button class="theory-btn" onclick="openTheory(2)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Clock Period</span><span class="val" id="ta-clk-val">10 ns</span></div>
+                <input type="range" id="ta-clk" min="2" max="20" step="0.5" value="10">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Inverter Delay</span><span class="val" id="ta-inv-val">0.5 ns</span></div>
+                <input type="range" id="ta-inv" min="0.1" max="2" step="0.1" value="0.5">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>NAND Delay</span><span class="val" id="ta-nand-val">0.8 ns</span></div>
+                <input type="range" id="ta-nand" min="0.2" max="3" step="0.1" value="0.8">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Setup Time</span><span class="val" id="ta-setup-val">0.3 ns</span></div>
+                <input type="range" id="ta-setup" min="0.1" max="1" step="0.05" value="0.3">
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="ta-crit">3.9</div><div class="gauge-unit">ns</div><div class="gauge-name">Critical Path</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="ta-slack">5.8</div><div class="gauge-unit">ns</div><div class="gauge-name">Slack</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--amber)" id="ta-fmax">256</div><div class="gauge-unit">MHz</div><div class="gauge-name">F<sub>max</sub></div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula">Slack = T<sub>clk</sub> − T<sub>path</sub> − T<sub>setup</sub></div>
+            </div>
+            <div class="info-card">
+                <strong>Static Timing Analysis:</strong> The critical path is the longest delay from any flip-flop output to any flip-flop input. The clock period must exceed this delay plus setup time, or data won't be captured correctly. Positive slack = timing met. Negative slack = timing violation. F<sub>max</sub> is the maximum clock frequency.
+            </div>
+        </div>
+        <div>
+            <canvas id="ta-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- ==================== LESSON 4: CLOCK TREE ==================== -->
+<div class="lesson-panel" id="lesson3">
+<div class="sim-container">
+    <div class="sim-header">
+        <h2><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M8 2v4M8 6h-4v4M8 6h4v4M4 10v4M12 10v4"/><circle cx="8" cy="2" r="1.5"/></svg> Clock Tree Visualizer</h2>
+        <span class="sim-hint">Watch the clock propagate through the tree - add buffers to reduce skew</span>
+        <button class="theory-btn" onclick="openTheory(3)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M2 3h5a2 2 0 012 2v9a1.5 1.5 0 00-1.5-1.5H2z"/><path d="M14 3H9a2 2 0 00-2 2v9a1.5 1.5 0 011.5-1.5H14z"/></svg> Theory</button>
+    </div>
+    <div class="sim-row">
+        <div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Clock Frequency</span><span class="val" id="ct-freq-val">500 MHz</span></div>
+                <input type="range" id="ct-freq" min="100" max="2000" step="50" value="500">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Wire Delay per Segment</span><span class="val" id="ct-wire-val">0.2 ns</span></div>
+                <input type="range" id="ct-wire" min="0.05" max="1" step="0.05" value="0.2">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Buffer Stages</span><span class="val" id="ct-buf-val">0</span></div>
+                <input type="range" id="ct-buf" min="0" max="3" step="1" value="0">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Flip-Flop Load Count</span><span class="val" id="ct-ff-val">8</span></div>
+                <input type="range" id="ct-ff" min="4" max="16" step="1" value="8">
+            </div>
+            <div class="gauge-row">
+                <div class="gauge"><div class="gauge-value" style="color:var(--red)" id="ct-skew">0.8</div><div class="gauge-unit">ns</div><div class="gauge-name">Clock Skew</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--cyan)" id="ct-latency">0.6</div><div class="gauge-unit">ns</div><div class="gauge-name">Avg Latency</div></div>
+                <div class="gauge"><div class="gauge-value" style="color:var(--green)" id="ct-balance">62</div><div class="gauge-unit">%</div><div class="gauge-name">Balance Score</div></div>
+            </div>
+            <div class="formula-box">
+                <div class="formula">Skew = Max(T<sub>clk→FF</sub>) − Min(T<sub>clk→FF</sub>)</div>
+            </div>
+            <div class="info-card">
+                <strong>Clock Distribution:</strong> The clock signal must reach every flip-flop at nearly the same time. Without buffering, far-away FFs receive the clock late (skew). A balanced clock tree uses buffer stages to equalize path delays. Low skew is essential for high-speed designs - skew eats into timing margin.
+            </div>
+        </div>
+        <div>
+            <canvas id="ct-canvas" width="560" height="450"></canvas>
+        </div>
+    </div>
+</div>
+</div>
+
+</div><!-- end lesson-content -->
+
+<!-- Theory Modal -->
+<div class="theory-overlay" id="theory-overlay">
+    <div class="theory-modal">
+        <div class="theory-modal-header">
+            <h2 id="theory-title">Theory</h2>
+            <button class="theory-close" onclick="closeTheory()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="theory-body" id="theory-body"></div>
+    </div>
+</div>
+
+
+<div class="lesson-panel" id="lesson-quiz"></div>
+<div class="module-nav">
+    <a href="m11-analog-ic.html">← Module 11: Analog IC Design</a>
+    <a class="nav-home" href="../index.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle"><path d="M3 12V7l5-4.5L13 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M6 14v-4h4v4"/></svg> All Modules</a>
+    <a href="m13-vlsi-fabrication.html">Next: Module 13 - VLSI Fabrication →</a>
+</div>
+
+<script>
+var _tcCache=null,_tcTheme=null;function _tc(){var th=document.documentElement.getAttribute('data-theme')||'dark';if(_tcCache&&_tcTheme===th)return _tcCache;_tcTheme=th;var s=getComputedStyle(document.documentElement);_tcCache={bg:s.getPropertyValue('--bg').trim(),bg2:s.getPropertyValue('--bg2').trim(),bg3:s.getPropertyValue('--bg3').trim(),bg4:s.getPropertyValue('--bg4').trim(),cyan:s.getPropertyValue('--cyan').trim(),green:s.getPropertyValue('--green').trim(),purple:s.getPropertyValue('--purple').trim(),amber:s.getPropertyValue('--amber').trim(),red:s.getPropertyValue('--red').trim(),text:s.getPropertyValue('--text').trim(),text2:s.getPropertyValue('--text2').trim(),text3:s.getPropertyValue('--text3').trim(),border:s.getPropertyValue('--border').trim(),blue:s.getPropertyValue('--blue').trim()};return _tcCache}
+
+(function(){var t=localStorage.getItem('circuitviz-theme');if(t!=='dark')document.documentElement.setAttribute('data-theme','light');})();
+
+function showLesson(n){
+    document.querySelectorAll('.lesson-panel').forEach((p,i)=>{p.classList.toggle('active',i===n)});
+    document.querySelectorAll('.lesson-tab').forEach((t,i)=>{t.classList.toggle('active',i===n)});
+    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+}
+
+/* ============================================================
+   LESSON 1: HDL TO GATES
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('hdl-canvas'),ctx=canvas.getContext('2d');
+    const codeEl=document.getElementById('hdl-code');
+    let currentCircuit=null, animT=0;
+
+    const circuits={
+        and2:{
+            inputs:['a','b'],outputs:['y'],
+            gates:[{type:'AND',id:'g0',inputs:['a','b'],output:'y',x:0.5,y:0.5}],
+            levels:1
+        },
+        mux2:{
+            inputs:['a','b','sel'],outputs:['y'],
+            gates:[
+                {type:'NOT',id:'g0',inputs:['sel'],output:'nsel',x:0.2,y:0.2},
+                {type:'AND',id:'g1',inputs:['a','nsel'],output:'w1',x:0.5,y:0.25},
+                {type:'AND',id:'g2',inputs:['b','sel'],output:'w2',x:0.5,y:0.75},
+                {type:'OR',id:'g3',inputs:['w1','w2'],output:'y',x:0.8,y:0.5}
+            ],
+            levels:3
+        },
+        adder:{
+            inputs:['a','b','cin'],outputs:['sum','cout'],
+            gates:[
+                {type:'XOR',id:'g0',inputs:['a','b'],output:'x1',x:0.25,y:0.25},
+                {type:'XOR',id:'g1',inputs:['x1','cin'],output:'sum',x:0.55,y:0.2},
+                {type:'AND',id:'g2',inputs:['a','b'],output:'a1',x:0.25,y:0.65},
+                {type:'AND',id:'g3',inputs:['x1','cin'],output:'a2',x:0.55,y:0.55},
+                {type:'OR',id:'g4',inputs:['a1','a2'],output:'cout',x:0.8,y:0.7}
+            ],
+            levels:3
+        },
+        custom:{
+            inputs:['a','b','c'],outputs:['y'],
+            gates:[
+                {type:'NAND',id:'g0',inputs:['a','b'],output:'w1',x:0.35,y:0.3},
+                {type:'NAND',id:'g1',inputs:['w1','c'],output:'y',x:0.7,y:0.5}
+            ],
+            levels:2
+        }
+    };
+
+    const hdlCode={
+        and2:`module and2(\n  input  a, b,\n  output y\n);\n  assign y = a & b;\nendmodule`,
+        mux2:`module mux2(\n  input  a, b, sel,\n  output y\n);\n  assign y = sel ? b : a;\nendmodule`,
+        adder:`module full_adder(\n  input  a, b, cin,\n  output sum, cout\n);\n  assign sum  = a ^ b ^ cin;\n  assign cout = (a&b)|(a&cin)|(b&cin);\nendmodule`,
+        custom:`module custom(\n  input  a, b, c,\n  output y\n);\n  wire w1;\n  assign w1 = ~(a & b);\n  assign y  = ~(w1 & c);\nendmodule`
+    };
+
+    window.loadHDL=function(name){
+        codeEl.value=hdlCode[name]||hdlCode.and2;
+        document.querySelectorAll('#lesson0 .toggle-row .toggle-btn').forEach(b=>b.classList.remove('active'));
+        event.target.classList.add('active');
+        synthesize();
+    };
+
+    window.synthesize=function(){
+        const code=codeEl.value.toLowerCase();
+        // Simple pattern matching to determine circuit
+        if(code.includes('sel ?')||code.includes('sel?'))currentCircuit=circuits.mux2;
+        else if(code.includes('^ cin')||code.includes('^cin')||code.includes('full_adder'))currentCircuit=circuits.adder;
+        else if(code.includes('~(')&&code.split('~(').length>2)currentCircuit=circuits.custom;
+        else if(code.includes('~(')||code.includes('nand'))currentCircuit=circuits.custom;
+        else currentCircuit=circuits.and2;
+
+        document.getElementById('hdl-gates').textContent=currentCircuit.gates.length;
+        document.getElementById('hdl-levels').textContent=currentCircuit.levels;
+        document.getElementById('hdl-inputs').textContent=currentCircuit.inputs.length;
+        document.getElementById('hdl-outputs').textContent=currentCircuit.outputs.length;
+        animT=0;
+        buildTruthTable();
+    };
+
+    function buildTruthTable(){
+        if(!currentCircuit)return;
+        const n=currentCircuit.inputs.length;
+        const rows=Math.pow(2,n);
+        let html='<table style="width:100%;border-collapse:collapse;font-family:JetBrains Mono;font-size:0.8rem">';
+        html+='<tr style="border-bottom:2px solid var(--border)">';
+        currentCircuit.inputs.forEach(i=>html+='<th style="padding:4px 8px;color:var(--cyan)">'+i+'</th>');
+        currentCircuit.outputs.forEach(o=>html+='<th style="padding:4px 8px;color:var(--amber)">'+o+'</th>');
+        html+='</tr>';
+        for(let r=0;r<rows;r++){
+            const vals={};
+            currentCircuit.inputs.forEach((inp,i)=>{vals[inp]=(r>>(n-1-i))&1});
+            // Evaluate gates
+            currentCircuit.gates.forEach(g=>{
+                const a=vals[g.inputs[0]]||0, b=vals[g.inputs[1]]||0;
+                if(g.type==='AND')vals[g.output]=a&b;
+                else if(g.type==='OR')vals[g.output]=a|b;
+                else if(g.type==='NOT')vals[g.output]=a?0:1;
+                else if(g.type==='NAND')vals[g.output]=(a&b)?0:1;
+                else if(g.type==='NOR')vals[g.output]=(a|b)?0:1;
+                else if(g.type==='XOR')vals[g.output]=a^b;
+            });
+            html+='<tr style="border-bottom:1px solid var(--border)">';
+            currentCircuit.inputs.forEach(i=>html+='<td style="padding:3px 8px;text-align:center;color:var(--text2)">'+vals[i]+'</td>');
+            currentCircuit.outputs.forEach(o=>html+='<td style="padding:3px 8px;text-align:center;color:var(--green);font-weight:600">'+vals[o]+'</td>');
+            html+='</tr>';
+        }
+        html+='</table>';
+        document.getElementById('hdl-truth-table').innerHTML=html;
+    }
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    function drawGateSymbol(x,y,type,w,ht){
+        ctx.strokeStyle=_tc().text2;ctx.lineWidth=2;
+        ctx.fillStyle='rgba(26,34,51,0.8)';
+        if(type==='AND'||type==='NAND'){
+            ctx.beginPath();ctx.moveTo(x-w/2,y-ht/2);ctx.lineTo(x,y-ht/2);ctx.arc(x,y,ht/2,Math.PI*1.5,Math.PI*0.5);ctx.lineTo(x-w/2,y+ht/2);ctx.closePath();ctx.fill();ctx.stroke();
+            if(type==='NAND'){ctx.beginPath();ctx.arc(x+ht/2+4,y,4,0,Math.PI*2);ctx.fillStyle=_tc().bg;ctx.fill();ctx.stroke();}
+        } else if(type==='OR'||type==='NOR'){
+            ctx.beginPath();ctx.moveTo(x-w/2,y-ht/2);ctx.quadraticCurveTo(x-w/4,y,x-w/2,y+ht/2);ctx.quadraticCurveTo(x+w/4,y+ht/2,x+w/2,y);ctx.quadraticCurveTo(x+w/4,y-ht/2,x-w/2,y-ht/2);ctx.closePath();ctx.fillStyle='rgba(26,34,51,0.8)';ctx.fill();ctx.stroke();
+            if(type==='NOR'){ctx.beginPath();ctx.arc(x+w/2+4,y,4,0,Math.PI*2);ctx.fillStyle=_tc().bg;ctx.fill();ctx.stroke();}
+        } else if(type==='XOR'){
+            ctx.beginPath();ctx.moveTo(x-w/2,y-ht/2);ctx.quadraticCurveTo(x-w/4,y,x-w/2,y+ht/2);ctx.quadraticCurveTo(x+w/4,y+ht/2,x+w/2,y);ctx.quadraticCurveTo(x+w/4,y-ht/2,x-w/2,y-ht/2);ctx.closePath();ctx.fill();ctx.stroke();
+            ctx.beginPath();ctx.moveTo(x-w/2-6,y-ht/2);ctx.quadraticCurveTo(x-w/4-6,y,x-w/2-6,y+ht/2);ctx.stroke();
+        } else if(type==='NOT'){
+            ctx.beginPath();ctx.moveTo(x-w/2,y-ht/2);ctx.lineTo(x+w/3,y);ctx.lineTo(x-w/2,y+ht/2);ctx.closePath();ctx.fill();ctx.stroke();
+            ctx.beginPath();ctx.arc(x+w/3+4,y,4,0,Math.PI*2);ctx.fillStyle=_tc().bg;ctx.fill();ctx.stroke();
+        }
+        // Label
+        ctx.fillStyle=_tc().amber;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText(type,x,y+ht/2+14);
+    }
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+        if(!currentCircuit){requestAnimationFrame(draw);return;}
+        animT+=0.012;
+
+        const margin=40,gw=45,gh=30;
+        const ci=currentCircuit;
+
+        // Draw inputs on left
+        ci.inputs.forEach((inp,i)=>{
+            const y=margin+(h-2*margin)*(i+0.5)/ci.inputs.length;
+            ctx.fillStyle=_tc().cyan;ctx.font='bold 12px JetBrains Mono';ctx.textAlign='right';
+            ctx.fillText(inp,margin-5,y+4);
+            ctx.strokeStyle=_tc().cyan;ctx.lineWidth=2;
+            ctx.beginPath();ctx.arc(margin+5,y,5,0,Math.PI*2);ctx.stroke();
+        });
+
+        // Draw outputs on right
+        ci.outputs.forEach((out,i)=>{
+            const y=margin+(h-2*margin)*(i+0.5)/ci.outputs.length;
+            ctx.fillStyle=_tc().amber;ctx.font='bold 12px JetBrains Mono';ctx.textAlign='left';
+            ctx.fillText(out,w-margin+10,y+4);
+            ctx.strokeStyle=_tc().amber;ctx.lineWidth=2;
+            ctx.beginPath();ctx.arc(w-margin-5,y,5,0,Math.PI*2);ctx.stroke();
+        });
+
+        // Draw gates
+        const inputPositions={}, gateOutputPositions={};
+        ci.inputs.forEach((inp,i)=>{
+            inputPositions[inp]={x:margin+5,y:margin+(h-2*margin)*(i+0.5)/ci.inputs.length};
+        });
+
+        ci.gates.forEach(g=>{
+            const gx=margin+30+(w-2*margin-60)*g.x;
+            const gy=margin+(h-2*margin)*g.y;
+            drawGateSymbol(gx,gy,g.type,gw,gh);
+            gateOutputPositions[g.output]={x:gx+gw/2+(g.type==='NAND'||g.type==='NOR'||g.type==='NOT'?8:0),y:gy};
+
+            // Draw input wires
+            g.inputs.forEach((inp,idx)=>{
+                const src=inputPositions[inp]||gateOutputPositions[inp];
+                if(src){
+                    const inY=gy+(idx===0?-8:8);
+                    ctx.strokeStyle='rgba(148,163,184,0.4)';ctx.lineWidth=1.5;
+                    ctx.beginPath();ctx.moveTo(src.x,src.y);
+                    const midX=(src.x+gx-gw/2)/2;
+                    ctx.lineTo(midX,src.y);ctx.lineTo(midX,inY);ctx.lineTo(gx-gw/2,inY);
+                    ctx.stroke();
+                    // Animated dot
+                    const phase=(animT*1.5+idx*0.3+g.x)%1;
+                    const dx=src.x+(gx-gw/2-src.x)*phase;
+                    const dy=src.y+(inY-src.y)*Math.min(phase*2,1);
+                    ctx.fillStyle=_tc().green;
+                    ctx.beginPath();ctx.arc(dx,dy,3,0,Math.PI*2);ctx.fill();
+                }
+            });
+        });
+
+        // Draw output wires
+        ci.outputs.forEach((out,i)=>{
+            const src=gateOutputPositions[out];
+            if(src){
+                const oy=margin+(h-2*margin)*(i+0.5)/ci.outputs.length;
+                ctx.strokeStyle='rgba(245,158,11,0.5)';ctx.lineWidth=1.5;
+                ctx.beginPath();ctx.moveTo(src.x,src.y);ctx.lineTo(w-margin-5,oy);ctx.stroke();
+                const phase=(animT*1.2)%1;
+                const dx=src.x+(w-margin-5-src.x)*phase;
+                const dy=src.y+(oy-src.y)*phase;
+                ctx.fillStyle=_tc().amber;
+                ctx.beginPath();ctx.arc(dx,dy,3.5,0,Math.PI*2);ctx.fill();
+            }
+        });
+
+        // Title
+        ctx.fillStyle=_tc().text3;ctx.font='11px Inter';ctx.textAlign='center';
+        ctx.fillText('Synthesized Gate-Level Netlist',w/2,h-10);
+
+        requestAnimationFrame(draw);
+    }
+
+    currentCircuit=circuits.and2;
+    buildTruthTable();
+    draw();
+})();
+
+/* ============================================================
+   LESSON 2: STANDARD CELL EXPLORER
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('cell-canvas'),ctx=canvas.getContext('2d');
+    const schCanvas=document.getElementById('cell-sch-canvas'),schCtx=schCanvas.getContext('2d');
+    let selectedCell='inv';
+
+    const cellData={
+        inv:{nmos:1,pmos:1,area:'1×',layers:['nwell','pdiff','ndiff','poly','metal1','via','metal2']},
+        nand2:{nmos:2,pmos:2,area:'1.5×',layers:['nwell','pdiff','ndiff','poly','metal1','via','metal2']},
+        nor2:{nmos:2,pmos:2,area:'2×',layers:['nwell','pdiff','ndiff','poly','metal1','via','metal2']},
+        dff:{nmos:12,pmos:12,area:'6×',layers:['nwell','pdiff','ndiff','poly','metal1','via','metal2','metal3']}
+    };
+
+    window.selectCell=function(name){
+        selectedCell=name;
+        document.querySelectorAll('#lesson1 .toggle-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById('cell-'+name).classList.add('active');
+        const d=cellData[name];
+        document.getElementById('cell-nmos').textContent=d.nmos;
+        document.getElementById('cell-pmos').textContent=d.pmos;
+        document.getElementById('cell-area').textContent=d.area;
+    };
+
+    function resize(){
+        if(!canvas.clientWidth)return;
+        canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0);
+        if(schCanvas.clientWidth){schCanvas.width=schCanvas.clientWidth*2;schCanvas.height=schCanvas.clientHeight*2;schCtx.setTransform(2,0,0,2,0,0);}
+    }
+    window.addEventListener('resize',resize);resize();
+
+    const layerColors={
+        nwell:'rgba(139,92,246,0.2)',
+        pdiff:'rgba(239,68,68,0.5)',
+        ndiff:'rgba(6,182,212,0.5)',
+        poly:'rgba(245,158,11,0.6)',
+        metal1:'rgba(59,130,246,0.5)',
+        via:'rgba(255,255,255,0.7)',
+        metal2:'rgba(16,185,129,0.5)',
+        metal3:'rgba(244,114,182,0.4)'
+    };
+
+    function drawCellLayout(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+
+        const m=30, cellW=w-2*m, cellH=h-2*m;
+        const midY=m+cellH/2;
+
+        // Cell boundary
+        ctx.strokeStyle=_tc().border;ctx.lineWidth=1;ctx.setLineDash([4,4]);
+        ctx.strokeRect(m,m,cellW,cellH);ctx.setLineDash([]);
+
+        // VDD rail (top)
+        ctx.fillStyle='rgba(239,68,68,0.15)';ctx.fillRect(m,m,cellW,18);
+        ctx.strokeStyle=_tc().red;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(m,m+9);ctx.lineTo(m+cellW,m+9);ctx.stroke();
+        ctx.fillStyle=_tc().red;ctx.font='bold 10px JetBrains Mono';ctx.textAlign='left';
+        ctx.fillText('VDD (Metal1)',m+5,m+14);
+
+        // GND rail (bottom)
+        ctx.fillStyle='rgba(148,163,184,0.1)';ctx.fillRect(m,m+cellH-18,cellW,18);
+        ctx.strokeStyle=_tc().text3;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(m,m+cellH-9);ctx.lineTo(m+cellW,m+cellH-9);ctx.stroke();
+        ctx.fillStyle=_tc().text3;ctx.font='bold 10px JetBrains Mono';
+        ctx.fillText('GND (Metal1)',m+5,m+cellH-4);
+
+        // N-Well (top half)
+        ctx.fillStyle=layerColors.nwell;
+        ctx.fillRect(m+5,m+20,cellW-10,cellH/2-25);
+        ctx.strokeStyle='rgba(139,92,246,0.4)';ctx.lineWidth=1;
+        ctx.strokeRect(m+5,m+20,cellW-10,cellH/2-25);
+        ctx.fillStyle=_tc().purple;ctx.font='9px Inter';ctx.textAlign='center';
+        ctx.fillText('N-Well (PMOS region)',w/2,m+32);
+
+        if(selectedCell==='inv'){
+            drawInverterLayout(m,midY,cellW,cellH);
+        } else if(selectedCell==='nand2'){
+            drawNand2Layout(m,midY,cellW,cellH);
+        } else if(selectedCell==='nor2'){
+            drawNor2Layout(m,midY,cellW,cellH);
+        } else {
+            drawDFFLayout(m,midY,cellW,cellH);
+        }
+
+        // Layer legend
+        const lx=m+10,ly=m+cellH+5;
+        // Skip if not enough room
+    }
+
+    function drawInverterLayout(m,midY,cellW,cellH){
+        const w=canvas.clientWidth,cx=w/2;
+        // PMOS diffusion (top)
+        ctx.fillStyle=layerColors.pdiff;
+        ctx.fillRect(cx-40,midY-60,80,30);
+        ctx.fillStyle=_tc().red;ctx.font='8px Inter';ctx.textAlign='center';
+        ctx.fillText('P-Diff',cx,midY-68);
+        // NMOS diffusion (bottom)
+        ctx.fillStyle=layerColors.ndiff;
+        ctx.fillRect(cx-40,midY+30,80,30);
+        ctx.fillStyle=_tc().cyan;ctx.font='8px Inter';
+        ctx.fillText('N-Diff',cx,midY+68);
+        // Poly gate (vertical stripe through both)
+        ctx.fillStyle=layerColors.poly;
+        ctx.fillRect(cx-6,midY-65,12,125);
+        ctx.fillStyle=_tc().amber;ctx.font='bold 9px Inter';
+        ctx.fillText('Poly (Gate)',cx+30,midY);
+        // Metal1 connections
+        ctx.fillStyle=layerColors.metal1;
+        ctx.fillRect(cx-35,midY-55,20,10);// S/D contact PMOS
+        ctx.fillRect(cx+15,midY-55,20,10);
+        ctx.fillRect(cx-35,midY+35,20,10);// S/D contact NMOS
+        ctx.fillRect(cx+15,midY+35,20,10);
+        // Vias
+        ctx.fillStyle=layerColors.via;
+        [cx-25,cx+25].forEach(x=>{
+            [midY-50,midY+40].forEach(y=>{
+                ctx.fillRect(x-3,y-3,6,6);
+            });
+        });
+        // Input/Output labels
+        ctx.fillStyle=_tc().green;ctx.font='bold 11px JetBrains Mono';
+        ctx.fillText('IN →',cx-70,midY);
+        ctx.fillStyle=_tc().amber;
+        ctx.fillText('→ OUT',cx+70,midY-45);
+    }
+
+    function drawNand2Layout(m,midY,cellW,cellH){
+        const w=canvas.clientWidth,cx=w/2;
+        // Two PMOS in parallel (top)
+        ctx.fillStyle=layerColors.pdiff;
+        ctx.fillRect(cx-60,midY-60,50,30);ctx.fillRect(cx+10,midY-60,50,30);
+        // Two NMOS in series (bottom)
+        ctx.fillStyle=layerColors.ndiff;
+        ctx.fillRect(cx-60,midY+30,110,30);
+        // Two poly gates
+        ctx.fillStyle=layerColors.poly;
+        ctx.fillRect(cx-30,midY-65,10,125);
+        ctx.fillRect(cx+20,midY-65,10,125);
+        ctx.fillStyle=_tc().amber;ctx.font='8px Inter';ctx.textAlign='center';
+        ctx.fillText('A',cx-25,midY+75);ctx.fillText('B',cx+25,midY+75);
+        // Labels
+        ctx.fillStyle=_tc().red;ctx.font='9px Inter';
+        ctx.fillText('PMOS (parallel)',cx,midY-68);
+        ctx.fillStyle=_tc().cyan;
+        ctx.fillText('NMOS (series)',cx,midY+68);
+        ctx.fillStyle=layerColors.metal1;
+        ctx.fillRect(cx-55,midY-55,15,10);ctx.fillRect(cx+40,midY-55,15,10);
+        ctx.fillRect(cx-55,midY+35,15,10);ctx.fillRect(cx+40,midY+35,15,10);
+    }
+
+    function drawNor2Layout(m,midY,cellW,cellH){
+        const w=canvas.clientWidth,cx=w/2;
+        // Two PMOS in series (top)
+        ctx.fillStyle=layerColors.pdiff;
+        ctx.fillRect(cx-60,midY-60,110,30);
+        // Two NMOS in parallel (bottom)
+        ctx.fillStyle=layerColors.ndiff;
+        ctx.fillRect(cx-60,midY+30,50,30);ctx.fillRect(cx+10,midY+30,50,30);
+        ctx.fillStyle=layerColors.poly;
+        ctx.fillRect(cx-30,midY-65,10,125);
+        ctx.fillRect(cx+20,midY-65,10,125);
+        ctx.fillStyle=_tc().amber;ctx.font='8px Inter';ctx.textAlign='center';
+        ctx.fillText('A',cx-25,midY+75);ctx.fillText('B',cx+25,midY+75);
+        ctx.fillStyle=_tc().red;ctx.font='9px Inter';
+        ctx.fillText('PMOS (series)',cx,midY-68);
+        ctx.fillStyle=_tc().cyan;
+        ctx.fillText('NMOS (parallel)',cx,midY+68);
+    }
+
+    function drawDFFLayout(m,midY,cellW,cellH){
+        const w=canvas.clientWidth,cx=w/2;
+        // Simplified: show multiple transistor pairs
+        for(let i=0;i<6;i++){
+            const x=m+40+i*(cellW-60)/6;
+            ctx.fillStyle=layerColors.pdiff;ctx.fillRect(x,midY-55,15,25);
+            ctx.fillStyle=layerColors.ndiff;ctx.fillRect(x,midY+30,15,25);
+            ctx.fillStyle=layerColors.poly;ctx.fillRect(x+5,midY-58,5,115);
+        }
+        ctx.fillStyle=_tc().text2;ctx.font='10px Inter';ctx.textAlign='center';
+        ctx.fillText('12 PMOS + 12 NMOS (Master-Slave D Flip-Flop)',cx,midY+75);
+        // Internal wiring
+        ctx.strokeStyle='rgba(59,130,246,0.3)';ctx.lineWidth=1;
+        for(let i=0;i<5;i++){
+            const x1=m+47+i*(cellW-60)/6;
+            const x2=m+47+(i+1)*(cellW-60)/6;
+            ctx.beginPath();ctx.moveTo(x1,midY-10);ctx.lineTo(x2,midY-10);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(x1,midY+10);ctx.lineTo(x2,midY+10);ctx.stroke();
+        }
+        ctx.fillStyle=_tc().green;ctx.font='bold 10px JetBrains Mono';
+        ctx.fillText('D →',m+20,midY);
+        ctx.fillStyle=_tc().amber;
+        ctx.fillText('→ Q',w-m-20,midY);
+        ctx.fillStyle=_tc().purple;
+        ctx.fillText('CLK',cx,midY+90);
+    }
+
+    function drawSchematic(){
+        const w=schCanvas.clientWidth,h=schCanvas.clientHeight;
+        if(!w)return;
+        schCtx.clearRect(0,0,w,h);
+        schCtx.fillStyle=_tc().text3;schCtx.font='11px Inter';schCtx.textAlign='center';
+        schCtx.fillText('CMOS Schematic: '+selectedCell.toUpperCase(),w/2,15);
+
+        const cx=w/2,cy=h/2+5;
+        if(selectedCell==='inv'){
+            // PMOS on top
+            drawMOS(schCtx,cx,cy-30,'P',_tc().red);
+            drawMOS(schCtx,cx,cy+30,'N',_tc().cyan);
+            schCtx.strokeStyle=_tc().text3;schCtx.lineWidth=1.5;
+            schCtx.beginPath();schCtx.moveTo(cx,cy-50);schCtx.lineTo(cx,cy-42);schCtx.stroke();// to VDD
+            schCtx.beginPath();schCtx.moveTo(cx,cy+42);schCtx.lineTo(cx,cy+50);schCtx.stroke();// to GND
+            schCtx.beginPath();schCtx.moveTo(cx,cy-18);schCtx.lineTo(cx,cy+18);schCtx.stroke();// drain connect
+            // Gates connected
+            schCtx.beginPath();schCtx.moveTo(cx-25,cy-30);schCtx.lineTo(cx-35,cy-30);schCtx.lineTo(cx-35,cy+30);schCtx.lineTo(cx-25,cy+30);schCtx.stroke();
+            schCtx.fillStyle=_tc().green;schCtx.font='bold 10px JetBrains Mono';schCtx.textAlign='right';
+            schCtx.fillText('IN',cx-40,cy+4);
+            schCtx.fillStyle=_tc().amber;schCtx.textAlign='left';
+            schCtx.fillText('OUT',cx+20,cy+4);
+            schCtx.fillStyle=_tc().red;schCtx.font='9px JetBrains Mono';schCtx.textAlign='center';
+            schCtx.fillText('VDD',cx,cy-58);
+            schCtx.fillStyle=_tc().text3;schCtx.fillText('GND',cx,cy+62);
+        } else {
+            schCtx.fillStyle=_tc().text2;schCtx.font='11px Inter';
+            schCtx.fillText('Schematic: '+cellData[selectedCell].pmos+'P + '+cellData[selectedCell].nmos+'N transistors',cx,cy);
+        }
+    }
+
+    function drawMOS(c,x,y,type,color){
+        c.strokeStyle=color;c.lineWidth=2;
+        c.beginPath();
+        c.moveTo(x-15,y-12);c.lineTo(x-15,y+12);// gate
+        c.moveTo(x-10,y-10);c.lineTo(x-10,y+10);// channel
+        c.moveTo(x-10,y-8);c.lineTo(x,y-8);c.lineTo(x,y-18);// drain
+        c.moveTo(x-10,y+8);c.lineTo(x,y+8);c.lineTo(x,y+18);// source
+        c.stroke();
+        c.fillStyle=color;c.font='bold 9px Inter';c.textAlign='left';
+        c.fillText(type+'MOS',x+5,y+4);
+    }
+
+    function animate(){
+        drawCellLayout();
+        drawSchematic();
+        requestAnimationFrame(animate);
+    }
+    selectCell('inv');
+    animate();
+})();
+
+/* ============================================================
+   LESSON 3: TIMING ANALYSIS
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('ta-canvas'),ctx=canvas.getContext('2d');
+    const slClk=document.getElementById('ta-clk'),slInv=document.getElementById('ta-inv');
+    const slNand=document.getElementById('ta-nand'),slSetup=document.getElementById('ta-setup');
+    let t=0;
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    // Circuit: FF -> INV -> NAND -> NAND -> INV -> FF (critical path)
+    // Also shorter path: FF -> NAND -> FF
+    const paths=[
+        {name:'Critical',gates:['FF','INV','NAND','NAND','INV','FF'],color:_tc().red},
+        {name:'Path B',gates:['FF','NAND','INV','FF'],color:_tc().cyan},
+        {name:'Path C',gates:['FF','INV','FF'],color:_tc().green}
+    ];
+
+    function getTA(){
+        const clk=+slClk.value, inv=+slInv.value, nand=+slNand.value, setup=+slSetup.value;
+        const ffDelay=0.3;
+        const pathDelays=paths.map(p=>{
+            let d=0;
+            p.gates.forEach(g=>{
+                if(g==='INV')d+=inv;
+                else if(g==='NAND')d+=nand;
+                else if(g==='FF')d+=ffDelay;
+            });
+            return d;
+        });
+        const crit=Math.max(...pathDelays);
+        const slack=clk-crit-setup;
+        const fmax=1/(crit+setup);
+        return {clk,inv,nand,setup,pathDelays,crit,slack,fmax:fmax*1000};
+    }
+
+    function update(){
+        const p=getTA();
+        document.getElementById('ta-clk-val').textContent=p.clk+' ns';
+        document.getElementById('ta-inv-val').textContent=p.inv+' ns';
+        document.getElementById('ta-nand-val').textContent=p.nand+' ns';
+        document.getElementById('ta-setup-val').textContent=p.setup+' ns';
+        document.getElementById('ta-crit').textContent=p.crit.toFixed(1);
+        document.getElementById('ta-slack').textContent=p.slack.toFixed(1);
+        document.getElementById('ta-fmax').textContent=p.fmax.toFixed(0);
+        document.getElementById('ta-slack').style.color=p.slack>=0?_tc().green:_tc().red;
+    }
+
+    [slClk,slInv,slNand,slSetup].forEach(s=>s.addEventListener('input',update));
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+        const p=getTA();
+        t+=0.012;
+
+        // Draw the gate-level circuit schematic (top half)
+        const schH=h*0.45;
+        // Nodes layout
+        const nodes=[
+            {type:'FF',x:0.05,y:0.5,label:'FF1'},
+            {type:'INV',x:0.2,y:0.25,label:'INV1'},
+            {type:'NAND',x:0.4,y:0.25,label:'NAND1'},
+            {type:'NAND',x:0.6,y:0.35,label:'NAND2'},
+            {type:'INV',x:0.75,y:0.25,label:'INV2'},
+            {type:'NAND',x:0.4,y:0.7,label:'NAND3'},
+            {type:'INV',x:0.6,y:0.7,label:'INV3'},
+            {type:'FF',x:0.92,y:0.5,label:'FF2'}
+        ];
+        const edges=[
+            [0,1],[1,2],[2,3],[3,4],[4,7],// critical path
+            [0,5],[5,7],// path B (short)
+            [0,6],[6,7] // path C
+        ];
+        const critEdges=[0,1,2,3,4]; // indices of critical path edges
+
+        const mx=30;
+        nodes.forEach(n=>{
+            const nx=mx+(w-2*mx)*n.x, ny=15+schH*n.y;
+            const bw=n.type==='FF'?40:35, bh=25;
+            const isCrit=(n.label==='FF1'||n.label==='INV1'||n.label==='NAND1'||n.label==='NAND2'||n.label==='INV2'||n.label==='FF2');
+            ctx.fillStyle=isCrit?'rgba(239,68,68,0.1)':'rgba(59,130,246,0.1)';
+            ctx.strokeStyle=isCrit?_tc().red:_tc().blue;
+            ctx.lineWidth=isCrit?2:1.5;
+            ctx.beginPath();ctx.roundRect(nx-bw/2,ny-bh/2,bw,bh,6);ctx.fill();ctx.stroke();
+            ctx.fillStyle=isCrit?_tc().red:_tc().cyan;
+            ctx.font='bold 9px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText(n.type,nx,ny+3);
+            ctx.fillStyle=_tc().text3;ctx.font='8px Inter';
+            ctx.fillText(n.label,nx,ny+bh/2+10);
+        });
+
+        // Draw edges
+        edges.forEach((e,ei)=>{
+            const src=nodes[e[0]],dst=nodes[e[1]];
+            const sx=mx+(w-2*mx)*src.x, sy=15+schH*src.y;
+            const dx=mx+(w-2*mx)*dst.x, dy=15+schH*dst.y;
+            const isCrit=critEdges.includes(ei);
+            ctx.strokeStyle=isCrit?'rgba(239,68,68,0.6)':'rgba(59,130,246,0.3)';
+            ctx.lineWidth=isCrit?2.5:1.5;
+            ctx.beginPath();ctx.moveTo(sx+20,sy);ctx.lineTo(dx-20,dy);ctx.stroke();
+            // Animated signal dot
+            if(isCrit){
+                const phase=(t*0.8+ei*0.15)%1;
+                const px=sx+20+(dx-20-sx-20)*phase;
+                const py=sy+(dy-sy)*phase;
+                ctx.fillStyle=_tc().red;
+                ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fill();
+            }
+        });
+
+        // --- TIMING DIAGRAM (bottom half) ---
+        const tdTop=schH+25, tdBot=h-15;
+        const tdH=tdBot-tdTop;
+        ctx.strokeStyle=_tc().border;ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(20,tdTop);ctx.lineTo(w-20,tdTop);ctx.stroke();
+
+        ctx.fillStyle=_tc().text2;ctx.font='bold 11px Inter';ctx.textAlign='left';
+        ctx.fillText('Timing Diagram',25,tdTop+15);
+
+        const barLeft=80,barRight=w-30;
+        const barW=barRight-barLeft;
+        const maxTime=p.clk*1.2;
+
+        // Clock period bar
+        const rowH=tdH/5;
+        ctx.fillStyle=_tc().text3;ctx.font='10px Inter';ctx.textAlign='right';
+        ctx.fillText('Clock',barLeft-8,tdTop+rowH*0.7+4);
+        ctx.fillText('Path A',barLeft-8,tdTop+rowH*1.7+4);
+        ctx.fillText('Path B',barLeft-8,tdTop+rowH*2.7+4);
+        ctx.fillText('Path C',barLeft-8,tdTop+rowH*3.7+4);
+
+        // Clock waveform
+        const clkY=tdTop+rowH*0.7;
+        ctx.strokeStyle=_tc().purple;ctx.lineWidth=1.5;
+        ctx.beginPath();
+        const clkPx=barW*(p.clk/maxTime);
+        ctx.moveTo(barLeft,clkY+8);ctx.lineTo(barLeft,clkY-8);ctx.lineTo(barLeft+clkPx/2,clkY-8);
+        ctx.lineTo(barLeft+clkPx/2,clkY+8);ctx.lineTo(barLeft+clkPx,clkY+8);ctx.lineTo(barLeft+clkPx,clkY-8);
+        ctx.stroke();
+        ctx.fillStyle=_tc().purple;ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+        ctx.fillText(p.clk+'ns',barLeft+clkPx/2,clkY-14);
+
+        // Path delay bars
+        p.pathDelays.forEach((d,i)=>{
+            const y=tdTop+rowH*(1.7+i);
+            const pw=barW*(d/maxTime);
+            const setupW=barW*(p.setup/maxTime);
+            const isCrit=i===0;
+            const slack=p.clk-d-p.setup;
+
+            // Delay bar
+            ctx.fillStyle=isCrit?'rgba(239,68,68,0.3)':'rgba(59,130,246,0.15)';
+            ctx.beginPath();ctx.roundRect(barLeft,y-8,pw,16,4);ctx.fill();
+            ctx.strokeStyle=isCrit?_tc().red:_tc().blue;ctx.lineWidth=1.5;
+            ctx.beginPath();ctx.roundRect(barLeft,y-8,pw,16,4);ctx.stroke();
+
+            // Setup time
+            ctx.fillStyle='rgba(245,158,11,0.2)';
+            ctx.beginPath();ctx.roundRect(barLeft+clkPx-setupW,y-8,setupW,16,4);ctx.fill();
+            ctx.strokeStyle=_tc().amber;ctx.lineWidth=1;
+            ctx.beginPath();ctx.roundRect(barLeft+clkPx-setupW,y-8,setupW,16,4);ctx.stroke();
+
+            // Delay label
+            ctx.fillStyle=isCrit?_tc().red:_tc().cyan;ctx.font='bold 9px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText(d.toFixed(1)+'ns',barLeft+pw/2,y+4);
+
+            // Slack label
+            if(slack>=0){
+                ctx.fillStyle=_tc().green;ctx.font='9px JetBrains Mono';ctx.textAlign='left';
+                ctx.fillText('slack:'+slack.toFixed(1)+'ns',barLeft+pw+5,y+4);
+            } else {
+                ctx.fillStyle=_tc().red;ctx.font='bold 9px JetBrains Mono';ctx.textAlign='left';
+                ctx.fillText('VIOLATION:'+slack.toFixed(1)+'ns',barLeft+pw+5,y+4);
+            }
+        });
+
+        // Setup time label
+        ctx.fillStyle=_tc().amber;ctx.font='8px Inter';ctx.textAlign='center';
+        ctx.fillText('setup',barLeft+clkPx-barW*(p.setup/maxTime)/2,tdTop+rowH*4.5);
+
+        requestAnimationFrame(draw);
+    }
+    update();draw();
+})();
+
+/* ============================================================
+   LESSON 4: CLOCK TREE
+   ============================================================ */
+(function(){
+    const canvas=document.getElementById('ct-canvas'),ctx=canvas.getContext('2d');
+    const slFreq=document.getElementById('ct-freq'),slWire=document.getElementById('ct-wire');
+    const slBuf=document.getElementById('ct-buf'),slFF=document.getElementById('ct-ff');
+    let t=0;
+
+    function resize(){if(!canvas.clientWidth)return;canvas.width=canvas.clientWidth*2;canvas.height=canvas.clientHeight*2;ctx.setTransform(2,0,0,2,0,0)}
+    window.addEventListener('resize',resize);resize();
+
+    function getCT(){
+        const freq=+slFreq.value,wire=+slWire.value,buf=+slBuf.value,ffCount=+slFF.value;
+        const bufDelay=0.15;
+        // Tree structure: source -> buf level 1 -> buf level 2 -> ... -> FFs
+        // Without buffers: wire delay proportional to distance
+        // With buffers: more uniform but adds latency
+        const depths=[];
+        for(let i=0;i<ffCount;i++){
+            const distFactor=0.3+0.7*(i/(ffCount-1||1)); // distance varies
+            let delay;
+            if(buf===0){
+                delay=wire*distFactor*(1+Math.random()*0.5);
+            } else {
+                const segDelay=wire/(buf+1);
+                const variation=0.1/(buf+1);
+                delay=buf*bufDelay + (buf+1)*segDelay*(0.9+Math.random()*variation*2);
+            }
+            depths.push(delay);
+        }
+        const maxD=Math.max(...depths),minD=Math.min(...depths);
+        const skew=maxD-minD;
+        const avgLatency=depths.reduce((a,b)=>a+b,0)/depths.length;
+        const balance=Math.max(0,100-skew/avgLatency*100);
+        return {freq,wire,buf,ffCount,depths,skew,avgLatency,balance,maxD,minD};
+    }
+
+    function update(){
+        const p=getCT();
+        document.getElementById('ct-freq-val').textContent=p.freq+' MHz';
+        document.getElementById('ct-wire-val').textContent=p.wire.toFixed(2)+' ns';
+        document.getElementById('ct-buf-val').textContent=p.buf;
+        document.getElementById('ct-ff-val').textContent=p.ffCount;
+        document.getElementById('ct-skew').textContent=p.skew.toFixed(2);
+        document.getElementById('ct-latency').textContent=p.avgLatency.toFixed(2);
+        document.getElementById('ct-balance').textContent=p.balance.toFixed(0);
+        document.getElementById('ct-skew').style.color=p.skew<0.3?_tc().green:p.skew<0.8?_tc().amber:_tc().red;
+        document.getElementById('ct-balance').style.color=p.balance>80?_tc().green:p.balance>50?_tc().amber:_tc().red;
+    }
+
+    [slFreq,slWire,slBuf,slFF].forEach(s=>s.addEventListener('input',update));
+
+    function draw(){
+        const w=canvas.clientWidth,h=canvas.clientHeight;
+        ctx.clearRect(0,0,w,h);
+        const p=getCT();
+        t+=0.02;
+
+        const rootX=w/2,rootY=40;
+        const ffY=h-50;
+        const bufLevels=p.buf;
+
+        // Draw clock source
+        ctx.fillStyle=_tc().purple;
+        ctx.beginPath();ctx.arc(rootX,rootY,12,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#fff';ctx.font='bold 10px Inter';ctx.textAlign='center';
+        ctx.fillText('CLK',rootX,rootY+4);
+
+        // Tree layout
+        const ffSpacing=(w-80)/p.ffCount;
+        const ffPositions=[];
+        for(let i=0;i<p.ffCount;i++){
+            ffPositions.push({x:40+ffSpacing*(i+0.5),y:ffY});
+        }
+
+        if(bufLevels===0){
+            // Direct connections from root to each FF
+            ffPositions.forEach((ff,i)=>{
+                const delay=p.depths[i];
+                const delayNorm=(delay-p.minD)/(p.maxD-p.minD+0.001);
+                // Wire color based on delay
+                const r=Math.round(239*delayNorm+59*(1-delayNorm));
+                const g=Math.round(68*delayNorm+130*(1-delayNorm));
+                const b=Math.round(68*delayNorm+246*(1-delayNorm));
+                ctx.strokeStyle=`rgba(${r},${g},${b},0.6)`;
+                ctx.lineWidth=2;
+                ctx.beginPath();ctx.moveTo(rootX,rootY+12);ctx.lineTo(rootX,rootY+40);ctx.lineTo(ff.x,rootY+40);ctx.lineTo(ff.x,ff.y-10);ctx.stroke();
+
+                // Animated clock pulse
+                const period=1/(p.freq/1000);
+                const pulsePhase=(t-delay*2)%period;
+                if(pulsePhase>0&&pulsePhase<period*0.3){
+                    const progress=Math.min(1,(t*0.5)%(1+delay));
+                    const py=rootY+12+(ff.y-10-rootY-12)*Math.min(progress/(delay+0.1),1);
+                    ctx.fillStyle=`rgba(${r},${g},${b},0.9)`;
+                    ctx.beginPath();ctx.arc(ff.x,Math.min(py,ff.y-10),4,0,Math.PI*2);ctx.fill();
+                }
+            });
+        } else {
+            // Buffered tree
+            const levels=bufLevels+1;
+            const levelY=[];
+            for(let l=0;l<=levels;l++){
+                levelY.push(rootY+20+(ffY-rootY-30)*l/levels);
+            }
+            // For each buffer level, draw buffer nodes
+            const branchFactor=Math.ceil(p.ffCount/Math.pow(2,bufLevels));
+            const bufNodes=[];
+            for(let l=0;l<bufLevels;l++){
+                const count=Math.pow(2,l+1);
+                const nodes=[];
+                for(let i=0;i<Math.min(count,p.ffCount);i++){
+                    nodes.push({x:40+(w-80)*(i+0.5)/Math.min(count,p.ffCount),y:levelY[l+1]});
+                }
+                bufNodes.push(nodes);
+            }
+
+            // Draw connections: root to first level buffers
+            if(bufNodes.length>0){
+                bufNodes[0].forEach(bn=>{
+                    ctx.strokeStyle='rgba(139,92,246,0.4)';ctx.lineWidth=2;
+                    ctx.beginPath();ctx.moveTo(rootX,rootY+12);ctx.lineTo(rootX,(rootY+12+bn.y)/2);ctx.lineTo(bn.x,(rootY+12+bn.y)/2);ctx.lineTo(bn.x,bn.y-8);ctx.stroke();
+                });
+                // Inter-buffer connections
+                for(let l=0;l<bufNodes.length-1;l++){
+                    const parentNodes=bufNodes[l], childNodes=bufNodes[l+1];
+                    childNodes.forEach((cn,ci)=>{
+                        const pi=Math.floor(ci*parentNodes.length/childNodes.length);
+                        const pn=parentNodes[pi];
+                        ctx.strokeStyle='rgba(59,130,246,0.3)';ctx.lineWidth=1.5;
+                        ctx.beginPath();ctx.moveTo(pn.x,pn.y+8);ctx.lineTo(pn.x,(pn.y+cn.y)/2);ctx.lineTo(cn.x,(pn.y+cn.y)/2);ctx.lineTo(cn.x,cn.y-8);ctx.stroke();
+                    });
+                }
+                // Last buffer level to FFs
+                const lastBufs=bufNodes[bufNodes.length-1];
+                ffPositions.forEach((ff,fi)=>{
+                    const bi=Math.floor(fi*lastBufs.length/p.ffCount);
+                    const bn=lastBufs[bi];
+                    ctx.strokeStyle='rgba(16,185,129,0.3)';ctx.lineWidth=1.5;
+                    ctx.beginPath();ctx.moveTo(bn.x,bn.y+8);ctx.lineTo(bn.x,(bn.y+ff.y)/2);ctx.lineTo(ff.x,(bn.y+ff.y)/2);ctx.lineTo(ff.x,ff.y-10);ctx.stroke();
+                });
+                // Draw buffer symbols
+                bufNodes.forEach(level=>{
+                    level.forEach(bn=>{
+                        ctx.fillStyle='rgba(245,158,11,0.15)';
+                        ctx.strokeStyle=_tc().amber;ctx.lineWidth=1.5;
+                        ctx.beginPath();ctx.moveTo(bn.x-10,bn.y-8);ctx.lineTo(bn.x+10,bn.y);ctx.lineTo(bn.x-10,bn.y+8);ctx.closePath();ctx.fill();ctx.stroke();
+                    });
+                });
+            } else {
+                // No buffers but this case shouldn't happen since bufLevels>0
+                ffPositions.forEach(ff=>{
+                    ctx.strokeStyle='rgba(59,130,246,0.3)';ctx.lineWidth=1.5;
+                    ctx.beginPath();ctx.moveTo(rootX,rootY+12);ctx.lineTo(ff.x,ff.y-10);ctx.stroke();
+                });
+            }
+
+            // Animated pulses along tree
+            ffPositions.forEach((ff,i)=>{
+                const delay=p.depths[i];
+                const phase=(t*0.8-delay*0.5)%2;
+                if(phase>0&&phase<1){
+                    const py=rootY+12+(ff.y-10-rootY-12)*phase;
+                    ctx.fillStyle=_tc().green;
+                    ctx.beginPath();ctx.arc(ff.x,py,3,0,Math.PI*2);ctx.fill();
+                }
+            });
+        }
+
+        // Draw flip-flops
+        ffPositions.forEach((ff,i)=>{
+            const delay=p.depths[i];
+            const delayNorm=(delay-p.minD)/(p.maxD-p.minD+0.001);
+            ctx.fillStyle=delayNorm<0.3?'rgba(16,185,129,0.2)':delayNorm<0.7?'rgba(245,158,11,0.2)':'rgba(239,68,68,0.2)';
+            ctx.strokeStyle=delayNorm<0.3?_tc().green:delayNorm<0.7?_tc().amber:_tc().red;
+            ctx.lineWidth=1.5;
+            ctx.beginPath();ctx.roundRect(ff.x-12,ff.y-10,24,20,4);ctx.fill();ctx.stroke();
+            ctx.fillStyle=_tc().text;ctx.font='bold 8px JetBrains Mono';ctx.textAlign='center';
+            ctx.fillText('FF',ff.x,ff.y+3);
+            // Delay label below
+            ctx.fillStyle=_tc().text3;ctx.font='8px JetBrains Mono';
+            ctx.fillText(delay.toFixed(2)+'ns',ff.x,ff.y+22);
+        });
+
+        // Skew visualization bar at very bottom
+        const barY=h-8,barX=40,barW=w-80;
+        ctx.fillStyle=_tc().bg3;
+        ctx.beginPath();ctx.roundRect(barX,barY-4,barW,8,4);ctx.fill();
+        // Show min/max range
+        const minPx=barX+barW*(p.minD/p.maxD*0.8);
+        const maxPx=barX+barW*0.95;
+        ctx.fillStyle='rgba(239,68,68,0.4)';
+        ctx.beginPath();ctx.roundRect(minPx,barY-4,maxPx-minPx,8,4);ctx.fill();
+        ctx.fillStyle=_tc().text3;ctx.font='8px Inter';ctx.textAlign='center';
+        ctx.fillText('← skew: '+p.skew.toFixed(2)+'ns →',(minPx+maxPx)/2,barY-8);
+
+        requestAnimationFrame(draw);
+    }
+    update();draw();
+})();
+
+// ===================== THEORY MODAL =====================
+(function(){
+    const overlay = document.getElementById('theory-overlay');
+    const titleEl = document.getElementById('theory-title');
+    const bodyEl = document.getElementById('theory-body');
+
+    const theories = [
+        // 0 - HDL-to-Gates Visualizer
+        {
+            title: 'Digital Logic Synthesis & Gate Decomposition',
+            content: `
+                <h3>Hardware Description Languages (HDL)</h3>
+                <p>HDL (Verilog or VHDL) describes digital circuits at a behavioral level. Instead of drawing gates, you write code that specifies what a circuit should do. A <strong>synthesis tool</strong> then automatically converts this high-level description into a netlist of logic gates and wires.</p>
+
+                <div class="t-example">
+                    <strong>Example:</strong> The Verilog statement <code>assign y = a & b;</code> says "output y is the AND of inputs a and b." The synthesizer maps this to physical gates (NAND, NOR, inverters) optimized for area or speed.
+                </div>
+
+                <h3>Logic Synthesis: From Behavior to Gates</h3>
+                <p>Synthesis involves three main steps:</p>
+                <ol style="margin-bottom:1rem; padding-left:1.5rem">
+                    <li><strong>Parsing & Analysis:</strong> Interpret the HDL and build a logic expression tree.</li>
+                    <li><strong>Optimization:</strong> Simplify the logic to reduce gate count and delay using Boolean algebra.</li>
+                    <li><strong>Technology Mapping:</strong> Replace optimized logic expressions with actual gates from a standard cell library.</li>
+                </ol>
+
+                <h3>Key Metrics</h3>
+                <table class="t-table">
+                    <tr>
+                        <th>Metric</th>
+                        <th>Meaning</th>
+                        <th>Impact</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Gate Count</strong></td>
+                        <td>Number of transistor gates in the design</td>
+                        <td>↑ Increases area & power</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Logic Levels</strong></td>
+                        <td>Longest path of gates from input to output</td>
+                        <td>↑ Increases delay & power</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Inputs/Outputs</strong></td>
+                        <td>Number of external signals</td>
+                        <td>Defines interface</td>
+                    </tr>
+                </table>
+
+                <h3>Boolean Algebra & Simplification</h3>
+                <div class="t-formula">
+                    y = (a & b) | (~a & c) = (a & b) | (~a & c)  [Can optimize based on frequency of a, b, c]
+                </div>
+
+                <div class="t-note">
+                    <strong>Note:</strong> Minimizing logic levels is crucial for <strong>timing</strong>. Each gate adds propagation delay (~0.3-1 ns per level at modern nodes). A 5-level circuit is much slower than a 2-level circuit.
+                </div>
+
+                <h3>Netlist Representation</h3>
+                <p>After synthesis, the design is stored as a <strong>netlist</strong> - a list of gates and their connections:</p>
+                <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem 1.5rem;margin:1rem 0;font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--text2);overflow-x:auto">
+                    gate inv1 (nand_in1, n1)<br>
+                    gate nand2 (n1, in2, y)<br>
+                    wire nand_in1 connected to inv_in
+                </div>
+
+                <div class="t-warn">
+                    <strong>Tradeoff:</strong> Fast synthesis (few logic levels) usually requires more gates. Slower synthesis (deeper trees) uses fewer gates but has longer delay. The optimizer must balance these competing goals.
+                </div>
+            `
+        },
+        // 1 - Standard Cell Layout Explorer
+        {
+            title: 'Standard Cells & CMOS Layout',
+            content: `
+                <h3>What are Standard Cells?</h3>
+                <p>A <strong>standard cell</strong> is a pre-designed, optimized circuit block that implements one logic function (inverter, NAND, NOR, AND, OR, flip-flop, etc.). Instead of designing every gate from scratch, digital designers select cells from a library and connect them together. Each cell has:</p>
+                <ul style="margin-bottom:1rem; padding-left:1.5rem">
+                    <li><strong>Fixed height</strong> (usually 3.6 μm or 7.2 μm) so cells can be placed in rows</li>
+                    <li><strong>Variable width</strong> depending on complexity</li>
+                    <li><strong>Standard power/ground rails</strong> for easy connection</li>
+                </ul>
+
+                <h3>CMOS: Complementary MOS</h3>
+                <p>All modern digital cells use <strong>CMOS (Complementary MOS)</strong> technology:</p>
+                <table class="t-table">
+                    <tr>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Role</th>
+                    </tr>
+                    <tr>
+                        <td><strong>PMOS</strong></td>
+                        <td>Transistor pulling to VDD (1/high)</td>
+                        <td>Forms "pull-up" network</td>
+                    </tr>
+                    <tr>
+                        <td><strong>NMOS</strong></td>
+                        <td>Transistor pulling to GND (0/low)</td>
+                        <td>Forms "pull-down" network</td>
+                    </tr>
+                </table>
+
+                <div class="t-formula">
+                    CMOS Inverter: VDD - [PMOS] - OUT - [NMOS] - GND
+                </div>
+
+                <h3>Layout Layers</h3>
+                <p>A modern IC uses multiple metal layers for wiring and polysilicon for gate control:</p>
+                <ul style="margin-bottom:1rem; padding-left:1.5rem">
+                    <li><strong>Diffusion (Active):</strong> Where transistor channels form (NMOS vs PMOS regions)</li>
+                    <li><strong>Polysilicon:</strong> Gate material - controls when transistors switch on/off</li>
+                    <li><strong>Metal (M1, M2, M3, ...):</strong> Wiring layers; modern designs have 8-12 metal layers</li>
+                    <li><strong>Vias:</strong> Vertical connections between layers</li>
+                </ul>
+
+                <div class="t-note">
+                    <strong>Standard Cell Example - Inverter:</strong><br>
+                    1 PMOS transistor (pulls output high)<br>
+                    1 NMOS transistor (pulls output low)<br>
+                    Total: 2 transistors, height = standard, width ≈ 2 μm
+                </div>
+
+                <h3>Cell Complexity & Area</h3>
+                <table class="t-table">
+                    <tr>
+                        <th>Cell</th>
+                        <th>Transistor Count</th>
+                        <th>Relative Area</th>
+                        <th>Use Case</th>
+                    </tr>
+                    <tr>
+                        <td>Inverter (INV)</td>
+                        <td>2 (1 PMOS, 1 NMOS)</td>
+                        <td>1× (baseline)</td>
+                        <td>Signal inversion</td>
+                    </tr>
+                    <tr>
+                        <td>NAND2</td>
+                        <td>4 (2 PMOS, 2 NMOS)</td>
+                        <td>2×</td>
+                        <td>Universal gate; fast</td>
+                    </tr>
+                    <tr>
+                        <td>NOR2</td>
+                        <td>4 (2 PMOS, 2 NMOS)</td>
+                        <td>2×</td>
+                        <td>Alternative to NAND</td>
+                    </tr>
+                    <tr>
+                        <td>D Flip-Flop</td>
+                        <td>~20</td>
+                        <td>10×</td>
+                        <td>State storage, clock edge</td>
+                    </tr>
+                </table>
+
+                <div class="t-warn">
+                    <strong>Speed Tradeoff:</strong> A larger transistor (wider channel) switches faster but uses more area. Cell designers tune dimensions for the target speed/area tradeoff.
+                </div>
+
+                <h3>Why Standardization Matters</h3>
+                <p>Standard cells ensure:</p>
+                <ul style="margin-bottom:1rem; padding-left:1.5rem">
+                    <li>Designers don't have to manually lay out every gate</li>
+                    <li>Consistent quality & performance across all cells</li>
+                    <li>Automatic place-and-route tools can assemble designs quickly</li>
+                    <li>Easy switching between foundries (TSMC, Samsung, GlobalFoundries) with same netlist</li>
+                </ul>
+            `
+        },
+        // 2 - Critical Path Timing Analyzer
+        {
+            title: 'Static Timing Analysis & Critical Path',
+            content: `
+                <h3>What is the Critical Path?</h3>
+                <p>The <strong>critical path</strong> is the longest combinational logic delay in a circuit - the slowest path from one flip-flop output to another flip-flop input. A clock pulse must complete all computation along this path before the next clock edge, or data will be lost.</p>
+
+                <div class="t-example">
+                    <strong>Simple Pipeline:</strong><br>
+                    Flip-flop A → AND gate (0.5 ns) → NAND gate (0.8 ns) → OR gate (0.6 ns) → Flip-flop B<br>
+                    <strong>Total delay:</strong> 0.5 + 0.8 + 0.6 = 1.9 ns
+                </div>
+
+                <h3>Setup Time & Hold Time</h3>
+                <table class="t-table">
+                    <tr>
+                        <th>Constraint</th>
+                        <th>Definition</th>
+                        <th>Effect if Violated</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Setup Time (T<sub>su</sub>)</strong></td>
+                        <td>Data must be stable BEFORE clock edge</td>
+                        <td>Metastability; wrong data captured</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Hold Time (T<sub>h</sub>)</strong></td>
+                        <td>Data must remain stable AFTER clock edge</td>
+                        <td>Metastability; wrong data captured</td>
+                    </tr>
+                </table>
+
+                <h3>Clock Period & Slack</h3>
+                <div class="t-formula">
+                    T<sub>clk</sub> ≥ T<sub>path</sub> + T<sub>su</sub>
+                </div>
+
+                <p>Where:</p>
+                <ul style="margin-bottom:1rem; padding-left:1.5rem">
+                    <li><strong>T<sub>clk</sub>:</strong> Clock period (time between clock edges)</li>
+                    <li><strong>T<sub>path</sub>:</strong> Propagation delay through logic (combinational delay)</li>
+                    <li><strong>T<sub>su</sub>:</strong> Setup time of destination flip-flop</li>
+                </ul>
+
+                <div class="t-formula">
+                    Slack = T<sub>clk</sub> − T<sub>path</sub> − T<sub>su</sub>
+                </div>
+
+                <div class="t-note">
+                    <strong>Positive Slack [PASS]:</strong> Design meets timing. More margin available.<br>
+                    <strong>Slack = 0:</strong> Operating at the edge. No margin.<br>
+                    <strong>Negative Slack [FAIL]:</strong> <strong>Timing violation.</strong> Clock is too fast; must slow it down or optimize logic.
+                </div>
+
+                <h3>Maximum Clock Frequency (F<sub>max</sub>)</h3>
+                <div class="t-formula">
+                    F<sub>max</sub> = 1 / (T<sub>crit</sub> + T<sub>su</sub>)
+                </div>
+
+                <p>Where T<sub>crit</sub> is the critical path delay.</p>
+
+                <h3>Static Timing Analysis (STA)</h3>
+                <p><strong>STA</strong> is a tool-based method to verify timing without simulation. It:</p>
+                <ol style="margin-bottom:1rem; padding-left:1.5rem">
+                    <li>Traverses all paths from input to output</li>
+                    <li>Computes arrival times at each node</li>
+                    <li>Compares against required times (based on clock)</li>
+                    <li>Reports slack for every path</li>
+                </ol>
+
+                <div class="t-warn">
+                    <strong>Process Variation:</strong> Real transistors have ±10% delay variation due to manufacturing. STA tools apply <strong>derating factors</strong> (typical/worst-case/best-case) to account for corners: slow silicon + high temp + low voltage = worst case (slowest).
+                </div>
+
+                <h3>Timing Optimization Techniques</h3>
+                <table class="t-table">
+                    <tr>
+                        <th>Technique</th>
+                        <th>Description</th>
+                        <th>Cost</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Gate Sizing</strong></td>
+                        <td>Use larger transistors on critical path</td>
+                        <td>↑ Area & power</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Retiming</strong></td>
+                        <td>Move flip-flops to balance pipeline</td>
+                        <td>Requires careful verification</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Logic Restructuring</strong></td>
+                        <td>Reduce depth (fewer gates in series)</td>
+                        <td>May increase area</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Parallelization</strong></td>
+                        <td>Split long path into multiple stages</td>
+                        <td>↑ Latency; need pipeline control</td>
+                    </tr>
+                </table>
+            `
+        },
+        // 3 - Clock Tree Visualizer
+        {
+            title: 'Clock Distribution & Clock Tree Synthesis',
+            content: `
+                <h3>The Clock Tree Problem</h3>
+                <p>Every flip-flop in a digital IC needs a clock signal arriving at nearly the same time. On a large chip (billions of transistors), the clock source is far away - distances can be centimeters! Without careful distribution, different flip-flops would see the clock edge at different times, causing <strong>clock skew</strong>.</p>
+
+                <div class="t-example">
+                    <strong>Problem:</strong> If flip-flop A sees clock edge at 0 ns and flip-flop B sees it at 0.8 ns, they're effectively working asynchronously. Data from A might not reach B's input in time for B to capture it properly.
+                </div>
+
+                <h3>Clock Skew Definition</h3>
+                <div class="t-formula">
+                    Skew = T<sub>clk,max</sub> − T<sub>clk,min</sub>
+                </div>
+
+                <p><strong>Clock skew</strong> is the difference between the latest and earliest arrival times of the clock at all flip-flops. Lower skew = better.</p>
+
+                <h3>Impact of Clock Skew</h3>
+                <table class="t-table">
+                    <tr>
+                        <th>Impact Type</th>
+                        <th>Description</th>
+                        <th>Severity</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Reduced Slack</strong></td>
+                        <td>Positive skew consumes timing margin</td>
+                        <td>Limits frequency</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Hold Violations</strong></td>
+                        <td>Negative skew at receiver makes hold time worse</td>
+                        <td>Can cause incorrect operation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Power Waste</strong></td>
+                        <td>Unbalanced skew requires slower clock</td>
+                        <td>↑ Power consumption</td>
+                    </tr>
+                </table>
+
+                <h3>Clock Tree Synthesis (CTS)</h3>
+                <p><strong>CTS</strong> is an automated process that builds a balanced tree of buffers to distribute the clock. The algorithm:</p>
+                <ol style="margin-bottom:1rem; padding-left:1.5rem">
+                    <li>Starts from a single clock source</li>
+                    <li>Inserts buffer stages to split the fanout</li>
+                    <li>Sizes buffers to equalize path delays</li>
+                    <li>Continues until all flip-flops are reached</li>
+                </ol>
+
+                <div class="t-note">
+                    <strong>Balanced Tree Example:</strong><br>
+                    Depth 2: 1 root buffer → 2 second-stage buffers → 4 flip-flops<br>
+                    All paths ≈ same length if buffers are sized equally.
+                </div>
+
+                <h3>Wire Delay vs. Buffer Delay</h3>
+                <table class="t-table">
+                    <tr>
+                        <th>Component</th>
+                        <th>Delay per Unit</th>
+                        <th>Note</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Wire (metal)</strong></td>
+                        <td>~0.1 ps/μm (RC delay)</td>
+                        <td>Shorter wires are faster</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Small buffer</strong></td>
+                        <td>~0.2 ns</td>
+                        <td>Low drive, slow output</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Large buffer</strong></td>
+                        <td>~0.15 ns (lower) + ↑ power</td>
+                        <td>High drive, fast output</td>
+                    </tr>
+                </table>
+
+                <h3>Clock Tree Metrics</h3>
+                <ul style="margin-bottom:1rem; padding-left:1.5rem">
+                    <li><strong>Latency:</strong> Average delay from source to any flip-flop. Should be minimized to reduce hold-time risk.</li>
+                    <li><strong>Skew:</strong> Difference between max and min latencies. Must be < 5-10% of clock period.</li>
+                    <li><strong>Balance:</strong> Ratio of how "evenly" delays are distributed. 100% = perfect balance.</li>
+                    <li><strong>Power:</strong> Total switching power in clock buffers (often 30-40% of total chip power!).</li>
+                </ul>
+
+                <div class="t-formula">
+                    Timing Constraint (with skew): T<sub>clk</sub> ≥ T<sub>path</sub> + T<sub>su</sub> + Skew<sub>max</sub>
+                </div>
+
+                <div class="t-warn">
+                    <strong>Critical Tradeoff:</strong> More buffer stages reduce skew but increase latency & power. Fewer stages save power but create larger skew. Modern designs use 5-10 tree levels to balance these concerns.
+                </div>
+
+                <h3>Practical CTS Considerations</h3>
+                <ul style="margin-bottom:1rem; padding-left:1.5rem">
+                    <li><strong>Gating:</strong> Some flip-flops may be disabled (clock gating). CTS must handle conditional clock distribution.</li>
+                    <li><strong>Multiple Clocks:</strong> Modern SoCs have multiple clock domains (CPU, GPU, DDR). Each needs its own tree.</li>
+                    <li><strong>DFT:</strong> Test structures (scan chains) require separate clock paths for testability.</li>
+                </ul>
+            `
+        }
+    ];
+
+    window.openTheory = function(lessonIndex) {
+        if (!theories[lessonIndex]) return;
+        titleEl.textContent = theories[lessonIndex].title;
+        bodyEl.innerHTML = theories[lessonIndex].content;
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    window.closeTheory = function() {
+        overlay.classList.remove('open');
+        document.body.style.overflow = '';
+    };
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) closeTheory(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && overlay.classList.contains('open')) closeTheory(); });
+})();
+
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTIVE QUIZ ENGINE
+// ══════════════════════════════════════════════════════════════
+(function() {
+var quizData = [{"type": "mc", "q": "An HDL if-else infers a latch instead of a flip-flop. What's the fix?", "options": ["Add the missing else clause or default assignment", "Change blocking to non-blocking assignment", "Add a clock to the sensitivity list", "Remove the if statement"], "answer": 0, "explain_correct": "An incomplete if-else in a combinational block means the output must retain its value when no condition matches - this infers a latch. Adding a default assignment or completing all branches ensures every path assigns the output, inferring pure combinational logic.", "explain_incorrect": "Missing else/default = latch inference. Complete all branches or add a default assignment before the if-else to prevent unintentional latches."}, {"type": "fill", "q": "Flip-flop: setup time 50ps, hold time 20ps, clock period 2ns. Max combinational logic delay between registers?", "config": {"unit": "ns", "answer": 1.95, "tolerance": 0.02}, "explain_correct": "Max logic delay = T_clk - T_setup - T_clk_to_q. Assuming T_clk_to_q approximately 0 (or included in the question as negligible): max_delay = 2ns - 50ps = 1.95ns.", "explain_incorrect": "Max combinational delay = clock period - setup time = 2.0ns - 0.05ns = 1.95ns."}, {"type": "match", "q": "Match each synthesis optimization to the metric it improves.", "pairs": [["Gate sizing (upsizing)", "Faster speed (lower delay)"], ["Clock gating", "Lower dynamic power"], ["Multi-Vt cell libraries", "Lower leakage power"], ["Technology mapping", "Smaller area"]], "explain_correct": "Upsizing gates reduces delay (more drive strength). Clock gating eliminates unnecessary switching. Multi-Vt uses high-Vt cells on non-critical paths to reduce leakage. Technology mapping optimizes area by choosing efficient cell implementations.", "explain_incorrect": "Gate sizing = speed, clock gating = dynamic power, multi-Vt = leakage, tech mapping = area."}, {"type": "mc", "q": "Clock domain crossing: how many synchronizer flip-flop stages for adequate MTBF at 500MHz?", "options": ["2 stages (standard for most applications)", "1 stage", "3 stages", "4 stages"], "answer": 0, "explain_correct": "Two flip-flop synchronizers are the industry standard for most clock domain crossings. They provide MTBF in the range of hundreds of years at typical process nodes and 500MHz. Three stages are used only for extremely high-reliability applications.", "explain_incorrect": "2-stage synchronizer is the standard. MTBF improves exponentially with each stage. 2 stages gives adequate MTBF for virtually all commercial applications at 500MHz."}, {"type": "order", "q": "Place these digital design flow steps in correct order.", "items": ["RTL coding (Verilog/VHDL)", "Logic synthesis", "Floorplanning", "Placement", "Clock Tree Synthesis (CTS)", "Routing", "Signoff (timing, DRC, LVS)"], "answer": [0, 1, 2, 3, 4, 5, 6], "explain_correct": "The standard ASIC flow: write RTL, synthesize to gates, floorplan the chip, place cells, build the clock tree, route wires, then verify everything at signoff.", "explain_incorrect": "Standard flow: RTL -> synthesis -> floorplan -> placement -> CTS -> routing -> signoff."}, {"type": "mc", "q": "STA reports -0.3ns slack on a path. What's the most effective fix?", "options": ["Upsize gates on the critical path (increase drive strength)", "Reduce clock frequency", "Add more pipeline stages", "Use a different HDL"], "answer": 0, "explain_correct": "Gate upsizing increases drive strength, reducing propagation delay on the critical path. This directly addresses the timing violation. Pipeline insertion requires architectural changes. Reducing frequency is a last resort that impacts performance.", "explain_incorrect": "Upsizing critical-path gates reduces delay most directly. -0.3ns slack means the path is only slightly too slow, so moderate upsizing should fix it."}, {"type": "fill", "q": "10,000 flip-flop scan chain at 100MHz scan clock. How long to load one test pattern?", "config": {"unit": "us", "answer": 100, "tolerance": 1}, "explain_correct": "Time = number_of_FFs / scan_clock_freq = 10000 / 100e6 = 100e-6 seconds = 100 microseconds.", "explain_incorrect": "Scan time = 10000 FFs / 100MHz = 100 us per pattern."}, {"type": "mc", "q": "Combinational logic between registers has 15 levels. After retiming, max pipeline stages with min 5 logic levels each?", "options": ["3 stages", "2 stages", "5 stages", "15 stages"], "answer": 0, "explain_correct": "15 logic levels / 5 min per stage = 3 stages maximum. Retiming moves register boundaries to balance logic depth, but cannot reduce total logic below what's functionally required.", "explain_incorrect": "15 levels / 5 per stage = 3 stages max."}, {"type": "mc", "q": "40% of cell area is clock buffers. Which technique reduces this?", "options": ["Clock gating to disable clocks to inactive modules", "Multi-corner optimization", "Useful skew scheduling", "Increasing clock frequency"], "answer": 0, "explain_correct": "Clock gating adds AND gates (or ICG cells) that disable the clock to inactive flip-flops. This reduces the number of active clock buffers needed, since unused clock tree branches can be pruned or not driven.", "explain_incorrect": "Clock gating disables clock to idle blocks, reducing the clock tree size and its buffer count significantly."}, {"type": "mc", "q": "A combinational loop in Verilog. What does the synthesis tool most likely do?", "options": ["Generate an error or warning (combinational loops are unsynthesizable)", "Infer a latch", "Create an oscillator", "Optimize it away"], "answer": 0, "explain_correct": "Combinational loops create circular dependencies that have no stable state in synthesis. Most synthesis tools flag this as an error because it cannot be reliably implemented as combinational logic.", "explain_incorrect": "Combinational loops are fundamentally unsynthesizable - they represent circular dependencies with no stable resolution. Tools flag errors."}, {"type": "mc", "q": "What is the purpose of scan chain insertion in digital IC testing?", "options": ["Convert flip-flops to shift registers for controllability and observability", "Speed up the clock during testing", "Reduce power consumption", "Fix timing violations"], "answer": 0, "explain_correct": "Scan chains connect all flip-flops into a shift register. In test mode, you can shift in any desired state (controllability) and shift out the result (observability). This enables testing internal logic that would otherwise be inaccessible from chip pins.", "explain_incorrect": "Scan converts FFs to a shift register: shift in test patterns (control internal state), apply one functional clock, shift out results (observe internal state). This makes internal logic testable."}, {"type": "fill", "q": "STA: clock-to-q=0.2ns, combo logic=1.5ns, wire delay=0.1ns, setup=100ps, clock skew=50ps. At 500MHz (2ns period), what is the timing slack?", "config": {"unit": "ns", "answer": 0.05, "tolerance": 0.02}, "explain_correct": "Data arrival = Tcq + Tlogic + Twire = 0.2 + 1.5 + 0.1 = 1.8ns. Data required = Tperiod - Tsetup + Tskew = 2.0 - 0.1 + 0.05 = 1.95ns. Slack = 1.95 - 1.8 = 0.15ns. (Positive = meets timing.) Wait, skew can help or hurt: if launch is early, skew helps. Slack = T - Tcq - Tlogic - Twire - Tsetup + Tskew = 2.0 - 0.2 - 1.5 - 0.1 - 0.1 + 0.05 = 0.15ns.", "explain_incorrect": "Slack = Tclk - Tcq - Tcombo - Twire - Tsetup + Tskew = 2.0 - 0.2 - 1.5 - 0.1 - 0.1 + 0.05 = 0.15ns (meets timing)."}, {"type": "order", "q": "Sort synthesis optimization techniques from most to least effective for fixing negative slack.", "items": ["Gate sizing (upsizing critical gates)", "Logic restructuring / retiming", "Buffer insertion", "Wire optimization (shorter routes)", "Switching to faster cell library"], "answer": [0, 1, 4, 2, 3], "explain_correct": "Gate sizing has the most direct impact. Logic restructuring can reduce critical path depth. Faster library cells improve all paths. Buffer insertion helps long wires. Wire optimization has smallest effect typically.", "explain_incorrect": "Effectiveness: sizing > restructuring > faster library > buffers > wires."}, {"type": "mc", "q": "What is 'useful skew' in clock tree design?", "options": ["Intentionally adding skew to borrow time from slack-rich paths to fix timing-critical paths", "Naturally occurring skew that happens to help", "Skew used for power reduction", "Skew in test mode only"], "answer": 0, "explain_correct": "Useful skew intentionally skews the clock arrival at certain registers. If path A has 500ps of positive slack and path B (ending at the same register) has -200ps slack, delaying the clock to that register by 200ps fixes B while leaving A with 300ps slack.", "explain_incorrect": "Useful skew deliberately shifts clock arrivals to redistribute timing margin from slack-rich paths to timing-critical paths, improving overall timing closure."}, {"type": "mc", "q": "Standard cell library: AND2 delay=0.1ns area=2, AND3 delay=0.15ns area=3. For 4-input AND, which decomposition is faster?", "options": ["Two AND2 gates in a tree: max delay = 0.2ns", "One AND3 + one AND2: max delay = 0.25ns", "One AND2 feeding another AND2 feeding another: max delay = 0.3ns", "They're all the same speed"], "answer": 0, "explain_correct": "AND2 tree: AND2(A,B) and AND2(C,D) in parallel (0.1ns), then AND2 of results (0.1ns more) = 0.2ns total. AND3+AND2: AND3(A,B,C) = 0.15ns, then AND2(result,D) = 0.1ns more = 0.25ns. Tree is faster.", "explain_incorrect": "Tree of AND2s: two AND2s in parallel (0.1ns) + one final AND2 (0.1ns) = 0.2ns. AND3+AND2: 0.15+0.1 = 0.25ns. Tree wins."}];
+var quizState = {};
+var quizScore = 0;
+var quizAnswered = 0;
+
+function initQuiz() {
+    var panel = document.getElementById('lesson-quiz');
+    if (!panel) return;
+    var html = '<div class="quiz-panel">';
+    html += '<div class="quiz-scoreboard"><div><span class="quiz-score-text">Score: <span id="qz-score">0</span> / ' + quizData.length + '</span></div><div class="quiz-progress-bar"><div class="quiz-progress-fill" id="qz-progress" style="width:0%"></div></div><div class="quiz-status" id="qz-status">0 of ' + quizData.length + ' answered</div></div>';
+
+    for (var i = 0; i < quizData.length; i++) {
+        var q = quizData[i];
+        var typeLabel = q.type === 'mc' ? 'Multiple Choice' : q.type === 'fill' ? 'Fill in Blank' : q.type === 'slider' ? 'Slider' : q.type === 'dslider' ? 'Dual Slider' : q.type === 'mslider' ? 'Multi-Slider' : q.type === 'match' ? 'Drag & Drop Match' : q.type === 'order' ? 'Drag & Drop Order' : q.type === 'toggle' ? 'Toggle Grid' : q.type === 'dmc' ? 'Two-Part Choice' : q.type === 'dfill' ? 'Multi Fill-in-Blank' : q.type === 'tfill' ? 'Triple Fill-in-Blank' : q.type === 'seq' ? 'Sequential' : q.type === 'bits' ? 'Toggle Bits' : q.type;
+
+        html += '<div class="quiz-card" id="qcard-' + i + '">';
+        html += '<div class="quiz-card-header"><span class="quiz-q-num">Q' + (i+1) + '</span><span class="quiz-q-type">' + typeLabel + '</span></div>';
+        html += '<div class="quiz-question">' + escHtml(q.q) + '</div>';
+        html += '<div id="qint-' + i + '">' + renderInteraction(q, i) + '</div>';
+        html += '<button class="quiz-submit" id="qsub-' + i + '" onclick="window._quizSubmit(' + i + ')">Submit</button>';
+        html += '<div class="quiz-feedback" id="qfb-' + i + '"></div>';
+        html += '</div>';
+    }
+
+    html += '<div class="quiz-completion" id="qz-complete" style="display:none"><h3>Quiz Complete!</h3><div class="final-score" id="qz-final-score"></div><p id="qz-final-msg"></p></div>';
+    html += '</div>';
+    panel.innerHTML = html;
+
+    // Init drag and drop for match/order questions
+    initDragDrop();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderInteraction(q, idx) {
+    var h = '';
+    if (q.type === 'mc') {
+        h += '<div class="quiz-options">';
+        var letters = ['A','B','C','D','E','F'];
+        for (var j = 0; j < q.options.length; j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-val="' + j + '" onclick="window._quizSelectOpt(this,' + idx + ',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(q.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'fill') {
+        h += '<div class="quiz-input-row"><input type="text" class="quiz-input" id="qinp-' + idx + '" placeholder="Your answer"><span class="quiz-input-unit">' + escHtml(q.config.unit || '') + '</span></div>';
+    } else if (q.type === 'slider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.label || 'Value') + '</span><span class="qs-val" id="qsv-' + idx + '">' + c.min + ' ' + escHtml(c.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.min + '" id="qsl-' + idx + '" oninput="window._quizSliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'dslider') {
+        var c = q.config;
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider1.label) + '</span><span class="qs-val" id="qsv1-' + idx + '">' + c.slider1.min + ' ' + escHtml(c.slider1.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider1.min + '" max="' + c.slider1.max + '" step="' + c.slider1.step + '" value="' + c.slider1.min + '" id="qsl1-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+        h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(c.slider2.label) + '</span><span class="qs-val" id="qsv2-' + idx + '">' + c.slider2.min + ' ' + escHtml(c.slider2.unit || '') + '</span></div>';
+        h += '<input type="range" min="' + c.slider2.min + '" max="' + c.slider2.max + '" step="' + c.slider2.step + '" value="' + c.slider2.min + '" id="qsl2-' + idx + '" oninput="window._quizDsliderUpdate(' + idx + ')"></div>';
+    } else if (q.type === 'mslider') {
+        var c = q.config;
+        for (var s = 0; s < c.sliders.length; s++) {
+            var sl = c.sliders[s];
+            h += '<div class="quiz-slider-row"><div class="quiz-slider-label"><span>' + escHtml(sl.label) + '</span><span class="qs-val" id="qmsv-' + idx + '-' + s + '">' + sl.min + '</span></div>';
+            h += '<input type="range" min="' + sl.min + '" max="' + sl.max + '" step="' + sl.step + '" value="' + sl.min + '" id="qmsl-' + idx + '-' + s + '" oninput="window._quizMsliderUpdate(' + idx + ',' + s + ')"></div>';
+        }
+    } else if (q.type === 'match') {
+        var pairs = q.pairs;
+        var shuffled = pairs.map(function(p,i){ return {text:p[1],origIdx:i}; });
+        for(var k=shuffled.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=shuffled[k]; shuffled[k]=shuffled[j]; shuffled[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<shuffled.length;j++) {
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + shuffled[j].origIdx + '">' + escHtml(shuffled[j].text) + '</div>';
+        }
+        h += '</div>';
+        for (var j=0;j<pairs.length;j++) {
+            h += '<div class="quiz-match-row"><span class="quiz-match-label">' + escHtml(pairs[j][0]) + '</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '">Drop here</div></div>';
+        }
+    } else if (q.type === 'order') {
+        var items = q.items.slice();
+        for(var k=items.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var tmp=items[k]; items[k]=items[j]; items[j]=tmp; }
+        h += '<div class="quiz-drag-zone" id="qdz-order-src-' + idx + '" data-qi="' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            var origIdx = q.items.indexOf(items[j]);
+            h += '<div class="quiz-drag-item" draggable="true" data-qi="' + idx + '" data-oidx="' + origIdx + '">' + escHtml(items[j]) + '</div>';
+        }
+        h += '</div>';
+        h += '<div class="quiz-order-list" id="qdz-order-tgt-' + idx + '">';
+        for (var j=0;j<items.length;j++) {
+            h += '<div class="quiz-order-slot"><span class="quiz-order-num">' + (j+1) + '.</span><div class="quiz-drop-target" data-qi="' + idx + '" data-tidx="' + j + '" style="flex:1;min-width:200px">Drop #' + (j+1) + '</div></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'toggle') {
+        var c = q.config;
+        h += '<table class="truth-table"><tr>';
+        for(var j=0;j<c.inputs[0].length;j++) h += '<th>' + c.inputs[0][j] + '</th>';
+        h += '<th>Output</th></tr>';
+        for(var j=1;j<c.inputs.length;j++) {
+            h += '<tr>';
+            for(var k=0;k<c.inputs[j].length;k++) h += '<td>' + c.inputs[j][k] + '</td>';
+            h += '<td><div class="quiz-toggle-cell val-0" id="qtc-' + idx + '-' + (j-1) + '" onclick="window._quizToggleCell(' + idx + ',' + (j-1) + ')" data-val="0">0</div></td></tr>';
+        }
+        h += '</table>';
+    } else if (q.type === 'dmc') {
+        var c = q.config;
+        var letters = ['A','B','C','D'];
+        h += '<p style="font-weight:600;color:var(--cyan);margin-bottom:0.5rem">Part A:</p><div class="quiz-options">';
+        for(var j=0;j<c.partA.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="A" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'A\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partA.options[j]) + '</span></div>';
+        }
+        h += '</div><p style="font-weight:600;color:var(--cyan);margin:1rem 0 0.5rem">Part B:</p><div class="quiz-options">';
+        for(var j=0;j<c.partB.options.length;j++) {
+            h += '<div class="quiz-opt" data-qi="' + idx + '" data-part="B" data-val="' + j + '" onclick="window._quizSelectDmc(this,' + idx + ',\'B\',' + j + ')"><span class="quiz-opt-letter">' + letters[j] + '</span><span>' + escHtml(c.partB.options[j]) + '</span></div>';
+        }
+        h += '</div>';
+    } else if (q.type === 'dfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qdinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    } else if (q.type === 'tfill') {
+        var c = q.config;
+        for(var j=0;j<c.fields.length;j++) {
+            h += '<div class="quiz-input-row"><label style="min-width:80px;font-weight:500">' + escHtml(c.fields[j].label) + ':</label><input type="text" class="quiz-input" id="qtinp-' + idx + '-' + j + '" placeholder="Answer"><span class="quiz-input-unit">' + escHtml(c.fields[j].unit || '') + '</span></div>';
+        }
+    }
+    return h;
+}
+
+function initDragDrop() {
+    document.querySelectorAll('.quiz-drag-item').forEach(function(item) {
+        item.addEventListener('dragstart', function(e) {
+            e.dataTransfer.setData('text/plain', JSON.stringify({qi:item.dataset.qi, oidx:item.dataset.oidx, text:item.textContent}));
+            item.style.opacity = '0.5';
+        });
+        item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        // Touch support
+        item.addEventListener('click', function() {
+            if(item.classList.contains('placed')) return;
+            document.querySelectorAll('.quiz-drag-item.touch-selected').forEach(function(el){ el.classList.remove('touch-selected'); el.style.outline=''; });
+            item.classList.add('touch-selected');
+            item.style.outline = '2px solid var(--cyan)';
+        });
+    });
+
+    document.querySelectorAll('.quiz-drop-target').forEach(function(target) {
+        target.addEventListener('dragover', function(e) { e.preventDefault(); target.classList.add('over'); });
+        target.addEventListener('dragleave', function() { target.classList.remove('over'); });
+        target.addEventListener('drop', function(e) {
+            e.preventDefault();
+            target.classList.remove('over');
+            try {
+                var data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                placeItem(target, data);
+            } catch(ex){}
+        });
+        target.addEventListener('click', function() {
+            // Touch: place the selected item here
+            var sel = document.querySelector('.quiz-drag-item.touch-selected');
+            if(sel) {
+                placeItem(target, {qi:sel.dataset.qi, oidx:sel.dataset.oidx, text:sel.textContent});
+                sel.classList.remove('touch-selected');
+                sel.style.outline = '';
+            } else if(target.classList.contains('filled')) {
+                // Click filled target to remove item
+                var origIdx = target.dataset.placedOidx;
+                var qi = target.dataset.qi;
+                var srcZone = document.getElementById('qdz-src-' + qi) || document.getElementById('qdz-order-src-' + qi);
+                if(srcZone) {
+                    var items = srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+origIdx+'"]');
+                    items.forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+                }
+                target.textContent = target.dataset.placeholder || 'Drop here';
+                target.classList.remove('filled');
+                delete target.dataset.placedOidx;
+            }
+        });
+    });
+}
+
+function placeItem(target, data) {
+    // Remove previous item from this target if any
+    if(target.classList.contains('filled')) {
+        var prevOidx = target.dataset.placedOidx;
+        var qi = target.dataset.qi;
+        var srcZone = document.getElementById('qdz-src-'+qi) || document.getElementById('qdz-order-src-'+qi);
+        if(srcZone) {
+            srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+prevOidx+'"]').forEach(function(it){ it.classList.remove('placed'); it.style.opacity='1'; it.draggable=true; });
+        }
+    }
+    target.textContent = data.text;
+    target.classList.add('filled');
+    target.dataset.placedOidx = data.oidx;
+    if(!target.dataset.placeholder) target.dataset.placeholder = 'Drop here';
+    // Mark source as placed
+    var srcZone = document.getElementById('qdz-src-'+data.qi) || document.getElementById('qdz-order-src-'+data.qi);
+    if(srcZone) {
+        srcZone.querySelectorAll('.quiz-drag-item[data-oidx="'+data.oidx+'"]').forEach(function(it){ it.classList.add('placed'); it.style.opacity='0.4'; it.draggable=false; });
+    }
+}
+
+window._quizSelectOpt = function(el, qi, val) {
+    if (quizState[qi]) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi] = {selected: val};
+};
+
+window._quizSelectDmc = function(el, qi, part, val) {
+    if (quizState[qi] && quizState[qi].locked) return;
+    el.parentNode.querySelectorAll('.quiz-opt').forEach(function(o){ o.classList.remove('selected'); });
+    el.classList.add('selected');
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi][part] = val;
+};
+
+window._quizSliderUpdate = function(qi) {
+    var sl = document.getElementById('qsl-'+qi);
+    var sv = document.getElementById('qsv-'+qi);
+    var q = quizData[qi];
+    sv.textContent = sl.value + ' ' + (q.config.unit||'');
+};
+
+window._quizDsliderUpdate = function(qi) {
+    var s1 = document.getElementById('qsl1-'+qi);
+    var s2 = document.getElementById('qsl2-'+qi);
+    var sv1 = document.getElementById('qsv1-'+qi);
+    var sv2 = document.getElementById('qsv2-'+qi);
+    var q = quizData[qi];
+    sv1.textContent = s1.value + ' ' + (q.config.slider1.unit||'');
+    sv2.textContent = s2.value + ' ' + (q.config.slider2.unit||'');
+};
+
+window._quizMsliderUpdate = function(qi, si) {
+    var sl = document.getElementById('qmsl-'+qi+'-'+si);
+    var sv = document.getElementById('qmsv-'+qi+'-'+si);
+    sv.textContent = parseFloat(sl.value).toFixed(2);
+};
+
+window._quizToggleCell = function(qi, ci) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var cell = document.getElementById('qtc-'+qi+'-'+ci);
+    var v = cell.dataset.val === '0' ? '1' : '0';
+    cell.dataset.val = v;
+    cell.textContent = v;
+    cell.className = 'quiz-toggle-cell val-' + v;
+};
+
+window._quizSubmit = function(qi) {
+    if(quizState[qi] && quizState[qi].locked) return;
+    var q = quizData[qi];
+    var correct = false;
+    var card = document.getElementById('qcard-'+qi);
+    var fb = document.getElementById('qfb-'+qi);
+    var btn = document.getElementById('qsub-'+qi);
+
+    // Validate based on type
+    if(q.type === 'mc') {
+        if(!quizState[qi] || quizState[qi].selected === undefined) return;
+        correct = quizState[qi].selected === q.answer;
+        // Show correct/incorrect highlights
+        var opts = document.querySelectorAll('#qint-'+qi+' .quiz-opt');
+        opts.forEach(function(o,i){
+            if(i===q.answer) o.classList.add('correct-reveal');
+            else if(i===quizState[qi].selected && !correct) o.classList.add('incorrect-reveal');
+        });
+    } else if(q.type === 'fill') {
+        var inp = document.getElementById('qinp-'+qi);
+        var val = parseFloat(inp.value);
+        if(isNaN(val)) return;
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'slider') {
+        var sl = document.getElementById('qsl-'+qi);
+        var val = parseFloat(sl.value);
+        correct = Math.abs(val - q.config.answer) <= q.config.tolerance;
+    } else if(q.type === 'dslider') {
+        var v1 = parseFloat(document.getElementById('qsl1-'+qi).value);
+        var v2 = parseFloat(document.getElementById('qsl2-'+qi).value);
+        var c = q.config;
+        if(c.target !== undefined) {
+            var result;
+            if(c.check === '(v2/(v1+v2))*12') result = (v2/(v1+v2))*12;
+            else if(c.check === 'v1/(v1+v2)') result = v1/(v1+v2);
+            else if(c.check === 'v1/v2') result = v1/v2;
+            else if(c.check === 'pmos_wl/nmos_wl') result = v2/v1;
+            else if(c.check && c.check.indexOf('3.14159')>=0) result = 1/(2*3.14159*v1*v2*1e-9);
+            else result = v1/v2;
+            correct = Math.abs(result - c.target) <= c.tolerance;
+        } else {
+            correct = Math.abs(v1-c.target1)<=c.tolerance1 && Math.abs(v2-c.target2)<=c.tolerance2;
+        }
+    } else if(q.type === 'mslider') {
+        var c = q.config;
+        correct = true;
+        for(var s=0;s<c.sliders.length;s++) {
+            var val = parseFloat(document.getElementById('qmsl-'+qi+'-'+s).value);
+            if(Math.abs(val - c.answers[s]) > c.tolerances[s]) { correct = false; break; }
+        }
+    } else if(q.type === 'match') {
+        var targets = document.querySelectorAll('#qint-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== parseInt(t.dataset.tidx)) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'order') {
+        var targets = document.querySelectorAll('#qdz-order-tgt-'+qi+' .quiz-drop-target');
+        correct = true;
+        var allFilled = true;
+        targets.forEach(function(t,i) {
+            if(!t.classList.contains('filled')) { allFilled = false; correct = false; }
+            else if(parseInt(t.dataset.placedOidx) !== q.answer[i]) correct = false;
+        });
+        if(!allFilled) return;
+    } else if(q.type === 'toggle') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.answers.length;j++) {
+            var cell = document.getElementById('qtc-'+qi+'-'+j);
+            if(parseInt(cell.dataset.val) !== c.answers[j]) { correct = false; break; }
+        }
+    } else if(q.type === 'dmc') {
+        if(!quizState[qi] || quizState[qi].A === undefined || quizState[qi].B === undefined) return;
+        correct = quizState[qi].A === q.config.partA.answer && quizState[qi].B === q.config.partB.answer;
+        quizState[qi].locked = true;
+    } else if(q.type === 'dfill') {
+        var c = q.config;
+        correct = true;
+        for(var j=0;j<c.fields.length;j++) {
+            var val = parseFloat(document.getElementById('qdinp-'+qi+'-'+j).value);
+            if(isNaN(val) || Math.abs(val - c.fields[j].answer) > c.fields[j].tolerance) { correct = false; break; }
+        }
+    }
+
+    // Mark as answered
+    if(!quizState[qi]) quizState[qi] = {};
+    quizState[qi].locked = true;
+    quizAnswered++;
+
+    if(correct) {
+        quizScore++;
+        card.classList.add('correct');
+        fb.className = 'quiz-feedback show correct-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon correct-icon">&#10003;</span> <strong>Correct!</strong><br>' + (q.explain_correct || '');
+    } else {
+        card.classList.add('incorrect');
+        fb.className = 'quiz-feedback show incorrect-fb';
+        fb.innerHTML = '<span class="quiz-fb-icon incorrect-icon">&#10007;</span> <strong>Incorrect.</strong><br>' + (q.explain_incorrect || '');
+    }
+
+    btn.disabled = true;
+    document.getElementById('qz-score').textContent = quizScore;
+    document.getElementById('qz-progress').style.width = (quizAnswered/quizData.length*100) + '%';
+    document.getElementById('qz-status').textContent = quizAnswered + ' of ' + quizData.length + ' answered';
+
+    if(quizAnswered === quizData.length) {
+        var comp = document.getElementById('qz-complete');
+        comp.style.display = 'block';
+        document.getElementById('qz-final-score').textContent = quizScore + ' / ' + quizData.length;
+        var pct = Math.round(quizScore/quizData.length*100);
+        var msg = pct >= 90 ? 'Outstanding! You have mastered this module.' : pct >= 70 ? 'Great job! Review the questions you missed for a deeper understanding.' : pct >= 50 ? 'Good effort! Consider reviewing the lessons and trying again.' : 'Keep studying! Review the lesson material and give it another try.';
+        document.getElementById('qz-final-msg').textContent = msg;
+        comp.scrollIntoView({behavior:'smooth'});
+    }
+};
+
+// Initialize quiz when panel becomes visible
+if(document.getElementById('lesson-quiz')) initQuiz();
+else {
+    var observer = new MutationObserver(function(mutations) {
+        if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) {
+            initQuiz();
+        }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+    // Fallback: also check on tab clicks
+    document.addEventListener('click', function(e) {
+        if(e.target.classList && e.target.classList.contains('lesson-tab')) {
+            setTimeout(function() {
+                if(document.getElementById('lesson-quiz') && !document.querySelector('.quiz-panel')) initQuiz();
+            }, 100);
+        }
+    });
+}
+})();
+
+</script>
+</body>
+</html>
